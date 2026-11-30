@@ -1,5 +1,7 @@
 package at.vystorm.winter;
 
+import static at.vystorm.winter.WinterFlags.Key.BUILD_HALO;
+
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core.CoreApi;
 import at.vystorm.winter.world.BuildAreas;
@@ -124,6 +126,7 @@ final class WinterBuilding {
                 || !player.hasPermission(PERMISSION) || !plugin.controls(block.getWorld())) return;
         World world = block.getWorld();
         if (block.getY() < world.getHighestBlockYAt(block.getX(), block.getZ(), HeightMap.MOTION_BLOCKING) - SURFACE_DEPTH) return;
+        if (!plugin.flags().allowed(BUILD_HALO, player, block.getLocation(), true)) return;
         int r = areas.settings().haloRadius();
         java.util.function.Supplier<BuildAreas.Permit> permits = () -> permit(player, world, block.getX(), block.getY(), block.getZ(), r);
         BuildAreas.Clear clear = areas.halo(player.getUniqueId(), world.getUID(), block.getX(), block.getZ(), permits);

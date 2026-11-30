@@ -1,6 +1,6 @@
 plugins { java }
 group = "at.vystorm"
-version = "1.28.0"
+version = "1.29.0"
 repositories { mavenCentral(); maven("https://repo.papermc.io/repository/maven-public/") }
 val coreJar = providers.gradleProperty("vystormCoreJar").orElse("libs/Vystorm_Core.jar")
 dependencies {

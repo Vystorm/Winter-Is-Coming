@@ -1,5 +1,7 @@
 package at.vystorm.winter.world;
 
+import static at.vystorm.winter.WinterFlags.Key.COLD;
+
 import at.vystorm.winter.WinterPlugin;
 import java.util.*;
 import org.bukkit.*;
@@ -31,14 +33,14 @@ public final class WinterCold implements AutoCloseable {
             boolean eligible=s.enabled()&&plugin.winterAt(player)&&!plugin.season().phase().equals("THAW")&&!player.isDead()&&!inPowderSnow(player)
                     &&(player.getGameMode()==GameMode.SURVIVAL||player.getGameMode()==GameMode.ADVENTURE)
                     &&!plugin.settings().excludedBiomes().contains(BiomeKeys.key(player.getLocation().getBlock().getBiome()));
-            if(!eligible){
+            if(!eligible || !plugin.flags().allowed(COLD, player, player.getLocation(), false)){
                 release(player);
                 continue;
             }
             ColdModel.Exposure exposure=exposure(player,s);
             double rate=ColdModel.perSecond(exposure,s,plugin.season().intensity(),ColdModel.night(world.getTime()),
                     plugin.snowingAt(player),player.isInWater(),ColdModel.protection(leather(player),handWarmer(player,s)));
-            if(exposure==ColdModel.Exposure.OUTSIDE&&rate>0&&plugin.storms()!=null)rate*=plugin.storms().coldFactor(world);
+            if(exposure==ColdModel.Exposure.OUTSIDE&&rate>0&&plugin.storms()!=null)rate*=plugin.storms().coldFactor(player);
             double stored=reserve(id);
             WarmthReserve.Step step=WarmthReserve.step(stored,level,exposure,rate,SECONDS_PER_TICK,plugin.reserve());
             if(step.reserve()>0)reserves.put(id,step.reserve());else reserves.remove(id);
@@ -122,6 +124,7 @@ public final class WinterCold implements AutoCloseable {
         UUID id=player.getUniqueId();
         Double level=levels.get(id);
         if(level==null||!s.enabled()||s.warmFood()<=0||!ColdModel.warmFood(food))return;
+        if (!plugin.flags().allowed(COLD, player, player.getLocation(), false)) { release(player); return; }
         double next=ColdModel.afterFood(level,food,s);
         if(next<=0)clearCold(player);
         else{levels.put(id,next);platform.setFreezeTicks(player, ColdModel.freezeTicks(next,s));if(next<0.5)warned.remove(id);}
@@ -134,6 +137,7 @@ public final class WinterCold implements AutoCloseable {
         if(!s.enabled()||amount<=0||!plugin.winterAt(player)||plugin.season().phase().equals("THAW")||inPowderSnow(player)
                 ||(player.getGameMode()!=GameMode.SURVIVAL&&player.getGameMode()!=GameMode.ADVENTURE))return;
         UUID id=player.getUniqueId();
+        if (!plugin.flags().allowed(COLD, player, player.getLocation(), false)) return;
         // Leather keeps the snow out just like it blocks the cold.
         double gain=amount*Math.max(0,1-0.25*leather(player));
         if(gain>0)levels.put(id,ColdModel.step(levels.getOrDefault(id,0.0),gain,1));

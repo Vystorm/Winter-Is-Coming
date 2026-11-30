@@ -28,6 +28,25 @@ class ThawColdTest {
         WinterPlugin plugin=plugin();Player player=player();WinterCold cold=new WinterCold(plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface.DEFAULT);
         cold.chill(player,0.1);assertEquals(0,cold.level(player.getUniqueId()));
     }
+    @Test void deniedColdClearsExistingFrostAndWarmth() throws Exception {
+        WinterPlugin plugin = plugin();
+        Player player = player();
+        when(plugin.season()).thenReturn(new SeasonCalendar.State(1, "WINTER", 2026, "NONE", 0));
+        when(plugin.flags()).thenReturn((key, who, place, tell) -> key != at.vystorm.winter.WinterFlags.Key.COLD);
+        var platform = mock(Vystorm.vystorm_core.compat.PlatformCompatInterface.class);
+        WinterCold cold = new WinterCold(plugin, platform);
+        seed(cold, "levels", player, 0.6);
+        seed(cold, "reserves", player, 20);
+        try (var bukkit = mockStatic(Bukkit.class); var biomes = mockStatic(BiomeKeys.class)) {
+            biomes.when(() -> BiomeKeys.key(any())).thenReturn("plains");
+            bukkit.when(Bukkit::getOnlinePlayers).thenReturn(List.of(player));
+            cold.tick();
+        }
+        assertEquals(0, cold.level(player.getUniqueId()));
+        assertEquals(0, cold.reserve(player.getUniqueId()));
+        verify(platform).lockFreezeTicks(player, false);
+    }
+
     private WinterPlugin plugin() {
         WinterPlugin plugin=mock(WinterPlugin.class);
         when(plugin.controls(any())).thenReturn(true);

@@ -31,6 +31,9 @@ public final class WinterPlugin extends JavaPlugin {
     private LegacyJournal legacyJournal;
     private WinterTerrain terrain;
     private WinterWeather weather;
+    private WinterFlags flags = WinterFlags.NONE;
+    public WinterFlags flags() { return flags; }
+
     private at.vystorm.winter.world.WinterStorms storms;
     private WinterEvents events;
     private WinterCold coldLoop;
@@ -87,6 +90,7 @@ public final class WinterPlugin extends JavaPlugin {
                 getLogger().warning("Could not update language placeholders: " + failure);
             }
             lang = core.lang().register(this);
+            flags = WinterFlags.register(CoreApi.has(CoreApi.Capability.AREA_FLAGS), this, core);
             describeSwitches();
             try {
                 if (on(WinterSwitches.Feature.TUTORIAL)) core.registerTutorial(this);
@@ -158,6 +162,7 @@ public final class WinterPlugin extends JavaPlugin {
             getServer().getPluginManager().registerEvents(calendar, this);
             sledRuns = new at.vystorm.winter.storage.SledRuns(getDataFolder().toPath().resolve("sledruns.json"), core.data().files());
             getServer().getPluginManager().registerEvents(new at.vystorm.winter.world.Sledding(this, new at.vystorm.winter.world.Sledding.Host() {
+                public WinterFlags flags() { return WinterPlugin.this.flags; }
                 public at.vystorm.winter.world.Sledding.Options sleddingOptions() {
                     return WinterPlugin.this.sleddingOptions();
                 }
@@ -889,6 +894,7 @@ public final class WinterPlugin extends JavaPlugin {
                     return;
                 }
                 Location at = player.getLocation();
+                if (!flags.allowed(WinterFlags.Key.SLEDDING, player, at, true)) return;
                 boolean ok = act.equals("create") ? sledRuns.start(name, at.getWorld().getName(), at.getX(), at.getY(), at.getZ())
                         : sledRuns.finish(name, at.getWorld().getName(), at.getX(), at.getY(), at.getZ());
                 if (!ok) {

@@ -1,6 +1,13 @@
 package at.vystorm.winter.world;
 
 import org.junit.jupiter.api.Test;
+import static org.mockito.Mockito.*;
+import at.vystorm.winter.WinterFlags;
+import at.vystorm.winter.WinterPlugin;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.util.Random;
 
@@ -26,6 +33,23 @@ class WinterStormsTest {
         WinterStorms.Storm weak = WinterStorms.plan(0, OPTIONS, 0.25, new Random(1));
         assertTrue(weak.start() >= 4 * 60 * 60_000L, "a quarter-strength winter stretches the gap four times");
         assertNull(WinterStorms.plan(0, new WinterStorms.Options(false, 60, 120, 2, 6, 0.5, 1.6, 2.5, true), 1, new Random(1)));
+    }
+
+    @Test void deniedBlizzardLeavesTheLocalColdRateAlone() {
+        WinterPlugin plugin = mock(WinterPlugin.class);
+        when(plugin.getConfig()).thenReturn(new YamlConfiguration());
+        var flags = mock(WinterFlags.class);
+        when(plugin.flags()).thenReturn(flags);
+        World world = mock(World.class);
+        Player player = mock(Player.class);
+        Location at = new Location(world, 2, 64, 4);
+        when(player.getWorld()).thenReturn(world);
+        when(player.getLocation()).thenReturn(at);
+        var storms = new WinterStorms(plugin);
+        storms.start(world, WinterStorms.Kind.BLIZZARD);
+        assertEquals(1, storms.coldFactor(player));
+        when(flags.allowed(WinterFlags.Key.STORMS, null, at, false)).thenReturn(true);
+        assertEquals(2.5, storms.coldFactor(player));
     }
 
     @Test

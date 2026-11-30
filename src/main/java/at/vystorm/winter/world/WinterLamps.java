@@ -1,9 +1,13 @@
 package at.vystorm.winter.world;
 
+import static at.vystorm.winter.WinterFlags.Key.LAMPS;
+
 import at.vystorm.winter.WinterPlugin;
 import at.vystorm.winter.storage.LampStore;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -26,7 +30,7 @@ public final class WinterLamps implements Listener {
     private final WinterPlugin plugin;
     private final LampStore store;
     private long step;
-    private boolean shown;
+    private final Set<Location> coloured = new HashSet<>();
     public WinterLamps(WinterPlugin plugin,LampStore store){this.plugin=plugin;this.store=store;}
 
     /** The colour index of a lamp in a cycle step; neighbours differ, so a tree twinkles instead of flashing as one. */
@@ -54,7 +58,7 @@ public final class WinterLamps implements Listener {
         for(Player p:block.getWorld().getPlayers())if(p.getLocation().distanceSquared(block.getLocation())<16384)p.sendBlockChange(block.getLocation(),block.getBlockData());
     }
     private record Lamp(Location location,int x,int y,int z){}
-    private List<Lamp> loaded(){
+    private List<Lamp> loaded(boolean animate){
         List<Lamp> out=new ArrayList<>();
         for(String key:store.keys()){
             LampStore.Position p=LampStore.parse(key);
@@ -62,15 +66,26 @@ public final class WinterLamps implements Listener {
             World world=Bukkit.getWorld(p.world());
             if(world==null||!world.isChunkLoaded(p.x()>>4,p.z()>>4))continue;
             if(!lampMaterial(world.getBlockAt(p.x(),p.y(),p.z()).getType()))continue;
-            out.add(new Lamp(new Location(world,p.x(),p.y(),p.z()),p.x(),p.y(),p.z()));
+            Location at = new Location(world, p.x(), p.y(), p.z());
+            if (animate && !plugin.flags().allowed(LAMPS, null, at, false)) {
+                if (coloured.remove(at)) restore(at.getBlock());
+                continue;
+            }
+            out.add(new Lamp(at,p.x(),p.y(),p.z()));
         }
         return out;
     }
     public void tick(){
         boolean active=plugin.getConfig().getBoolean("lamps.enabled",true)&&plugin.season().intensity()>0;
-        if(!active){if(shown){shown=false;loaded().forEach(l->restore(l.location().getBlock()));}return;}
-        shown=true;step++;
-        List<Lamp> lamps=loaded();
+        if (!active) {
+            if (!coloured.isEmpty()) loaded(false).forEach(l -> restore(l.location().getBlock()));
+            coloured.clear();
+            return;
+        }
+        step++;
+        List<Lamp> lamps=loaded(true);
+        coloured.clear();
+        for (Lamp lamp : lamps) coloured.add(lamp.location());
         if(lamps.isEmpty())return;
         double max=range()*range();
         BlockData[] colours=new BlockData[COLOURS.length];

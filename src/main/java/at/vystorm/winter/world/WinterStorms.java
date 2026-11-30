@@ -1,5 +1,7 @@
 package at.vystorm.winter.world;
 
+import static at.vystorm.winter.WinterFlags.Key.STORMS;
+
 import at.vystorm.winter.WinterPlugin;
 import java.util.*;
 import org.bukkit.*;
@@ -71,7 +73,14 @@ public final class WinterStorms {
 
     public Optional<Storm> planned(World world) { return Optional.ofNullable(storms.get(world.getUID())); }
 
-    public double coldFactor(World world) { return coldFactor(active(world).orElse(null), options); }
+    public double coldFactor(Player player) {
+        Kind kind = active(player.getWorld()).orElse(null);
+        return kind != null && allowedAt(player) ? coldFactor(kind, options) : 1;
+    }
+
+    boolean allowedAt(Player player) {
+        return plugin.flags().allowed(STORMS, null, player.getLocation(), false);
+    }
 
     /** Admin: starts a storm now (no warning) for the configured duration. */
     public void start(World world, Kind kind) {
@@ -122,6 +131,7 @@ public final class WinterStorms {
             if (player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.ADVENTURE) continue;
             if (player.getEyeLocation().getBlock().getLightFromSky() < 12) continue;
             if (plugin.settings().excludedBiomes().contains(BiomeKeys.key(player.getLocation().getBlock().getBiome()))) continue;
+            if (!allowedAt(player)) continue;
             if (shown++ < 64) {
                 Location at = player.getLocation().add(0, 1.5, 0);
                 int count = kind == Kind.BLIZZARD ? 90 : 40;
@@ -140,6 +150,7 @@ public final class WinterStorms {
 
     private void tellWorld(World world, String key, Kind kind, Object... more) {
         for (Player player : world.getPlayers()) {
+            if (!allowedAt(player)) continue;
             Object[] args = new Object[more.length + 2];
             args[0] = "kind"; args[1] = plugin.lang().plain(player, "storm.kind." + kind.key());
             System.arraycopy(more, 0, args, 2, more.length);

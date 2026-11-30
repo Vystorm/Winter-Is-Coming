@@ -540,3 +540,17 @@ status-build: "<gray>Schneefrei bauen: {areas} Bereiche (Grenze {max}), {halos} 
 admin-build: "Bauen"
 admin-build-text: "Schneefrei bauen: {areas} von {max} Bereichen belegt, {halos} Kreise um frische Blöcke."
 admin-build-permanent: "Für eine Stelle, die dauerhaft schneefrei bleibt: ein Saison-Spot (/winter spot) oder eine Region mit dem Flag winter auf false (Vystorm Protect oder Core-Regionen)."
+
+area-flag:
+  cold: "Winterkälte"
+  cold-desc: "Spieler können hier durch Winterkälte nicht frieren."
+  storms: "Winterstürme"
+  storms-desc: "Winterstürme haben hier keine lokalen Auswirkungen."
+  sledding: "Schlittenfahren"
+  sledding-desc: "Boote erhalten hier keinen Schub und Schlittenrennen sind deaktiviert."
+  snowball-fight: "Schneeballschlachten"
+  snowball-fight-desc: "Schneeballtreffer zählen hier nicht und Duelle können hier nicht vereinbart werden."
+  build-halo: "Schneefreier Baubereich"
+  build-halo-desc: "Bauarbeiten an der Oberfläche können hier keinen schneefreien Umkreis anlegen oder verlängern."
+  lamps: "Winterlampen"
+  lamps-desc: "Winterlampen behalten hier ihre ursprüngliche Glasfarbe."

@@ -346,8 +346,17 @@ class WinterSwitchesTest {
         return event;
     }
 
+    @Test void deniedSleddingSkipsTheRunClock() {
+        Sledding.Host host = mock(Sledding.Host.class);
+        when(host.flags()).thenReturn((key, who, at, tell) -> key != WinterFlags.Key.SLEDDING);
+        when(host.sleddingOptions()).thenReturn(new Sledding.Options(true, 1.6, 0.7, true));
+        new Sledding(null, host).move(boatMove(mock(Player.class)));
+        verify(host, never()).sledRuns();
+    }
+
     @Test void givenSledRunsOrSleddingOff_whenRiding_thenNoClockRuns() {
         Sledding.Host host = mock(Sledding.Host.class);
+        when(host.flags()).thenReturn(WinterFlags.NONE);
         Player rider = mock(Player.class);
         when(rider.getUniqueId()).thenReturn(UUID.randomUUID());
         when(host.sledRuns()).thenReturn(null);

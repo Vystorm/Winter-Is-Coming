@@ -2,7 +2,16 @@ package at.vystorm.winter.world;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import static org.mockito.Mockito.*;
+import at.vystorm.winter.WinterFlags;
+import at.vystorm.winter.WinterPlugin;
+import at.vystorm.winter.season.SeasonCalendar;
 import at.vystorm.winter.storage.LampStore;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.configuration.file.YamlConfiguration;
 import java.nio.file.Path;
 import java.util.UUID;
 import org.bukkit.Material;
@@ -48,6 +57,29 @@ class WinterLampsTest {
         assertFalse(WinterTerrain.smallPlant(Material.ROSE_BUSH));
         assertFalse(WinterTerrain.smallPlant(Material.WHEAT));
     }
+    @Test void deniedLampSkipsColourPacketsAndKeepsRegistration() {
+        WinterPlugin plugin = mock(WinterPlugin.class);
+        when(plugin.getConfig()).thenReturn(new YamlConfiguration());
+        when(plugin.season()).thenReturn(new SeasonCalendar.State(1, "WINTER", 2026, "NONE", 0));
+        World world = mock(World.class);
+        UUID id = UUID.randomUUID();
+        Block glass = mock(Block.class);
+        when(world.isChunkLoaded(0, 0)).thenReturn(true);
+        when(world.getBlockAt(2, 64, 4)).thenReturn(glass);
+        when(glass.getType()).thenReturn(Material.GLASS);
+        var flags = mock(WinterFlags.class);
+        when(plugin.flags()).thenReturn(flags);
+        var store = new LampStore(dir.resolve("lamps.json"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        store.add(LampStore.key(id, 2, 64, 4));
+        try (var bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(() -> Bukkit.getWorld(id)).thenReturn(world);
+            new WinterLamps(plugin, store).tick();
+            bukkit.verify(Bukkit::getOnlinePlayers, never());
+        }
+        verify(flags).allowed(WinterFlags.Key.LAMPS, null, new Location(world, 2, 64, 4), false);
+        assertEquals(1, store.size());
+    }
+
     @Test void brokenKeysAreIgnored() {
         assertNull(LampStore.parse("nope"));
         assertNull(LampStore.parse("a,b,c,d"));

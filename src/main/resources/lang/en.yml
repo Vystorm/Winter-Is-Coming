@@ -540,3 +540,17 @@ status-build: "<gray>Snow-free building: {areas} areas (limit {max}), {halos} ha
 admin-build: "Building"
 admin-build-text: "Snow-free building: {areas} of {max} areas in use, {halos} halos around fresh blocks."
 admin-build-permanent: "For a place that stays snow-free for good, use a season spot (/winter spot) or a region whose flag winter is false (Vystorm Protect or Core regions)."
+
+area-flag:
+  cold: "Winter cold"
+  cold-desc: "Players cannot freeze from winter cold here."
+  storms: "Winter storms"
+  storms-desc: "Winter storms have no local effects here."
+  sledding: "Sledding"
+  sledding-desc: "Boat boosts and timed sled runs are disabled here."
+  snowball-fight: "Snowball fights"
+  snowball-fight-desc: "Snowball hits and duel challenges are disabled here."
+  build-halo: "Snow-free building halo"
+  build-halo-desc: "Surface edits cannot create or refresh a snow-free halo here."
+  lamps: "Winter lamps"
+  lamps-desc: "Winter lamps keep their original glass colour here."

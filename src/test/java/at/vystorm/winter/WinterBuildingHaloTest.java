@@ -36,6 +36,7 @@ class WinterBuildingHaloTest {
             WinterBuildingHaloTest.class.getResourceAsStream("/config.yml"), StandardCharsets.UTF_8));
 
     WinterBuilding building(WinterSwitches switches) {
+        when(plugin.flags()).thenReturn(WinterFlags.NONE);
         when(plugin.getConfig()).thenReturn(config);
         when(plugin.switches()).thenReturn(switches);
         when(plugin.terrain()).thenReturn(terrain);
@@ -51,6 +52,15 @@ class WinterBuildingHaloTest {
         when(block.getType()).thenReturn(Material.OAK_PLANKS);
         areas.configure(BuildAreas.Settings.read(config, switches.on(WinterSwitches.Feature.BUILD_HALO)));
         return new WinterBuilding(plugin, mock(API.class, RETURNS_DEEP_STUBS), areas);
+    }
+
+    @Test void deniedHaloKeepsSnowUnderTheBlockWithoutClearingItsNeighbours() {
+        WinterBuilding building = building(WinterSwitches.with(WinterSwitches.Feature.BUILD_HALO));
+        when(plugin.flags()).thenReturn((key, who, at, tell) -> key != WinterFlags.Key.BUILD_HALO);
+        building.placed(player, block);
+        assertEquals(0, areas.halos());
+        verify(terrain).keepUnder(block);
+        verify(terrain, never()).clearCircle(any(), any());
     }
 
     @Test void givenTheShippedConfig_whenAPlayerPlacesBreaksOrPours_thenNoHaloAndNothingIsCleared() {

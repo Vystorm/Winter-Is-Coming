@@ -27,6 +27,7 @@ class SnowballHitRegressionTest {
     private final Player alex=player("Alex"),sam=player("Sam");
 
     private SnowballFight fight() {
+        when(plugin.flags()).thenReturn(WinterFlags.NONE);
         when(plugin.snowballSettings()).thenReturn(SnowballDuels.Settings.DEFAULTS);
         when(plugin.controls(any())).thenReturn(true);
         when(plugin.winterAt(any())).thenReturn(true);
@@ -44,6 +45,14 @@ class SnowballHitRegressionTest {
         SnowballFight fight=fight();when(alex.getGameMode()).thenReturn(mode);
         fire(fight,hit());
         assertEquals(0,fight.scores().row(alex.getUniqueId(),2026).hits());
+        verifyNoInteractions(plugin.coldLoop());
+    }
+
+    @Test void deniedTargetCannotBeScoredOrChilled() {
+        SnowballFight fight = fight();
+        when(plugin.flags()).thenReturn((key, player, at, tell) -> key != WinterFlags.Key.SNOWBALL_FIGHT || player != sam);
+        fire(fight, hit());
+        assertEquals(0, fight.scores().row(alex.getUniqueId(), 2026).hits());
         verifyNoInteractions(plugin.coldLoop());
     }
 
@@ -91,6 +100,19 @@ class SnowballHitRegressionTest {
             assertEquals(0,fight.scores().row(alex.getUniqueId(),2026).wins());
             assertTrue(fight.duels().duelOf(alex.getUniqueId()).isEmpty());
         }
+    }
+
+    @Test void deniedAreaSuppressesTimedResult() {
+        SnowballFight fight = fight();
+        startExpired(fight);
+        when(plugin.flags()).thenReturn((key, player, place, tell) -> player != sam);
+        try (var bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(() -> Bukkit.getPlayer(sam.getUniqueId())).thenReturn(sam);
+            fight.tick();
+        }
+        assertTrue(fight.duels().duelOf(sam.getUniqueId()).isEmpty());
+        assertEquals(0, fight.scores().row(sam.getUniqueId(), 2026).wins());
+        verifyNoInteractions(plugin.lang());
     }
 
     @Test void disconnectAfterDeadlineKeepsTimedWinner() {

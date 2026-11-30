@@ -18,6 +18,7 @@ class SnowballSurrenderTest {
 
     @Test void commandEndsDuelAnnouncesBothResultsAndCreditsOnlyOnce() throws Exception {
         WinterPlugin plugin=mock(WinterPlugin.class,CALLS_REAL_METHODS);
+        doReturn(WinterFlags.NONE).when(plugin).flags();
         Lang lang=mock(Lang.class);
         var langField=WinterPlugin.class.getDeclaredField("lang");langField.setAccessible(true);langField.set(plugin,lang);
         doReturn(new SeasonCalendar.State(1,"PEAK",2026,"NONE",0)).when(plugin).season();

@@ -541,3 +541,17 @@ status-build: "<gray>Construção sem neve: {areas} áreas (limite {max}), {halo
 admin-build: "Construção"
 admin-build-text: "Construção sem neve: {areas} de {max} áreas em uso, {halos} círculos ao redor de blocos novos."
 admin-build-permanent: "Para um lugar que fique sem neve de vez: um spot de estação (/winter spot) ou uma região com a flag winter em false (Vystorm Protect ou regiões do Core)."
+
+area-flag:
+  cold: "Frio de inverno"
+  cold-desc: "Os jogadores não congelam por causa do frio de inverno nesta área."
+  storms: "Tempestades de inverno"
+  storms-desc: "As tempestades de inverno não têm efeitos locais nesta área."
+  sledding: "Trenós"
+  sledding-desc: "O impulso dos barcos e as corridas cronometradas de trenó ficam desativados nesta área."
+  snowball-fight: "Guerras de bolas de neve"
+  snowball-fight-desc: "Os acertos não contam e os desafios para duelos ficam desativados nesta área."
+  build-halo: "Área de construção sem neve"
+  build-halo-desc: "Obras na superfície não criam nem renovam um círculo sem neve nesta área."
+  lamps: "Lâmpadas de inverno"
+  lamps-desc: "As lâmpadas de inverno mantêm a cor original do vidro nesta área."

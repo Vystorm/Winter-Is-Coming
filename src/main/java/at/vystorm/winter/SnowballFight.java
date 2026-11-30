@@ -1,5 +1,7 @@
 package at.vystorm.winter;
 
+import static at.vystorm.winter.WinterFlags.Key.SNOWBALL_FIGHT;
+
 import Vystorm.vystorm_core.API;
 import at.vystorm.winter.fun.SnowballDuels;
 import at.vystorm.winter.fun.SnowballDuels.Challenge;
@@ -59,6 +61,9 @@ final class SnowballFight implements Listener, AutoCloseable {
     public void hit(EntityDamageByEntityEvent event) {
         if (!(event.getDamager() instanceof Snowball snowball) || !(snowball.getShooter() instanceof Player thrower) || !(event.getEntity() instanceof Player target)) return;
         if (!active(thrower) || !active(target)) return;
+        if (!plugin.flags().allowed(SNOWBALL_FIGHT, thrower, thrower.getLocation(), false)
+                || !plugin.flags().allowed(SNOWBALL_FIGHT, thrower, target.getLocation(), false)
+                || !plugin.flags().allowed(SNOWBALL_FIGHT, target, target.getLocation(), false)) return;
         tick(); // Resolve the deadline before a hit can change the timed result.
         if (!duels.countHit(thrower.getUniqueId(), target.getUniqueId(), System.currentTimeMillis())) return;
         scores.hit(thrower.getUniqueId(), thrower.getName(), season());
@@ -91,6 +96,10 @@ final class SnowballFight implements Listener, AutoCloseable {
 
     /** Announces the result to both duelists and counts the win. */
     private void finish(Duel duel) {
+        for (UUID id : List.of(duel.first(), duel.second())) {
+            Player player = Bukkit.getPlayer(id);
+            if (player != null && !plugin.flags().allowed(SNOWBALL_FIGHT, player, player.getLocation(), false)) return;
+        }
         var lang = plugin.lang();
         UUID winner = duel.winner();
         String first = name(duel.first()), second = name(duel.second());
@@ -128,6 +137,8 @@ final class SnowballFight implements Listener, AutoCloseable {
             lang.send(from, "snowball-duel-world", "player", to.getName());
             return;
         }
+        if (!plugin.flags().allowed(SNOWBALL_FIGHT, from, from.getLocation(), true)
+                || !plugin.flags().allowed(SNOWBALL_FIGHT, to, to.getLocation(), false)) return;
         Challenge result = duels.challenge(from.getUniqueId(), to.getUniqueId(), System.currentTimeMillis(), s.duelHits(), s.duelSeconds() * 1000L);
         switch (result) {
             case SELF -> lang.send(from, "snowball-duel-self");

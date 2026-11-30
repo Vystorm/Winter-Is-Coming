@@ -542,3 +542,17 @@ status-build: "<gray>Construction sans neige : {areas} zones (limite {max}), {ha
 admin-build: "Construction"
 admin-build-text: "Construction sans neige : {areas} zones sur {max} utilisées, {halos} cercles autour de blocs récents."
 admin-build-permanent: "Pour un endroit qui reste sans neige pour de bon : un spot de saison (/winter spot) ou une région dont le flag winter vaut false (Vystorm Protect ou régions du Core)."
+
+area-flag:
+  cold: "Froid hivernal"
+  cold-desc: "Les joueurs ne gèlent pas sous l'effet du froid hivernal dans cette zone."
+  storms: "Tempêtes hivernales"
+  storms-desc: "Les tempêtes hivernales restent sans effet dans cette zone."
+  sledding: "Luge"
+  sledding-desc: "Les bateaux ne sont pas accélérés et les courses de luge chronométrées sont désactivées ici."
+  snowball-fight: "Batailles de boules de neige"
+  snowball-fight-desc: "Les touches ne comptent pas et les défis en duel sont désactivés ici."
+  build-halo: "Périmètre de construction sans neige"
+  build-halo-desc: "Les travaux en surface ne peuvent ni créer ni prolonger un périmètre sans neige ici."
+  lamps: "Lampes hivernales"
+  lamps-desc: "Les lampes hivernales gardent ici la couleur de leur verre."

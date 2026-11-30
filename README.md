@@ -1,5 +1,18 @@
 # Winter Is Coming
 
+## Area flags
+
+With Vystorm Core 0.74.0 or newer and Vystorm Protect, the Plugins section of the area menu offers six flags.
+
+| Flag | What it controls |
+| --- | --- |
+| `cold` | Player freezing and stored warmth |
+| `storms` | Storm warnings, forced snowfall, darkness and extra cold |
+| `sledding` | Boat boosts on snow and timed sled runs |
+| `snowball-fight` | Snowball hits, chill and duel challenges |
+| `build-halo` | The automatic snow-free circle around surface edits |
+| `lamps` | Colour changes at winter lamp blocks |
+
 
 ## Wind-blown snow (1.25.0)
 

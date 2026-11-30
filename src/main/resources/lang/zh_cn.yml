@@ -540,3 +540,17 @@ status-build: "<gray>无雪建造：{areas} 个区域（上限 {max}），新方
 admin-build: "建造"
 admin-build-text: "无雪建造：已用 {areas}/{max} 个区域，新方块周围 {halos} 个无雪圈。"
 admin-build-permanent: "想让某处永久无雪：使用季节点（/winter spot）或将 winter 标志设为 false 的区域（Vystorm Protect 或 Core 区域）。"
+
+area-flag:
+  cold: "冬季寒冷"
+  cold-desc: "玩家在此区域不会因冬季寒冷而受冻。"
+  storms: "冬季风暴"
+  storms-desc: "冬季风暴在此区域不会对玩家产生影响。"
+  sledding: "雪橇"
+  sledding-desc: "此区域禁用雪地行船加速和雪橇计时赛。"
+  snowball-fight: "打雪仗"
+  snowball-fight-desc: "在此区域用雪球击中玩家不计分，也不能发起雪球决斗。"
+  build-halo: "无雪施工区"
+  build-halo-desc: "在此区域进行地表施工不会创建或延长周围的无雪区。"
+  lamps: "冬季彩灯"
+  lamps-desc: "此区域的冬季彩灯会保留玻璃原有的颜色。"

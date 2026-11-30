@@ -26,6 +26,11 @@ public final class WinterWeather implements AutoCloseable {
     private final Map<UUID,Boolean> snowing=new HashMap<>();
     /** Players with a personal weather or a spot projection set by this plugin. */
     private final Set<UUID> personal=new HashSet<>(), projected=new HashSet<>();
+    // Worlds where the storm supplied snowfall during an otherwise dry weather interval.
+    private final Set<UUID> stormSnow = new HashSet<>();
+    private boolean stormSnowDenied(Player player) {
+        return stormSnow.contains(player.getWorld().getUID()) && !plugin.storms().allowedAt(player);
+    }
     private boolean applying;
     private boolean fallbackLogged;
     /** @param biomes Core's client biome part, {@code api.packages().clientBiomes()} */
@@ -41,6 +46,7 @@ public final class WinterWeather implements AutoCloseable {
     /** True while the plugin lets it snow where this player is (used for the cold). */
     public boolean snowingFor(Player player){
         World world=player.getWorld();
+        if (stormSnowDenied(player)) return false;
         if(plugin.zones()==null||!plugin.zones().limiting(world.getUID()))return world.hasStorm();
         return plugin.winterAt(player)&&snowing.getOrDefault(world.getUID(),false);
     }
@@ -55,14 +61,16 @@ public final class WinterWeather implements AutoCloseable {
                 .collect(Collectors.toUnmodifiableSet());
         for(World world:Bukkit.getWorlds()){
             UUID id=world.getUID();
-            if(!s.weather()||!plugin.controls(world)){restore(world);snowing.remove(id);next.remove(id);continue;}
+            if(!s.weather()||!plugin.controls(world)){restore(world);stormSnow.remove(id);snowing.remove(id);next.remove(id);continue;}
             boolean forced=plugin.storms()!=null&&plugin.storms().active(world).isPresent();
             boolean limited=limited(world);
             if(limited)restore(world);   // the world keeps its own weather; spot players get theirs below
             else saved.computeIfAbsent(id,unused->new Previous(world.hasStorm(),world.isThundering(),world.getWeatherDuration(),world.getThunderDuration(),world.getClearWeatherDuration()));
             boolean current=snowing.getOrDefault(id,false);
             if(now>=next.getOrDefault(id,0L)||(forced&&!current)){
-                current=forced||Math.random()<s.snowChance()*plugin.season().intensity();
+                boolean ordinarySnow = now >= next.getOrDefault(id, 0L) && Math.random() < s.snowChance()*plugin.season().intensity();
+                if (forced && !ordinarySnow) stormSnow.add(id); else stormSnow.remove(id);
+                current = forced || ordinarySnow;
                 snowing.put(id,current);
                 next.put(id,now+s.weatherSeconds()*1000L);
                 if(!limited){applying=true;try{world.setStorm(current);world.setThundering(false);world.setWeatherDuration(s.weatherSeconds()*20+40);world.setClearWeatherDuration(current?0:s.weatherSeconds()*20+40);}finally{applying=false;}}
@@ -74,6 +82,8 @@ public final class WinterWeather implements AutoCloseable {
             boolean active=s.weather()&&plugin.controls(world);
             boolean limited=active&&limited(world);
             WeatherType personalWeather=active?personalWeather(limited,plugin.winterAt(player),snowing.getOrDefault(world.getUID(),false)):null;
+            if (active && (!limited || personalWeather != null) && stormSnowDenied(player))
+                personalWeather = limited ? null : WeatherType.CLEAR;
             if(personalWeather!=null){
                 if(player.getPlayerWeather()!=personalWeather)player.setPlayerWeather(personalWeather);
                 personal.add(pid);
@@ -128,6 +138,6 @@ public final class WinterWeather implements AutoCloseable {
     @Override public void close(){
         for(UUID id:List.copyOf(saved.keySet())){World world=Bukkit.getWorld(id);if(world!=null)restore(world);}
         for(UUID id:personal){Player player=Bukkit.getPlayer(id);if(player!=null)player.resetPlayerWeather();}
-        personal.clear();projected.clear();saved.clear();next.clear();snowing.clear();biomes.release(plugin);
+        stormSnow.clear();personal.clear();projected.clear();saved.clear();next.clear();snowing.clear();biomes.release(plugin);
     }
 }

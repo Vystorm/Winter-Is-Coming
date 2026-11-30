@@ -1,5 +1,7 @@
 package at.vystorm.winter.world;
 
+import static at.vystorm.winter.WinterFlags.Key.SLEDDING;
+
 import at.vystorm.winter.storage.SledRuns;
 import java.util.*;
 import org.bukkit.Location;
@@ -33,6 +35,7 @@ public final class Sledding implements Listener {
     public interface Host {
         Options sleddingOptions();
         SledRuns sledRuns();
+        at.vystorm.winter.WinterFlags flags();
         void sledMessage(Player player, String key, Object... placeholders);
     }
 
@@ -42,6 +45,19 @@ public final class Sledding implements Listener {
 
     private final Host host;
     private final Map<UUID, Active> running = new HashMap<>();
+
+    private record Decision(Location block, long checked, boolean allowed) {}
+    private final Map<UUID, Decision> decisions = new HashMap<>();
+
+    private boolean allowed(Player player, Location at) {
+        Location block = new Location(at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ());
+        long now = System.nanoTime();
+        Decision previous = decisions.get(player.getUniqueId());
+        if (previous != null && block.equals(previous.block()) && now - previous.checked() < 1_000_000_000L) return previous.allowed();
+        boolean allowed = host.flags().allowed(SLEDDING, player, at, false);
+        decisions.put(player.getUniqueId(), new Decision(block, now, allowed));
+        return allowed;
+    }
 
     public Sledding(Plugin plugin, Host host) { this.host = host; }
 
@@ -56,13 +72,16 @@ public final class Sledding implements Listener {
         for (Entity passenger : boat.getPassengers()) if (passenger instanceof Player p) { rider = p; break; }
         if (rider == null) return;
         Options options = host.sleddingOptions();
-        if (options != null && options.enabled() && onSnow(boat.getLocation())) {
+        boolean boost = options != null && options.enabled() && onSnow(boat.getLocation());
+        boolean timed = options == null || options.timed();
+        if ((boost || timed) && !allowed(rider, event.getTo())) { running.remove(rider.getUniqueId()); return; }
+        if (boost) {
             Vector v = boat.getVelocity();
             double horizontal = Math.hypot(v.getX(), v.getZ());
             double next = SleddingMath.speed(horizontal, options.multiplier(), event.getTo().getY() < event.getFrom().getY() - 0.01, options.maxSpeed());
             if (next > horizontal + 1e-4) boat.setVelocity(new Vector(v.getX() * next / horizontal, v.getY(), v.getZ() * next / horizontal));
         }
-        if (options == null || options.timed()) timing(rider, event.getTo());
+        if (timed) timing(rider, event.getTo());
         else running.remove(rider.getUniqueId());
     }
 
@@ -106,9 +125,15 @@ public final class Sledding implements Listener {
 
     @EventHandler
     public void exit(VehicleExitEvent event) {
-        if (event.getExited() instanceof Player player && running.remove(player.getUniqueId()) != null) host.sledMessage(player, "sled.cancelled");
+        if (event.getExited() instanceof Player player) {
+            decisions.remove(player.getUniqueId());
+            if (running.remove(player.getUniqueId()) != null) host.sledMessage(player, "sled.cancelled");
+        }
     }
 
     @EventHandler
-    public void quit(PlayerQuitEvent event) { running.remove(event.getPlayer().getUniqueId()); }
+    public void quit(PlayerQuitEvent event) {
+        decisions.remove(event.getPlayer().getUniqueId());
+        running.remove(event.getPlayer().getUniqueId());
+    }
 }

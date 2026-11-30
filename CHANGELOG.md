@@ -1,3 +1,7 @@
+## 1.29.0 (2026-11-29)
+
+- With Vystorm Core 0.74.0 or newer and Vystorm Protect, the **Plugins** section of the area menu lets you switch off player cold, winter storms, sledding, snowball fights, automatic building halos and winter lamps individually. Without that combination, winter features work as before.
+
 ## 1.28.0 — 2026-11-27
 
 - New: the Winter menu for players. `/winter` without anything after it now opens it for players instead of printing the status lines. It shows the season phase, the snow strength and the date, the player's own cold, stored warmth and equipment protection, a switch for the falling snow around them, the community missions with their progress, a Claim button for gifts and mission rewards and a Snowball duel button. Until now these were only the commands `/winter warmth`, `/winter snowfall`, `/winter missions`, `/winter claim` and `/winter duel <player>`.

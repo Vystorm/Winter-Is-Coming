@@ -541,3 +541,17 @@ status-build: "<gray>Costruzione senza neve: {areas} aree (limite {max}), {halos
 admin-build: "Costruzione"
 admin-build-text: "Costruzione senza neve: {areas} aree su {max} in uso, {halos} cerchi attorno a blocchi recenti."
 admin-build-permanent: "Per un luogo che resti senza neve per sempre: uno spot stagionale (/winter spot) o una regione con il flag winter a false (Vystorm Protect o regioni del Core)."
+
+area-flag:
+  cold: "Freddo invernale"
+  cold-desc: "In questa zona i giocatori non congelano per il freddo invernale."
+  storms: "Tempeste invernali"
+  storms-desc: "In questa zona le tempeste invernali non hanno effetti locali."
+  sledding: "Slitte"
+  sledding-desc: "In questa zona sono disattivate le accelerazioni delle barche e le gare di slitta a tempo."
+  snowball-fight: "Battaglie di palle di neve"
+  snowball-fight-desc: "In questa zona i colpi non contano e le sfide a duello sono disattivate."
+  build-halo: "Area di costruzione senza neve"
+  build-halo-desc: "In questa zona i lavori in superficie non possono creare o rinnovare un'area senza neve."
+  lamps: "Lampade invernali"
+  lamps-desc: "In questa zona le lampade invernali mantengono il colore originale del vetro."
