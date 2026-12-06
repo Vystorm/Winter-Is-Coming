@@ -76,6 +76,7 @@ public final class Snowfall {
     public interface Host {
         /** True while the plugin's winter is active in this world (controlled world, intensity above 0, no thaw). */
         boolean winterActive(World world);
+        boolean managed(World world);
         /** True when the position is inside a season spot, or snow is not limited to spots. */
         boolean insideSpots(UUID world, double x, double z);
     }
@@ -132,6 +133,7 @@ public final class Snowfall {
         for (Player player : players) {
             if (!player.isOnline() || player.isDead()) continue;
             World world = player.getWorld();
+            if (!host.managed(world)) continue;
             Location at = player.getLocation();
             boolean loaded = world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4);
             boolean roofed = s.onlyUnderSky() && loaded && roofed(world.getHighestBlockYAt(at.getBlockX(), at.getBlockZ()), at.getBlockY());

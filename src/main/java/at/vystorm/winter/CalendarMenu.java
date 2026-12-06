@@ -38,7 +38,7 @@ final class CalendarMenu implements Listener {
     void register() {
         try {
             var lang = plugin.lang();
-            core.gui().registerMenu(plugin, "advent-calendar", lang.ref("calendar-menu"), Material.CHEST,
+            core.gui().registerMenu(plugin.owner(), "advent-calendar", lang.ref("calendar-menu"), Material.CHEST,
                     p -> plugin.calendarSettings().enabled() && p.hasPermission(PERMISSION) && today(p).getMonthValue() >= 11,
                     this::open, MenuCategory.WORLD.group(), lang.ref("calendar-menu-desc"));
         } catch (RuntimeException unavailable) {
@@ -50,19 +50,12 @@ final class CalendarMenu implements Listener {
     LocalDate today() {
         return LocalDate.now(plugin.settings().zone());
     }
-    /** Admins see the date set in the admin menu; their doors are remembered only until the date changes and give nothing. */
-    private final Map<UUID, Set<Integer>> preview = new HashMap<>();
-    boolean previewing(Player player) {
-        return plugin.manualDate() && player.hasPermission(WinterAdminMenu.PERMISSION);
-    }
+    /** The calendar follows the real date for everyone, admins included: a fixed admin date only changes the look. */
     LocalDate today(Player player) {
-        return previewing(player) ? plugin.date() : today();
+        return today();
     }
     Set<Integer> opened(Player player, int year) {
-        return previewing(player) ? preview.getOrDefault(player.getUniqueId(), Set.of()) : plugin.calendarStore().opened(player.getUniqueId(), year);
-    }
-    void clearPreview() {
-        preview.clear();
+        return plugin.calendarStore().opened(player.getUniqueId(), year);
     }
 
     void open(Player player) {
@@ -88,24 +81,42 @@ final class CalendarMenu implements Listener {
             plugin.lang().send(player, "calendar-denied");
             return;
         }
-        if (previewing(player)) plugin.lang().send(player, "calendar-test-note", "date", plugin.date());
         LocalDate today = today(player);
         Inventory[] holder = new Inventory[1];
-        holder[0] = core.gui().createInventory(plugin, null, player.getUniqueId(), AdventCalendar.MENU_SIZE,
+        holder[0] = core.gui().createInventory(plugin.owner(), null, player.getUniqueId(), AdventCalendar.MENU_SIZE,
                 plugin.lang().text(player, "calendar-title", "year", today.getYear()), new GuiCallbacks() {
                     @Override public void click(InventoryClickEvent event) {
                         event.setCancelled(true);
                         int slot = event.getRawSlot();
+                        if (slot == 45 || slot == 52) {
+                            Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+                                if (!player.isOnline() || !holder[0].equals(player.getOpenInventory().getTopInventory())) return;
+                                if (slot == 45) WinterPlayerMenu.hub(core, player); else player.closeInventory();
+                            });
+                            return;
+                        }
+                        if (slot == 48) {
+                            Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+                                if (player.isOnline() && holder[0].equals(player.getOpenInventory().getTopInventory())) {
+                                    openAll(player);
+                                    if (!plugin.faulted()) fill(holder[0], player);
+                                }
+                            });
+                            return;
+                        }
                         int day = dayAt(slot);
-                        if (day > 0) Bukkit.getScheduler().runTask(plugin, () -> {
+                        if (day > 0) Bukkit.getScheduler().runTask(plugin.owner(), () -> {
                             if (!player.isOnline()) return;
                             openDoor(player, day);
                             if (!plugin.faulted()) fill(holder[0], player);
                         });
-                        else if (slot == GIFTS_SLOT) Bukkit.getScheduler().runTask(plugin, () -> {
+                        else if (slot == GIFTS_SLOT) Bukkit.getScheduler().runTask(plugin.owner(), () -> {
                             if (!player.isOnline()) return;
-                            player.closeInventory();
-                            plugin.claim(player);
+                            if (!holder[0].equals(player.getOpenInventory().getTopInventory())) return;
+                            if (!plugin.calendarSettings().enabled() || !player.hasPermission(PERMISSION)) return;
+                            String feedback = plugin.claim(player);
+                            if (!plugin.faulted()) fill(holder[0], player);
+                            holder[0].setItem(51, plugin.lang().name(new ItemStack(Material.PAPER), player, feedback));
                         });
                     }
                 });
@@ -140,6 +151,9 @@ final class CalendarMenu implements Listener {
             };
             inventory.setItem(LAYOUT[day - 1], item);
         }
+        if (AdventCalendar.waiting(today, opened, s.catchUp()) > 1) inventory.setItem(48, lang.name(new ItemStack(Material.CHEST), player, "calendar-all"));
+        inventory.setItem(45, lang.name(new ItemStack(Material.COMPASS), player, "menu-hub"));
+        inventory.setItem(52, lang.name(new ItemStack(Material.BARRIER), player, "menu-close"));
         inventory.setItem(INFO_SLOT, lang.lore(lang.name(new ItemStack(Material.CLOCK), player, "calendar-info", "date", today),
                 player, "calendar-info-lore", "opened", opened.size(), "doors", AdventCalendar.DOORS, "waiting", AdventCalendar.waiting(today, opened, s.catchUp())));
         int pending = plugin.faulted() ? 0 : plugin.gifts().pending(player.getUniqueId());
@@ -156,26 +170,14 @@ final class CalendarMenu implements Listener {
             return;
         }
         if (!s.enabled() || !player.hasPermission(PERMISSION)) return;
-        if (!plugin.settings().includes(player.getWorld())) {
-            lang.send(player, "calendar-world");
-            return;
-        }
         LocalDate today = today(player);
         int year = today.getYear();
-        UUID id = player.getUniqueId();
         Door door = AdventCalendar.state(day, today, opened(player, year).contains(day), s.catchUp());
         if (door == Door.LOCKED) lang.send(player, "calendar-door-locked-click", "day", day, "date", LocalDate.of(year, 12, day));
         if (door != Door.READY) return;
         AdventCalendar.Reward reward = AdventCalendar.rewardFor(day, s.rewards());
-        if (previewing(player)) {
-            preview.computeIfAbsent(id, k -> new TreeSet<>()).add(day);
-            lang.send(player, "calendar-test-opened", "day", day, "amount", reward.amount(), "item", Component.translatable(core.compat().platform().translationKey(reward.material())));
-            return;
-        }
         try {
-            plugin.gifts().credit(id, AdventCalendar.giftId(year, day), new ItemStack(reward.material(), reward.amount()));
-            plugin.calendarStore().open(id, year, day);
-            if (plugin.missions() != null) plugin.missions().contribute(player, CommunityMissions.Objective.ADVENT_DOOR);
+            creditDoor(player, year, day, reward);
             if (plugin.faulted()) {
                 lang.send(player, "faulted");
                 return;
@@ -185,7 +187,8 @@ final class CalendarMenu implements Listener {
                     lang.send(player, "calendar-opened", "day", day, "amount", reward.amount(), "item", Component.translatable(core.compat().platform().translationKey(reward.material())));
                     player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.6f, 1.4f);
                 }
-                case FULL, BUSY, EMPTY -> lang.send(player, "calendar-kept", "day", day);
+                case BUSY -> lang.send(player, "gift-busy");
+                case FULL, EMPTY -> lang.send(player, "calendar-kept", "day", day);
                 case RECOVERY_REQUIRED -> lang.send(player, "gift-recovery");
             }
         } catch (RuntimeException failure) {
@@ -194,23 +197,78 @@ final class CalendarMenu implements Listener {
         }
     }
 
+    private void creditDoor(Player player, int year, int day, AdventCalendar.Reward reward) {
+        UUID id = player.getUniqueId();
+        plugin.gifts().credit(id, AdventCalendar.giftId(year, day), new ItemStack(reward.material(), reward.amount()));
+        plugin.calendarStore().open(id, year, day);
+        if (plugin.missions() != null) plugin.missions().contribute(player, CommunityMissions.Objective.ADVENT_DOOR);
+    }
+
+    void openAll(Player player) {
+        var settings = plugin.calendarSettings();
+        if (!player.isOnline() || plugin.faulted() || !settings.enabled() || !player.hasPermission(PERMISSION)) return;
+        LocalDate today = today(player);
+        Set<Integer> opened = opened(player, today.getYear());
+        int count = 0;
+        try {
+            for (int day = 1; day <= AdventCalendar.DOORS; day++) {
+                if (AdventCalendar.state(day, today, opened.contains(day), settings.catchUp()) != Door.READY) continue;
+                creditDoor(player, today.getYear(), day, AdventCalendar.rewardFor(day, settings.rewards()));
+                if (plugin.faulted()) { plugin.lang().send(player, "faulted"); return; }
+                count++;
+            }
+            if (count == 0) return;
+            var result = Vystorm.vystorm_core.item.RewardPouch.ClaimResult.EMPTY;
+            boolean delivered = false;
+            for (int i = 0; i < count; i++) {
+                result = plugin.gifts().claim(player);
+                if (result != Vystorm.vystorm_core.item.RewardPouch.ClaimResult.DELIVERED) break;
+                delivered = true;
+            }
+            if (delivered) player.playSound(player.getLocation(), "minecraft:entity.player.levelup", 0.6f, 1.4f);
+            plugin.lang().send(player, "calendar-batch", "count", count);
+            switch (result) {
+                case RECOVERY_REQUIRED -> plugin.lang().send(player, "gift-recovery");
+                case BUSY -> plugin.lang().send(player, "gift-busy");
+                case FULL -> plugin.lang().send(player, "full");
+                default -> { }
+            }
+        } catch (RuntimeException failure) {
+            plugin.storageFailure(failure);
+            plugin.lang().send(player, "faulted");
+        }
+    }
+
     @EventHandler public void join(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (player.isOnline()) remind(player);
+        Bukkit.getScheduler().runTaskLater(plugin.owner(), () -> {
+            if (player.isOnline()) visit(player);
         }, 60);
+    }
+
+    @EventHandler public void changedWorld(org.bukkit.event.player.PlayerChangedWorldEvent event) { visit(event.getPlayer()); }
+    private void visit(Player player) {
+        plugin.holidayVisit(player);
+        remind(player);
     }
 
     /** Clickable chat hint a moment after joining while doors are waiting. */
     void remind(Player player) {
         var s = plugin.calendarSettings();
         if (!s.enabled() || !s.joinReminder() || plugin.faulted() || !player.hasPermission(PERMISSION)) return;
+        if (!plugin.settings().includes(player.getWorld())) return;
         LocalDate today = today();
         int waiting = AdventCalendar.waiting(today, plugin.calendarStore().opened(player.getUniqueId(), today.getYear()), s.catchUp());
         if (waiting == 0) return;
+        var prefs = core.settings().prefs();
+        if (prefs.number(plugin.owner(), player, "calendar-muted-year", 0) == today.getYear()
+                || today.toString().equals(prefs.text(plugin.owner(), player, "calendar-reminded", ""))) return;
+        prefs.setText(plugin.owner(), player, "calendar-reminded", today.toString());
         var lang = plugin.lang();
         core.compat().platform().sendMessage(player, lang.component(player, "calendar-reminder", "count", waiting).append(Component.space())
-                .append(core.message().chat().button(lang.ref("calendar-open-button"), lang.ref("calendar-open-hover"), p -> open(p))));
+                .append(core.message().chat().button(lang.ref("calendar-open-button"), lang.ref("calendar-open-hover"), p -> open(p)))
+                .append(Component.space()).append(core.message().chat().button(lang.ref("calendar-dismiss"), lang.ref("calendar-dismiss"),
+                        p -> prefs.setNumber(plugin.owner(), p, "calendar-muted-year", today.getYear()))));
     }
 
     private static ItemStack blank(Material material) {

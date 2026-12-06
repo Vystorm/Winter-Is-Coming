@@ -23,6 +23,8 @@ class WinterFlagsTest {
     @Test void registrationUsesTheExpectedKindsAndLanguageReferences() {
         API core = mock(API.class, RETURNS_DEEP_STUBS);
         WinterPlugin plugin = mock(WinterPlugin.class);
+        var owner = mock(org.bukkit.plugin.Plugin.class);
+        when(plugin.owner()).thenReturn(owner);
         Lang lang = mock(Lang.class);
         when(plugin.lang()).thenReturn(lang);
         when(lang.ref(anyString())).thenAnswer(call -> call.getArgument(0));
@@ -32,7 +34,7 @@ class WinterFlagsTest {
         for (String id : List.of("cold", "storms", "sledding", "snowball-fight", "build-halo", "lamps")) {
             String expectedKind = id.equals("storms") || id.equals("lamps") ? "WORLD" : "PLAYER";
             String label = "area-flag." + id;
-            verify(registry).register(eq(plugin), eq(id), argThat(kind -> kind.name().equals(expectedKind)),
+            verify(registry).register(eq(owner), eq(id), argThat(kind -> kind.name().equals(expectedKind)),
                     eq(label), eq(label + "-desc"));
         }
         verifyNoMoreInteractions(registry);

@@ -71,16 +71,18 @@ class WindBlownSettingsTest {
 
     @Test void givenA1243Config_whenTheNewVersionStarts_thenItGainsEveryWindKeyWithCommentsAndKeepsTheRest() throws Exception {
         YamlConfiguration old = defaults();
+        old.set("hub-mode", null);
         old.set("snow.wind-blown", null);
         old.set("snow.cover", null);         // 1.27.0 keys: a 1.24.3 file has none of them either
         old.set("snow.biome-depth", null);
         old.set("snow.max-layers", 16);
+        old.set("performance.max-millis-per-tick", null);   // 1.30.0: no file before it has the time budget
         // 1.28.0 keys of snow-free building: a 1.24.3 file has only build-mode.enabled and build-mode.radius
         for (String key : java.util.List.of("max-radius", "after-minutes", "max-areas", "cooldown-seconds", "clear-per-tick", "halo", "under-blocks"))
             old.set("build-mode." + key, null);
         File file = folder.resolve("config.yml").toFile();
         old.save(file);
-        assertEquals(1 + WinterSwitches.ADDED_KEYS.size() + 2, WinterSwitches.addMissing(file, defaults()), "with the two building switches");
+        assertEquals(WinterSwitches.ADDED_KEYS.size() + 4, WinterSwitches.addMissing(file, defaults()), "wind, halo, under-blocks and hub switches plus the added settings");
         YamlConfiguration merged = YamlConfiguration.loadConfiguration(file);
         assertTrue(merged.getBoolean("snow.wind-blown.enabled"));
         assertEquals(20, merged.getInt("snow.wind-blown.angle"));
@@ -92,8 +94,25 @@ class WindBlownSettingsTest {
         String text = Files.readString(file.toPath());
         assertTrue(text.contains("Never inside closed rooms"), "comment of the section");
         assertTrue(text.contains("Where the wind comes from"), "comment of wind-from");
+        assertEquals(1.0, merged.getDouble("performance.max-millis-per-tick"), "1.30.0 time budget added with its default");
+        assertTrue(text.contains("Time the snow and ice work may take per server tick"), "comment of max-millis-per-tick");
+        assertEquals(20, merged.getInt("performance.period-ticks"), "the counts stay");
         assertEquals(WinterSettings.WindBlown.DEFAULTS, WinterSettings.WindBlown.read(merged));
         assertEquals(0, WinterSwitches.addMissing(file, defaults()), "second start adds nothing");
+    }
+
+    @Test void givenTheTimeBudget_whenRead_thenZeroSwitchesItOffAndTheShippedCountsAreKnown() {
+        YamlConfiguration shipped = defaults();
+        assertEquals(1.0, WinterSettings.maxMillis(shipped));
+        assertEquals(20, shipped.getInt("performance.period-ticks"));
+        assertEquals(96, shipped.getInt("performance.columns-per-cycle"));
+        assertEquals(16, shipped.getInt("performance.changes-per-cycle"), "the shipped counts the time budget treats as no cap");
+        assertEquals(0, WinterSettings.maxMillis(with("performance.max-millis-per-tick", 0)), "0 = the counts alone, as up to 1.29");
+        YamlConfiguration missing = defaults();
+        missing.set("performance.max-millis-per-tick", null);
+        assertEquals(1.0, WinterSettings.maxMillis(missing));
+        assertThrows(IllegalArgumentException.class, () -> WinterSettings.maxMillis(with("performance.max-millis-per-tick", 51)));
+        assertThrows(IllegalArgumentException.class, () -> WinterSettings.maxMillis(with("performance.max-millis-per-tick", -1)));
     }
 
     @Test void givenAnOwnerWhoSetTheWind_whenMerged_thenHisValuesStay() throws Exception {

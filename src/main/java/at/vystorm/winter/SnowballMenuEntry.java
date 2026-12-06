@@ -11,7 +11,7 @@ final class SnowballMenuEntry {
     private SnowballMenuEntry() {}
     static void register(WinterPlugin plugin,PlayerMenuInterface playerMenu,SnowballFight fight){
         var lang=plugin.lang();
-        playerMenu.register(plugin,PlayerMenuEntry.builder("snowball-duel")
+        playerMenu.register(plugin.owner(),PlayerMenuEntry.builder("snowball-duel")
                 .priority(60)
                 .visibleWhen((viewer,target)->plugin.duelsOn()&&fight.active(viewer)&&fight.active(target))
                 .icon((viewer,target)->{

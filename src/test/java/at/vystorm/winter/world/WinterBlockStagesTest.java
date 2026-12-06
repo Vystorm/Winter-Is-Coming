@@ -51,7 +51,7 @@ class WinterBlockStagesTest {
     @BeforeEach
     void setUp() {
         plugin = mock(WinterPlugin.class);
-        when(plugin.getName()).thenReturn("WinterIsComing");
+        when(plugin.owner()).thenReturn(EventStageTesting.plugin("WinterIsComing"));
         when(plugin.isEnabled()).thenReturn(true);
         terrain = mock(WinterTerrain.class);
         listeners = new WinterListeners(plugin, terrain);
@@ -167,6 +167,24 @@ class WinterBlockStagesTest {
                 .fire(new org.bukkit.event.block.BlockFadeEvent(block, mock(BlockState.class))).isCancelled());
 
         assertEquals(List.of(), calls);
+    }
+
+    @Test void waterCanFlowAfterTemporarySnowIsRestored() {
+        when(terrain.owned(block)).thenReturn(true);
+        when(terrain.temporarySnow(block)).thenReturn(true);
+        when(terrain.restoreForMovement(block)).thenReturn(true);
+        var event = new org.bukkit.event.block.BlockFromToEvent(mock(Block.class),block);
+        assertFalse(terrainAndAnotherPlugin(event.getClass()).fire(event).isCancelled());
+        verify(terrain).restoreForMovement(block);
+    }
+
+    @Test void vanillaSnowCanFormInAnUnmanagedPartOfAWinterWorld() {
+        when(plugin.controls(any())).thenReturn(true);
+        when(terrain.unmanagedFormation(block, Material.SNOW)).thenReturn(true);
+        var snow = mock(BlockState.class);
+        when(snow.getType()).thenReturn(Material.SNOW);
+        var event = new org.bukkit.event.block.BlockFormEvent(block, snow);
+        assertFalse(terrainAndAnotherPlugin(event.getClass()).fire(event).isCancelled());
     }
 
     @Test

@@ -91,7 +91,7 @@ calendar-open-hover: 'Adventskalender öffnen'
 snowball-disabled: '<yellow>Schneeballschlachten sind auf diesem Server ausgeschaltet.</yellow>'
 snowball-denied: '<red>Du brauchst winter.snowball.</red>'
 snowball-offline: '<yellow>Dieser Spieler ist nicht online.</yellow>'
-snowball-hit: '<aqua>Treffer! {hits} Schneeballtreffer in diesem Winter</aqua>'
+snowball-hit: '<aqua>Treffer! {hits} Schneeballtreffer in diesem Winter</aqua> · Nächster Punkt in 1 s'
 snowball-stats: '<aqua>Deine Schneeballschlacht in diesem Winter: {hits} Treffer, {wins} Duellsiege, Platz {rank}</aqua>'
 snowball-top-header: '<gold>Beste Schneeballwerfer im Winter {season}:</gold>'
 snowball-top-line: '<gray>{rank}. <white>{name}</white> {hits} Treffer, {wins} Siege</gray>'
@@ -101,12 +101,13 @@ snowball-duel-self: '<yellow>Du kannst dich nicht selbst herausfordern.</yellow>
 snowball-duel-busy: '<yellow>Einer von euch steckt schon in einem Schneeballduell.</yellow>'
 snowball-duel-pending: '<yellow>Du hast {player} schon herausgefordert. Warte auf eine Antwort.</yellow>'
 snowball-duel-sent: '<aqua>Herausforderung zum Schneeballduell an {player} gesendet. Sie verfällt in {seconds} Sekunden.</aqua>'
-snowball-duel-invite: '<aqua>{player} fordert dich zu einem Schneeballduell heraus (wer zuerst {hits} Treffer hat, gewinnt)!</aqua>'
+snowball-duel-invite: '<aqua>{player} fordert dich zu einem Schneeballduell heraus (wer zuerst {hits} Treffer hat, gewinnt)! Wer den Server verlässt, verliert.</aqua>'
 snowball-accept-button: '<green>[Annehmen]</green>'
 snowball-accept-hover: 'Schneeballduell starten'
 snowball-accept-command: '<gray>/winter duel {player}</gray>'
 snowball-duel-start: '<gold>Schneeballduell gegen {player}! Wer zuerst {hits} Treffer hat, gewinnt. {seconds} Sekunden.</gold>'
 snowball-duel-score: '<aqua>Du {you} : {them} {player}</aqua>'
+snowball-duel-point: '<aqua>Du {you} : {them} {player}</aqua> · Nächster Punkt in 1 s'
 snowball-duel-running: '<gray>Laufendes Duell gegen {player}: {you}:{them}, noch {seconds} Sekunden.</gray>'
 snowball-duel-won: '<green>Du hast das Schneeballduell gegen {player} gewonnen ({score})!</green>'
 snowball-duel-lost: '<yellow>{player} hat das Schneeballduell gewonnen ({score}). Revanche?</yellow>'
@@ -132,6 +133,10 @@ commands:
         aliases: []
         description: "Gemeinsame Winterziele und Belohnungen"
       status:
+        sub:
+          damaged:
+            name: damaged
+            description: "Beschädigte Winterchunks auflisten"
         name: status
         aliases: []
         description: "Datum, Saisonphase, Schneestärke, Feiertag und deine Kälte"
@@ -158,12 +163,19 @@ commands:
       thaw:
         name: tauwetter
         aliases: [tauen]
-        description: "Allen Winterschnee und alles Eis jetzt tauen lassen"
+        description: "Tauen in allen verwalteten Welten bestätigen"
       admin:
         name: verwaltung
         aliases: []
         description: "Winter-Verwaltung öffnen"
       lamp:
+        sub:
+          add:
+            name: add
+            description: "Erste Ecke gespeichert. Gegenüberliegende Ecke anvisieren und Befehl wiederholen."
+          remove:
+            name: remove
+            description: "Erste Ecke gespeichert. Gegenüberliegende Ecke anvisieren und Befehl wiederholen."
         name: lampe
         aliases: []
         description: "Angeschauten Glasblock zur Weihnachtslampe machen"
@@ -184,6 +196,10 @@ commands:
         aliases: [adventskalender]
         description: "Den Adventskalender öffnen"
       snowball:
+        sub:
+          invites:
+            name: invites
+            description: "Duellanfragen umschalten"
         name: schneeball
         aliases: [schneeballschlacht]
         description: "Deine Schneeballtreffer, Duellsiege, dein Rang und die Top 5"
@@ -192,6 +208,12 @@ commands:
         aliases: []
         description: "Der nächste Schneesturm oder Blizzard in deiner Welt"
         sub:
+          effects:
+            name: effects
+            description: "Sturmpartikel und Dunkelheit umschalten"
+          pause:
+            name: pause
+            description: "Saisonwetter pausieren"
           snowstorm:
             name: schneesturm
             aliases: []
@@ -220,7 +242,7 @@ commands:
           list:
             name: list
             aliases: []
-            description: 'Alle Season-Spots'
+            description: "Welten, Mittelpunkte und Radien der Gebiete anzeigen"
           add:
             name: add
             aliases: []
@@ -234,6 +256,72 @@ commands:
             description: 'Season-Spot entfernen'
             args:
               spot: 'SPOT'
+      season:
+        name: jahreszeit
+        aliases: []
+        description: "Jahreszeit pro Welt und Spot; ohne Angaben: die Jahreszeit, wo du stehst"
+        sub:
+          menu:
+            name: menu
+            aliases: []
+            description: "Jahreszeit-Einstellungen der Welten öffnen"
+          world:
+            name: world
+            aliases: []
+            description: "Eine Jahreszeit-Einstellung einer Welt setzen (WERT inherit entfernt sie)"
+            args:
+              world: 'WORLD'
+              key: 'KEY'
+              value: 'VALUE'
+          spot:
+            name: spot
+            aliases: []
+            description: "Eine Jahreszeit-Einstellung eines Spots setzen (WERT inherit entfernt sie)"
+            args:
+              spot: 'SPOT'
+              key: 'KEY'
+              value: 'VALUE'
+      blizzard:
+        name: blizzard
+        aliases: []
+        description: "Dauerhafte Blizzard-Zonen"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Blizzard-Zonen anzeigen"
+          menu:
+            name: menu
+            aliases: []
+            description: "Menü der Blizzard-Zonen öffnen"
+          add:
+            name: add
+            aliases: []
+            description: "Blizzard-Zone hier setzen"
+            args:
+              zone: 'ZONE'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: "Blizzard-Zone entfernen"
+            args:
+              zone: 'ZONE'
+          set:
+            name: set
+            aliases: []
+            description: "Eine Stärke-Einstellung einer Zone ändern"
+            args:
+              zone: 'ZONE'
+              key: 'KEY'
+              value: 'VALUE'
+          preset:
+            name: preset
+            aliases: []
+            description: "Einer Zone eine Stärke geben: light, strong oder extreme"
+            args:
+              zone: 'ZONE'
+              preset: 'PRESET'
       sled:
         name: sled
         aliases: []
@@ -242,7 +330,7 @@ commands:
           list:
             name: list
             aliases: []
-            description: "Alle Rodelbahnen"
+            description: "Rodelbahnen und Bestzeiten ansehen"
           top:
             name: top
             aliases: []
@@ -264,7 +352,7 @@ commands:
           delete:
             name: delete
             aliases: []
-            description: "Bahn löschen"
+            description: "Löschen der Bahn und ihrer Zeiten bestätigen"
             args:
               run: "RUN"
       surrender:
@@ -314,6 +402,8 @@ storm:
 sled:
   started: "<aqua>🛷 Bahn {run} – los!"
   finished: "<aqua>🛷 {run}: {time} (Platz {rank})."
+  outside: "<gold>{run} · {time} · Außerhalb der Top Ten"
+  outside-best: "<gold>{run} · {time} · Persönliche Bestzeit · Außerhalb der Top Ten"
   finished-best: "<gold>🛷 {run}: {time} – persönliche Bestzeit! Platz {rank}."
   cancelled: "<gray>🛷 Lauf abgebrochen – du hast den Schlitten verlassen."
   timeout: "<gray>🛷 Lauf auf {run} hat zu lange gedauert und wurde abgebrochen."
@@ -362,6 +452,9 @@ spot-none: '<gray>Keine Season-Spots: Es schneit überall in den Winterwelten. /
 spot-list: '<aqua>Season-Spots: <white>{spots}'
 status-spots: '<gray>Season-Spots: Schnee fällt nur innerhalb von {count} Spot(s). /winter spot list zeigt sie.'
 status-tracking-limit: '<red>Der Winter legt keinen Schnee mehr: Grenze von {limit} verfolgten Positionen erreicht; performance.max-tracked-blocks erhöhen</red>'
+status-terrain: '<gray>Gelände: {settled} von {loaded} geladenen Chunks fertig{left}</gray>'
+status-terrain-left: ', noch etwa {seconds} s'
+status-terrain-work: '<gray>Arbeit: {visits} Besuche/s, {changes} Änderungen/s, {millis} ms pro Tick (je Änderung {apply} µs setzen, {write} µs merken)</gray>'
 status-old-journal: '<gray>{count} Positionen aus dem alten Journal (blocks.jsonl) wandern in ihre Chunks, sobald diese geladen werden.'
 snowfall-on: '<aqua>❄ Fallender Schnee ist um dich herum an. /winter snowfall schaltet ihn aus.'
 snowfall-off: '<gray>Fallender Schnee ist für dich aus. /winter snowfall bringt ihn zurück.'
@@ -380,6 +473,7 @@ spot-invalid: '<red>Nutze 1–32 Kleinbuchstaben, Ziffern, Unterstriche oder Bin
 feature-off: "<yellow>Diese Funktion ist auf diesem Server ausgeschaltet."
 feature-needs: "<yellow>Das braucht „{name}“ ({switch}), und das ist auf diesem Server ausgeschaltet."
 features:
+  hub-mode: "Aktiviert Schnee, Feiertage und Adventskalender für die Lobby. Neustart erforderlich."
   snow: "Schnee und Eis des Plugins. Aus: nichts Neues entsteht, Liegendes bleibt bis /winter thaw."
   snow-spring-thaw: "Tauwetter ab calendar.thaw. Aus: der Schnee bleibt bis /winter thaw oder zum nächsten Winter."
   snow-drifts: "Schneeverwehungen mit unterschiedlicher Tiefe. Aus: gleichmäßige Tiefe."
@@ -387,7 +481,7 @@ features:
   snow-wind-blown: "Schnee legt sich auch unter Dachkanten und Baumkronen, die zum Wind hin offen sind. Nie in geschlossenen Räumen."
   season-spots: "Saisonorte: Schnee nur in den Kreisen aus /winter spot."
   holidays: "Feiertage: Geschenke, Neujahrs-Countdown und Feuerwerk."
-  holidays-countdown: "Neujahrs-Countdown im Chat."
+  holidays-countdown: "Neujahrs-Countdown in der Aktionsleiste."
   cold-hot-meals: "Eintöpfe und Suppen vertreiben die Kälte."
   cold-warm-hands: "Eine Laterne in der Hand hält Kälte ab."
   snowball-fight-duels: "Schneeballduelle (/winter duel und das Spielermenü)."
@@ -396,7 +490,7 @@ features:
   admin-menu: "Winter-Adminmenü (/winter admin)."
   date-tools: "Datumswerkzeuge: /winter preview, setdate und resume."
   world-events: "Winterereignisse und Winterzustand im Ereigniskatalog von Core."
-  tutorial: "Winter-Tutorial im Core-Menü. Braucht einen Neustart."
+  tutorial: "Winter-Tutorial im Core-Menü. Mit /winter reload übernehmen."
   rankings: "Ranglisten winter:snowball-hits und winter:snowball-wins für Tafeln und Platzhalter (braucht Vystorm Core 0.67.0)."
   frost: "Küstenfrost: Wasser friert vom Ufer aus zu."
   weather: "Winterwetter und verschneiter Himmel."
@@ -432,7 +526,9 @@ features:
   advent-calendar-catch-up: "Verpasste Türchen lassen sich später im Dezember öffnen."
   advent-calendar-join-reminder: "Chat-Hinweis beim Betreten, solange ein Türchen wartet."
   storms-darkness: "Blizzards verdunkeln draußen die Sicht."
+  blizzard-zones: "Dauerhafte Blizzard-Zonen: dort ist immer tiefster Winter mit einem Blizzard eigener Stärke (/winter blizzard)."
 switch-names:
+  hub-mode: "Lobby-Modus"
   snow: "Schnee und Eis"
   snow-spring-thaw: "Tauwetter"
   snow-drifts: "Schneeverwehungen"
@@ -485,6 +581,7 @@ switch-names:
   advent-calendar-catch-up: "Verpasste Türchen nachholen"
   advent-calendar-join-reminder: "Türchen-Erinnerung beim Betreten"
   storms-darkness: "Dunklere Blizzards"
+  blizzard-zones: "Blizzard-Zonen"
 placeholder:
   phase: "Phase der Saison: OFF, FROST, WINTER oder THAW"
   strength: "Schneestärke in Prozent, 0 bis 100"
@@ -554,3 +651,171 @@ area-flag:
   build-halo-desc: "Bauarbeiten an der Oberfläche können hier keinen schneefreien Umkreis anlegen oder verlängern."
   lamps: "Winterlampen"
   lamps-desc: "Winterlampen behalten hier ihre ursprüngliche Glasfarbe."
+admin-confirm: "Änderung bestätigen"
+admin-thaw-confirm: "Winterlicher Schnee und Eis tauen in {worlds}. Mit /winter resume zum Kalender zurückkehren."
+snowball-target-permission: "{player} benötigt winter.snowball für ein Duell."
+snowball-target-mode: "{player} muss im Überlebens- oder Abenteuermodus sein."
+snowball-paused: "Schneeballschlachten pausieren."
+spot-confirm-remove: "{spot} bei {old} entfernen?"
+spot-confirm-replace: "{spot} von {old} nach {new} verlegen?"
+sled-confirm-delete: "{run} und alle {count} Zeiten löschen?"
+sled-confirm-reset: "{run} ändern und alle {count} Zeiten löschen?"
+menu-season-spots: "Saisongebiete"
+menu-sled-runs: "Rodelbahnen"
+menu-spot-row: "{spot} · {location} · Entfernen"
+menu-run-row: "Bahn {run}"
+menu-previous: "Vorherige Seite"
+menu-next: "Nächste Seite"
+menu-add-spot: "Gebiet hier anlegen"
+menu-set-start: "Start hier setzen"
+menu-set-finish: "Ziel hier setzen"
+menu-name: "Name"
+menu-radius: "Radius"
+menu-warmth: "Wärme"
+menu-storm: "Sturmvorhersage"
+menu-scores: "Saisonwertung"
+menu-surrender: "Duell aufgeben"
+menu-surrender-confirm: "Duell aufgeben? Dein Gegner erhält einen Sieg."
+menu-hub: "Zurück zum Hub"
+menu-close: "Schließen"
+menu-activities: "Aktivitäten"
+player-panel-status-tab: "Übersicht"
+
+duel-expired: "Diese Einladung ist abgelaufen."
+
+duel-cancelled: "Duell abgebrochen. Kein Ergebnis gewertet."
+
+duel-space: "Für die Schneebälle {slots} Plätze freimachen."
+
+duel-decline: "Ablehnen"
+
+duel-mute: "Einladungen stummschalten"
+
+duel-muted: "Einladungen stumm. Mit /winter snowball invites wieder einschalten."
+
+duel-unmuted: "Einladungen aktiviert."
+
+duel-unavailable: "Dieser Spieler nimmt gerade keine Einladungen an."
+
+recovery-complete: "Dir ist wieder warm."
+
+seasonal-harvest: "Saisonaler Belag gibt keine Beute. Natürlicher Schnee und Eis lassen sich normal abbauen."
+
+holiday-credit: "Ein Festgeschenk wartet im Beutel. Nutze /winter claim."
+
+calendar-dismiss: "Bis zum nächsten Advent stummschalten"
+
+calendar-all: "Alle verfügbaren Türen öffnen"
+
+calendar-batch: "{count} Türen geöffnet. Übrige Geschenke liegen im Beutel."
+
+spot-first: "Schnee außerhalb dieses Gebiets taut in ganz {world}."
+
+spot-last: "Schnee breitet sich wieder in ganz {world} aus."
+
+state-none: "Kein Feiertag"
+
+state-advent: "Advent"
+
+state-christmas: "Weihnachten"
+
+state-new_year: "Neujahr"
+
+goal-warm_supper: "Warmes Abendessen"
+
+goal-advent_together: "Gemeinsamer Advent"
+
+goal-snowball_festival: "Schneeballfest"
+
+lamp-first: "Erste Ecke gespeichert. Gegenüberliegende Ecke anvisieren und Befehl wiederholen."
+
+lamp-bounds: "Bis zu 256 Blöcke in geladenen Chunks derselben Welt auswählen."
+
+lamp-changed: "{count} Lampeneinträge geändert."
+
+weather-pause: "Saisonwetter in {world} für {minutes} Minuten pausiert."
+
+weather-resumed: "Saisonwetter in {world} wieder aktiv."
+
+storm-effects-full: "Volle Sturmeffekte aktiviert."
+
+storm-effects-reduced: "Reduzierte Sturmeffekte aktiviert."
+
+damaged-list: "Beschädigte Chunkdaten: {chunks}"
+
+
+status-hub-mode: "Lobby-Modus: an - nur Schnee, Feiertage und Adventskalender"
+status-hub-mode-keep: "Lobby-Modus: an - Schnee, Feiertage und Adventskalender sowie {features}"
+hub-snowfall-required: "Im Lobby-Modus ist der Schneefall aktiv. Spieler können ihre Flocken mit /winter snowfall ausblenden."
+
+# 1.32.0: season settings per world and spot, permanent blizzard zones
+season-here: "<aqua>Jahreszeit hier: <white>{season}</white>, Winterstärke {strength}%, Schneehöhe {snow}% <gray>({source})"
+season-source-global: "globale Einstellungen"
+season-source-world: "Welt {name}"
+season-source-spot: "Spot {name}"
+season-source-blizzard: "Blizzard-Zone {name}"
+season-set: "<green>{target}: {key} = {value}"
+season-unset: "<gray>{target}: {key} wird wieder übernommen ({value})."
+season-bad-key: "<red>Unbekannte Einstellung {key}. Möglich: {keys}"
+season-bad-value: "<red>{value} passt nicht zu {key}."
+season-no-world: "<red>Keine geladene Welt namens {name}."
+season-target-world: "Welt {name}"
+season-target-spot: "Spot {name}"
+season-key-active: "Jahreszeit aktiv"
+season-key-season: "Jahreszeit"
+season-key-mode: "Ablauf"
+season-key-length-days: "Tage pro Jahreszeit"
+season-key-offset-days: "Kalenderversatz in Tagen"
+season-key-plants: "Pflanzen im Jahreslauf"
+season-key-snow: "Schnee und Eis"
+season-key-snow-strength: "Schneehöhe"
+season-key-cold: "Kälte"
+season-key-cold-strength: "Kältestärke"
+season-value-true: "an"
+season-value-false: "aus"
+season-value-cycle: "nach Kalender"
+season-value-spring: "immer Frühling"
+season-value-summer: "immer Sommer"
+season-value-autumn: "immer Herbst"
+season-value-winter: "immer Winter"
+season-value-real: "echtes Jahr"
+season-value-monthly: "eine Jahreszeit pro Monat"
+season-value-weekly: "eine Jahreszeit pro Woche"
+menu-world-seasons: "Jahreszeiten der Welten"
+menu-world-row: "{world} · {season} · {strength}% Winter"
+menu-world-row-lore: "<gray>Klick: Jahreszeit-Einstellungen von {world}"
+menu-season-title: "Jahreszeit: {target}"
+menu-rule-row: "{name}: {value}"
+menu-rule-own: "{value} (hier gesetzt)"
+menu-rule-inherited: "{value} (übernommen)"
+menu-rule-lore: "<gray>Links: weiter · Rechts: zurück · Shift: übernehmen"
+menu-zone-lore: "<gray>Links: mehr · Rechts: weniger · Shift: aus"
+menu-season-now: "Jetzt hier: {season}, {strength}% Winter, {snow}% Schnee"
+menu-spot-row-edit: "{spot} · {location}"
+menu-spot-remove: "Spot entfernen"
+admin-places: "Orte"
+admin-places-text: "Jahreszeit pro Welt und pro Spot sowie dauerhafte Blizzard-Zonen."
+blizzard-added: "<green>Blizzard-Zone {name} hier gesetzt: Radius {radius}."
+blizzard-removed: "<gray>Blizzard-Zone {name} entfernt."
+blizzard-missing: "<red>Keine Blizzard-Zone namens {name}."
+blizzard-none: "<gray>Noch keine Blizzard-Zonen. /winter blizzard add NAME RADIUS"
+blizzard-list: "<aqua>Blizzard-Zonen: <white>{zones}"
+blizzard-set: "<green>{name}: {key} = {value}"
+blizzard-preset: "<green>{name}: {preset}."
+blizzard-bad-key: "<red>Unbekannte Einstellung {key}. Möglich: {keys}"
+blizzard-bad-value: "<red>{value} passt nicht zu {key}."
+blizzard-confirm-remove: "Blizzard-Zone {zone} entfernen?"
+blizzard-key-density: "Schneedichte"
+blizzard-key-wind: "Wind"
+blizzard-key-fog: "Schlechte Sicht"
+blizzard-key-damage: "Erfrierungsschaden"
+blizzard-key-buildup: "Schneezuwachs"
+blizzard-key-sound: "Windgeräusch"
+menu-blizzard-zones: "Blizzard-Zonen"
+menu-blizzard-row: "{zone} · {location}"
+menu-blizzard-title: "Blizzard-Zone {zone}"
+menu-add-blizzard: "Zone hier setzen"
+menu-blizzard-remove: "Zone entfernen"
+menu-preset-light: "Leichter Blizzard"
+menu-preset-strong: "Starker Blizzard"
+menu-preset-extreme: "Extremer Blizzard"

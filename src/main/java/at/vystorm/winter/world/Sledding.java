@@ -81,7 +81,7 @@ public final class Sledding implements Listener {
             double next = SleddingMath.speed(horizontal, options.multiplier(), event.getTo().getY() < event.getFrom().getY() - 0.01, options.maxSpeed());
             if (next > horizontal + 1e-4) boat.setVelocity(new Vector(v.getX() * next / horizontal, v.getY(), v.getZ() * next / horizontal));
         }
-        if (timed) timing(rider, event.getTo());
+        if (timed) timing(rider, event.getFrom(), event.getTo());
         else running.remove(rider.getUniqueId());
     }
 
@@ -90,7 +90,7 @@ public final class Sledding implements Listener {
         return snow(here.getType()) || snow(below.getType());
     }
 
-    private void timing(Player player, Location at) {
+    private void timing(Player player, Location from, Location at) {
         SledRuns runs = host.sledRuns();
         if (runs == null) return;
         long now = System.currentTimeMillis();
@@ -103,15 +103,17 @@ public final class Sledding implements Listener {
                 running.remove(player.getUniqueId());
                 long millis = now - active.started();
                 SledRuns.Result result = runs.record(active.run(), player.getUniqueId(), player.getName(), millis);
-                host.sledMessage(player, result.personalBest() ? "sled.finished-best" : "sled.finished", "run", active.run(),
+                host.sledMessage(player, result.rank() == 0 ? (result.personalBest() ? "sled.outside-best" : "sled.outside")
+                        : result.personalBest() ? "sled.finished-best" : "sled.finished", "run", active.run(),
                         "time", SledRuns.format(millis), "rank", result.rank());
                 return;
             }
+            return;
         }
         for (String name : runs.names()) {
             var run = runs.run(name).orElse(null);
             if (run == null || !run.hasFinish || !near(at, run.world, run.sx, run.sy, run.sz)) continue;
-            if (active != null && active.run().equals(name) && now - active.started() < 3000) return; // still crossing the start
+            if (near(from, run.world, run.sx, run.sy, run.sz)) continue;
             running.put(player.getUniqueId(), new Active(name, now));
             host.sledMessage(player, "sled.started", "run", name);
             return;

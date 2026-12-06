@@ -59,7 +59,7 @@ class WinterLampsTest {
     }
     @Test void deniedLampSkipsColourPacketsAndKeepsRegistration() {
         WinterPlugin plugin = mock(WinterPlugin.class);
-        when(plugin.getConfig()).thenReturn(new YamlConfiguration());
+        when(plugin.runtimeConfig()).thenReturn(new YamlConfiguration());
         when(plugin.season()).thenReturn(new SeasonCalendar.State(1, "WINTER", 2026, "NONE", 0));
         World world = mock(World.class);
         UUID id = UUID.randomUUID();
@@ -78,6 +78,44 @@ class WinterLampsTest {
         }
         verify(flags).allowed(WinterFlags.Key.LAMPS, null, new Location(world, 2, 64, 4), false);
         assertEquals(1, store.size());
+    }
+
+    @Test void selectionUsesTheEffectiveLampSwitch() {
+        var plugin = mock(WinterPlugin.class);
+        var saved = new YamlConfiguration();
+        saved.set("lamps.enabled", false);
+        when(plugin.getConfig()).thenReturn(saved);
+        var active = new YamlConfiguration();
+        active.set("lamps.enabled", true);
+        when(plugin.runtimeConfig()).thenReturn(active);
+        var player = mock(org.bukkit.entity.Player.class);
+        when(player.hasPermission("winter.admin")).thenReturn(true);
+        var lang = mock(Vystorm.vystorm_core.lang.Lang.class);
+        when(plugin.lang()).thenReturn(lang);
+        new WinterLamps(plugin, null).select(player, true);
+        verify(lang).send(player, "lamp-not-glass");
+        assertFalse(saved.getBoolean("lamps.enabled"));
+    }
+
+    @Test void lampBatchIsIdempotentAndChunkLoadOnlyRemovesMissingLocalGlass() {
+        var plugin = mock(WinterPlugin.class);
+        when(plugin.getLogger()).thenReturn(java.util.logging.Logger.getAnonymousLogger());
+        UUID id = UUID.randomUUID();
+        var world = mock(World.class);
+        when(world.getUID()).thenReturn(id);
+        when(world.getMaxHeight()).thenReturn(320);
+        var chunk = mock(org.bukkit.Chunk.class);
+        when(chunk.getWorld()).thenReturn(world);
+        var gone = mock(Block.class);
+        when(gone.getType()).thenReturn(Material.AIR);
+        when(chunk.getBlock(1,70,2)).thenReturn(gone);
+        var store = new LampStore(dir.resolve("lamps.json"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        var here = LampStore.key(id,1,70,2);
+        var other = LampStore.key(id,17,70,2);
+        assertEquals(2,store.change(java.util.Set.of(here,other),true));
+        assertEquals(0,store.change(java.util.Set.of(here,other),true));
+        new WinterLamps(plugin,store).loaded(new org.bukkit.event.world.ChunkLoadEvent(chunk,false));
+        assertEquals(java.util.List.of(other),store.keys());
     }
 
     @Test void brokenKeysAreIgnored() {

@@ -35,7 +35,7 @@ class SnowballHitRegressionTest {
         when(plugin.lang()).thenReturn(mock(Lang.class));
         when(plugin.coldLoop()).thenReturn(mock(WinterCold.class));
         when(plugin.getLogger()).thenReturn(Logger.getAnonymousLogger());
-        when(plugin.getName()).thenReturn("WinterIsComing");
+        when(plugin.owner()).thenReturn(EventStageTesting.plugin("WinterIsComing"));
         when(plugin.isEnabled()).thenReturn(true);
         return new SnowballFight(plugin,new SnowballScores(folder.resolve("scores.json"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT), TestCore.api());
     }
@@ -54,6 +54,42 @@ class SnowballHitRegressionTest {
         fire(fight, hit());
         assertEquals(0, fight.scores().row(alex.getUniqueId(), 2026).hits());
         verifyNoInteractions(plugin.coldLoop());
+    }
+
+    @Test void simulatedWinterLeavesLiveBoardIntact() {
+        SnowballFight fight = fight();
+        fight.scores().hit(sam.getUniqueId(), "Sam", 2025);
+        when(plugin.manualDate()).thenReturn(true);
+        fire(fight, hit());
+        assertEquals(1, fight.scores().row(sam.getUniqueId(), 2025).hits());
+        assertEquals(0, fight.scores().row(alex.getUniqueId(), 2026).hits());
+    }
+
+    @Test void differentWorldsCannotAccept() {
+        var fight = fight();
+        when(alex.getWorld()).thenReturn(mock(World.class));
+        when(sam.getWorld()).thenReturn(mock(World.class));
+        fight.duels().challenge(alex.getUniqueId(),sam.getUniqueId(),System.currentTimeMillis(),3,60_000);
+        fight.challenge(sam,alex);
+        assertTrue(fight.duels().duelOf(sam.getUniqueId()).isEmpty());
+        verify(plugin.lang()).send(sam,"snowball-duel-world","player","Alex");
+    }
+
+    @Test void disablingAnActiveDuelNotifiesBothPlayersWithoutAWin() {
+        var fight = fight();
+        long now = System.currentTimeMillis();
+        UUID a = alex.getUniqueId(), b = sam.getUniqueId();
+        fight.duels().challenge(a,b,now,3,60_000);
+        fight.duels().challenge(b,a,now,3,60_000);
+        try (var server = mockStatic(Bukkit.class)) {
+            server.when(() -> Bukkit.getPlayer(a)).thenReturn(alex);
+            server.when(() -> Bukkit.getPlayer(b)).thenReturn(sam);
+            fight.disableDuels();
+            verify(plugin.lang()).send(alex,"duel-cancelled");
+            verify(plugin.lang()).send(sam,"duel-cancelled");
+        }
+        assertTrue(fight.duels().activeDuels().isEmpty());
+        assertTrue(fight.scores().rows(2026).isEmpty());
     }
 
     @Test void disconnectedThrowerCannotScore() {

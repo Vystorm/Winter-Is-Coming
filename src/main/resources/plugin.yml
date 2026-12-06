@@ -1,12 +1,11 @@
 name: WinterIsComing
 version: '${version}'
-main: at.vystorm.winter.WinterPlugin
+main: at.vystorm.winter.WinterBootstrap
 api-version: '1.20.6'
 author: Vystorm
-website: https://vystorm.net
+website: https://www.spigotmc.org/resources/vystorm-core.139848/
 description: Gradual seasonal snow, coastal frost and calendar celebrations powered by Vystorm Core.
-depend: [vystorm_core]
-softdepend: [SpawnDirector, WorldDirector]
+softdepend: [vystorm_core, SpawnDirector, WorldDirector]
 permissions:
   winter.snowfall:
     description: Turn the falling snow around you on or off (/winter snowfall)

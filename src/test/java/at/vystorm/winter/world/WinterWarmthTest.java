@@ -59,4 +59,13 @@ class WinterWarmthTest {
         var field=WinterCold.class.getDeclaredField("reserves");field.setAccessible(true);
         ((Map<UUID,Double>)field.get(loop)).put(player.getUniqueId(),60.0);
     }
+
+    @Test void disconnectKeepsStoredWarmthForReconnection() throws Exception {
+        var loop = new WinterCold(mock(WinterPlugin.class), Vystorm.vystorm_core.compat.PlatformCompatInterface.DEFAULT);
+        var rider = player();
+        seed(loop,rider);
+        loop.disconnected(rider);
+        assertEquals(60, loop.reserve(rider.getUniqueId()));
+    }
+
 }

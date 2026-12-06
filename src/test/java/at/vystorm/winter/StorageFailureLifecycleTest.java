@@ -29,6 +29,21 @@ class StorageFailureLifecycleTest {
             verify(tasks,never()).timer(anyLong(),anyLong(),any());verify(lang).send(sender,"faulted");
         }
     }
+    @Test void invalidReloadPreservesLiveSettings(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        var owner = mock(WinterBootstrap.class);
+        var live = new org.bukkit.configuration.file.YamlConfiguration();
+        live.set("snowfall.enabled", true);
+        live.set("build-mode.enabled", true);
+        when(owner.getConfig()).thenReturn(live);
+        when(owner.getDataFolder()).thenReturn(dir.toFile());
+        java.nio.file.Files.writeString(dir.resolve("config.yml"),
+                "seasons: {mode: typo}\nsnowfall: {enabled: false}\nbuild-mode: {enabled: false}\n");
+        var plugin = new WinterPlugin(owner);
+        assertThrows(IllegalArgumentException.class,plugin::reloadConfig);
+        assertTrue(plugin.getConfig().getBoolean("snowfall.enabled"));
+        assertTrue(plugin.getConfig().getBoolean("build-mode.enabled"));
+    }
+
     @Test void scoreSaveFailureStopsWinterWork() {
         WinterPlugin plugin=mock(WinterPlugin.class);when(plugin.getLogger()).thenReturn(Logger.getAnonymousLogger());
         SnowballScores scores=mock(SnowballScores.class);var failure=new IllegalStateException("disk full");

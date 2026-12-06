@@ -18,6 +18,8 @@ public final class WinterCold implements AutoCloseable {
     private final Map<UUID,Double> levels=new HashMap<>();
     private final Map<UUID,Double> reserves=new HashMap<>();
     private final Set<UUID> warned=new HashSet<>();
+    private final Set<UUID> recovering = new HashSet<>();
+    private final Map<UUID, Long> disconnected = new HashMap<>();
     private int ticks;
     /** @param platform Core's platform part, {@code api.compat().platform()} */
     public WinterCold(WinterPlugin plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface platform){this.plugin=plugin;this.platform=platform;}
@@ -26,11 +28,21 @@ public final class WinterCold implements AutoCloseable {
     public void tick(){
         ColdModel.Settings s=plugin.cold();
         ticks++;
+        long now = System.currentTimeMillis();
+        disconnected.entrySet().removeIf(entry -> {
+            if (now < entry.getValue()) return false;
+            reserves.remove(entry.getKey());
+            return true;
+        });
         for(Player player:Bukkit.getOnlinePlayers()){
             UUID id=player.getUniqueId();
+            disconnected.remove(id);
             double level=levels.getOrDefault(id,0.0);
             World world=player.getWorld();
-            boolean eligible=s.enabled()&&plugin.winterAt(player)&&!plugin.season().phase().equals("THAW")&&!player.isDead()&&!inPowderSnow(player)
+            // 1.32.0: the season of this place decides (world, spot or blizzard zone): its cold switch, strength and phase
+            var here=local(player);
+            var blizzard=plugin.blizzardAt(player).orElse(null);
+            boolean eligible=s.enabled()&&plugin.winterAt(player)&&here.cold()&&!"THAW".equals(here.phase())&&!player.isDead()&&!inPowderSnow(player)
                     &&(player.getGameMode()==GameMode.SURVIVAL||player.getGameMode()==GameMode.ADVENTURE)
                     &&!plugin.settings().excludedBiomes().contains(BiomeKeys.key(player.getLocation().getBlock().getBiome()));
             if(!eligible || !plugin.flags().allowed(COLD, player, player.getLocation(), false)){
@@ -38,9 +50,11 @@ public final class WinterCold implements AutoCloseable {
                 continue;
             }
             ColdModel.Exposure exposure=exposure(player,s);
-            double rate=ColdModel.perSecond(exposure,s,plugin.season().intensity(),ColdModel.night(world.getTime()),
+            double rate=ColdModel.perSecond(exposure,s,here.intensity()*here.coldStrength(),ColdModel.night(world.getTime()),
                     plugin.snowingAt(player),player.isInWater(),ColdModel.protection(leather(player),handWarmer(player,s)));
             if(exposure==ColdModel.Exposure.OUTSIDE&&rate>0&&plugin.storms()!=null)rate*=plugin.storms().coldFactor(player);
+            if(exposure==ColdModel.Exposure.OUTSIDE&&rate>0&&blizzard!=null)rate*=blizzard.strength().coldFactor();
+            ColdModel.Settings shown=blizzard!=null&&blizzard.strength().damage()&&!s.damage()?withDamage(s):s;
             double stored=reserve(id);
             WarmthReserve.Step step=WarmthReserve.step(stored,level,exposure,rate,SECONDS_PER_TICK,plugin.reserve());
             if(step.reserve()>0)reserves.put(id,step.reserve());else reserves.remove(id);
@@ -50,16 +64,18 @@ public final class WinterCold implements AutoCloseable {
                 else if(stored>0&&step.reserve()==0)plugin.lang().actionBar(player,"warmth-empty");
             }
             double next=step.cold();
+            if (exposure != ColdModel.Exposure.WARM) recovering.remove(id);
             if(next<=0){
+                if (recovering.remove(id) && s.warnings()) plugin.lang().actionBar(player,"recovery-complete");
                 if(level>0)clearCold(player);
                 continue;
             }
             levels.put(id,next);
             platform.lockFreezeTicks(player, true);
-            platform.setFreezeTicks(player, ColdModel.freezeTicks(next,s));
+            platform.setFreezeTicks(player, ColdModel.freezeTicks(next,shown));
             if(s.warnings()){
                 if(next>=0.5&&warned.add(id))plugin.lang().actionBar(player,"cold-warning");
-                else if(exposure==ColdModel.Exposure.WARM&&level>=0.3&&ticks%6==0)plugin.lang().actionBar(player,"cold-warming");
+                else if(exposure==ColdModel.Exposure.WARM&&level>0&&recovering.add(id))plugin.lang().actionBar(player,"cold-warming");
             }
             // Visible breath every two seconds once noticeably cold.
             if(s.breath()&&next>=0.15&&Math.floorMod(ticks+id.hashCode(),4)==0){
@@ -69,7 +85,24 @@ public final class WinterCold implements AutoCloseable {
         }
     }
 
-    private ColdModel.Exposure exposure(Player player,ColdModel.Settings s){
+    /** The season where the player stands; the global season while the plugin has no places (tests, early start). */
+    private at.vystorm.winter.season.SeasonRules.Local local(Player player){
+        if(plugin.locals()!=null){
+            var here=plugin.localAt(player.getLocation());
+            if(here!=null)return here;
+        }
+        var global=plugin.season();
+        double intensity=global==null?0:global.intensity();
+        return new at.vystorm.winter.season.SeasonRules.Local(at.vystorm.winter.season.SeasonClock.Season.WINTER,0.5,intensity,
+                global==null?"OFF":global.phase(),false,intensity,true,1);
+    }
+
+    /** The same cold settings with freeze damage on: a blizzard zone with damage (1.32.0). */
+    static ColdModel.Settings withDamage(ColdModel.Settings s){
+        return new ColdModel.Settings(s.enabled(),s.maxFrost(),true,s.warmRadius(),s.minutesToFreeze(),s.breath(),s.warnings(),s.warmFood(),s.handWarmers());
+    }
+
+    static ColdModel.Exposure exposure(Player player,ColdModel.Settings s){
         Location at=player.getLocation();World world=player.getWorld();
         int r=s.warmRadius(),x=at.getBlockX(),y=at.getBlockY(),z=at.getBlockZ();
         for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++){
@@ -84,7 +117,8 @@ public final class WinterCold implements AutoCloseable {
             }
         }
         // Roofed or deep underground: the head position no longer sees much sky.
-        return player.getEyeLocation().getBlock().getLightFromSky()<12?ColdModel.Exposure.SHELTERED:ColdModel.Exposure.OUTSIDE;
+        return world.getHighestBlockYAt(x,z,HeightMap.MOTION_BLOCKING) > player.getEyeLocation().getBlockY()
+                || player.getEyeLocation().getBlock().getLightFromSky()<12?ColdModel.Exposure.SHELTERED:ColdModel.Exposure.OUTSIDE;
     }
 
     /** Vanilla handles powder snow freezing itself; stay out of its way there. */
@@ -134,7 +168,8 @@ public final class WinterCold implements AutoCloseable {
     /** A snowball hit adds a little cold; the next loop tick checks eligibility and updates the frost overlay. */
     public void chill(Player player,double amount){
         ColdModel.Settings s=plugin.cold();
-        if(!s.enabled()||amount<=0||!plugin.winterAt(player)||plugin.season().phase().equals("THAW")||inPowderSnow(player)
+        var here=local(player);
+        if(!s.enabled()||amount<=0||!plugin.winterAt(player)||!here.cold()||"THAW".equals(here.phase())||inPowderSnow(player)
                 ||(player.getGameMode()!=GameMode.SURVIVAL&&player.getGameMode()!=GameMode.ADVENTURE))return;
         UUID id=player.getUniqueId();
         if (!plugin.flags().allowed(COLD, player, player.getLocation(), false)) return;
@@ -144,16 +179,22 @@ public final class WinterCold implements AutoCloseable {
     }
 
     /** Hands freeze ticks back to vanilla. */
+    public void disconnected(Player player) {
+        UUID id = player.getUniqueId();
+        if (reserves.containsKey(id)) disconnected.put(id, System.currentTimeMillis() + 300_000);
+        clearCold(player);
+    }
     public void release(Player player){reserves.remove(player.getUniqueId());clearCold(player);}
 
     private void clearCold(Player player){
         UUID id=player.getUniqueId();
         if(levels.remove(id)!=null){platform.setFreezeTicks(player, 0);platform.lockFreezeTicks(player, false);}
         warned.remove(id);
+        recovering.remove(id);
     }
 
     @Override public void close(){
         for(Player player:Bukkit.getOnlinePlayers())release(player);
-        levels.clear();warned.clear();reserves.clear();
+        levels.clear();warned.clear();reserves.clear();recovering.clear();disconnected.clear();
     }
 }

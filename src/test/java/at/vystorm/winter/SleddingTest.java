@@ -3,6 +3,17 @@ package at.vystorm.winter;
 import at.vystorm.winter.storage.SledRuns;
 import at.vystorm.winter.world.SleddingMath;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.bukkit.World;
+import org.bukkit.Material;
+import org.bukkit.Location;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Boat;
+import org.bukkit.entity.Player;
+import org.bukkit.event.vehicle.VehicleMoveEvent;
+import at.vystorm.winter.world.Sledding;
+import static org.mockito.Mockito.*;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
@@ -37,6 +48,51 @@ class SleddingTest {
         assertEquals(2, best.size());
         assertEquals("Alex", best.get(0).name);
         assertEquals(39_500, best.get(0).millis);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans={false,true})
+    void occupiedBoatOnlyStartsOnEntryAndKeepsItsRun(boolean enabled) {
+        var world = mock(World.class);
+        when(world.getName()).thenReturn("ridge");
+        var ground = mock(Block.class);
+        when(ground.getType()).thenReturn(Material.DIRT);
+        when(world.getBlockAt(any(Location.class))).thenReturn(ground);
+        var boat = mock(Boat.class);
+        var player = mock(Player.class);
+        when(player.getUniqueId()).thenReturn(UUID.randomUUID());
+        when(boat.getPassengers()).thenReturn(java.util.List.of(player));
+        var host = mock(Sledding.Host.class);
+        when(host.sleddingOptions()).thenReturn(new Sledding.Options(enabled,1.6,0.7,true));
+        when(host.flags()).thenReturn(WinterFlags.NONE);
+        var runs = new SledRuns(folder.resolve("tracks.json"),Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        for (String name : java.util.List.of("first","second")) {
+            runs.start(name,"ridge",name.equals("first") ? 0 : 20,70,0);
+            runs.finish(name,"ridge",100,70,0);
+        }
+        when(host.sledRuns()).thenReturn(runs);
+        var sled = new Sledding(null,host);
+        var outside = new Location(world,-10,70,0);
+        var first = new Location(world,0,70,0);
+        var second = new Location(world,20,70,0);
+        when(boat.getLocation()).thenReturn(first);
+        sled.move(new VehicleMoveEvent(boat,first,first));
+        verify(host,never()).sledMessage(player,"sled.started","run","first");
+        sled.move(new VehicleMoveEvent(boat,outside,first));
+        sled.move(new VehicleMoveEvent(boat,first,second));
+        verify(host,times(enabled ? 1 : 0)).sledMessage(player,"sled.started","run","first");
+        verify(host,never()).sledMessage(player,"sled.started","run","second");
+    }
+
+    @Test void personalBestOutsideBoardSurvivesRestart() {
+        Path path = folder.resolve("runs.json");
+        var files = Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT;
+        SledRuns runs = new SledRuns(path, files);
+        runs.start("a", "world", 0, 0, 0);
+        for (int i = 0; i < 10; i++) runs.record("a", UUID.randomUUID(), "fast", 100+i);
+        UUID rider = UUID.randomUUID();
+        assertTrue(runs.record("a", rider, "slow", 1000).personalBest());
+        assertFalse(new SledRuns(path, files).record("a", rider, "slow", 1001).personalBest());
     }
 
     @Test

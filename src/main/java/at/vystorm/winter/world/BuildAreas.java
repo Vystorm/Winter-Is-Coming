@@ -203,6 +203,8 @@ public final class BuildAreas {
 
     /** Removes everything (build mode switched off in config.yml). */
     public void clear() {
+        changedAll = true;
+        changed.clear();
         areas.clear();
         halos.clear();
         index.clear();
@@ -271,7 +273,33 @@ public final class BuildAreas {
 
     private static long chunk(int cx, int cz) { return (long) cx << 32 ^ (cz & 0xFFFFFFFFL); }
 
+    // ---- changes for the terrain's done chunks (1.30.0) ----------------------------------------------------------------
+    private final List<Clear> changed = new ArrayList<>();
+    private boolean changedAll;
+
+    /**
+     * Hands the circles added or removed since the last call to {@code each} (the terrain wakes the chunks under them:
+     * snow may come back where a circle ended). Returns true instead when too many changed or everything was cleared:
+     * then every chunk has work again.
+     */
+    public boolean drainChanged(java.util.function.Consumer<Clear> each) {
+        boolean all = changedAll;
+        changedAll = false;
+        if (!all) for (Clear c : changed) each.accept(c);
+        changed.clear();
+        return all;
+    }
+
+    private void changed(Circle c) {
+        if (changedAll) return;
+        if (changed.size() >= 256) {
+            changedAll = true;
+            changed.clear();
+        } else changed.add(new Clear(c.world, c.x, c.z, c.radius));
+    }
+
     private void add(Circle c) {
+        changed(c);
         Map<Long, List<Circle>> chunks = index.computeIfAbsent(c.world, w -> new HashMap<>());
         for (int cx = (c.x - c.radius) >> 4; cx <= (c.x + c.radius) >> 4; cx++)
             for (int cz = (c.z - c.radius) >> 4; cz <= (c.z + c.radius) >> 4; cz++)
@@ -279,6 +307,7 @@ public final class BuildAreas {
     }
 
     private void remove(Circle c) {
+        changed(c);
         if (c.area) areas.remove(c.player, c);
         else halos.remove(c);
         Map<Long, List<Circle>> chunks = index.get(c.world);

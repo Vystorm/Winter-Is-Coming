@@ -44,6 +44,18 @@ class CalendarPanelTest {
         assertNull(PanelTesting.find(doc, "preview-note"));
     }
 
+    @Test void collectingGiftsRefreshesTheSamePanelAfterEachDeliveryAttempt() {
+        var action = mock(Vystorm.vystorm_core.panel.PanelAction.class);
+        Player player = mock(Player.class);
+        when(action.player()).thenReturn(player);
+        when(actions.gifts(player)).thenReturn(Vystorm.vystorm_core.panel.Result.ok("Delivered"), Vystorm.vystorm_core.panel.Result.ok("Empty"));
+        assertEquals("Delivered", CalendarPanel.collect(action, actions).message());
+        assertEquals("Empty", CalendarPanel.collect(action, actions).message());
+        verify(actions, times(2)).gifts(player);
+        verify(action, times(2)).refresh();
+        verify(action, never()).closeAndThen(any());
+    }
+
     @Test void givenChosenDoor_whenRendered_thenSelectionAndTabFollowTheChoice() throws Exception {
         JsonObject doc = render(false, "9", "en");
         assertEquals("9", PanelTesting.find(doc, "days-1").get("selected").getAsString());
@@ -73,4 +85,11 @@ class CalendarPanelTest {
             assertFalse(doc.contains("{first}") || doc.contains("{year}"), language + doc);
         }
     }
+
+    @Test void catchUpOffersBatchAlongsideThePouch() throws Exception {
+        var ids = PanelTesting.ids(render(false, "3", "en"));
+        assertTrue(ids.contains("open-all"));
+        assertTrue(ids.contains("gifts"));
+    }
+
 }

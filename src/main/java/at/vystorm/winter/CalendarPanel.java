@@ -36,7 +36,8 @@ final class CalendarPanel {
     interface Actions {
         Result check(Player player);
         Result openDoor(Player player, int day);
-        void gifts(Player player);
+        Result openAll(Player player);
+        Result gifts(Player player);
     }
 
     private final WinterPlugin plugin;
@@ -65,7 +66,7 @@ final class CalendarPanel {
                     platform.translationKey(reward.material()));
         }).toList();
         var overview = new Overview(date, rows, opened.size(), AdventCalendar.waiting(date, opened, settings.catchUp()),
-                plugin.faulted() ? 0 : plugin.gifts().pending(player.getUniqueId()), menu.previewing(player), selected.get(player.getUniqueId()));
+                plugin.faulted() ? 0 : plugin.gifts().pending(player.getUniqueId()), false, selected.get(player.getUniqueId()));
         return panel(ctx, overview, actions, (p, key) -> selected.put(p.getUniqueId(), key));
     }
 
@@ -105,12 +106,12 @@ final class CalendarPanel {
                 .children(Ui.progress(o.opened(), AdventCalendar.DOORS).id("calendar-progress")
                         .label(ctx.text("calendar-info-lore", "opened", o.opened(), "doors", AdventCalendar.DOORS, "waiting", o.waiting())), tabs)
                 .footer(Ui.button("gifts").label(ctx.text("calendar-gifts", "pending", o.pending()))
-                        .tooltip(ctx.text("calendar-gifts-lore")).icon(Ui.item(Material.CHEST_MINECART)).onClick(a -> {
-                            Result allowed = actions.check(a.player());
-                            if (!allowed.success()) return allowed;
-                            a.closeAndThen(actions::gifts);
-                            return Result.ok();
-                        }));
+                        .tooltip(ctx.text("calendar-gifts-lore")).icon(Ui.item(Material.CHEST_MINECART)).onClick(a -> collect(a, actions)));
+        if (o.waiting() > 1) panel.footer(Ui.button("open-all").label(ctx.text("calendar-all")).onClick(a -> {
+            Result result = actions.openAll(a.player());
+            if (result.success()) a.refresh();
+            return result;
+        }));
         if (o.preview()) panel.child(Ui.text(ctx.text("calendar-test-note", "date", o.date())).id("preview-note").style(Ui.TextStyle.WARN));
         return panel;
     }
@@ -124,4 +125,10 @@ final class CalendarPanel {
                     net.kyori.adventure.text.Component.translatable(row.rewardTranslationKey()));
         };
     }
+    static Result collect(Vystorm.vystorm_core.panel.PanelAction action, Actions actions) {
+        Result feedback = actions.gifts(action.player());
+        if (feedback.success()) action.refresh();
+        return feedback;
+    }
+
 }

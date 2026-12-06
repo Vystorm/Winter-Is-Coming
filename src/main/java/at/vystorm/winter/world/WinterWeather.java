@@ -36,6 +36,24 @@ public final class WinterWeather implements AutoCloseable {
     /** @param biomes Core's client biome part, {@code api.packages().clientBiomes()} */
     public WinterWeather(WinterPlugin plugin, ClientBiomesInterface biomes){this.plugin=plugin;this.biomes=biomes;}
     public boolean applying(){return applying;}
+    private record Pause(long until, UUID admin) {}
+    private final Map<UUID, Pause> pauses = new HashMap<>();
+
+    public void pause(World world, int minutes, UUID admin) {
+        restore(world);
+        pauses.put(world.getUID(), new Pause(System.currentTimeMillis() + minutes * 60_000L, admin));
+    }
+
+    private boolean paused(World world, long now) {
+        Pause pause = pauses.get(world.getUID());
+        if (pause == null) return false;
+        if (now < pause.until()) return true;
+        pauses.remove(world.getUID());
+        var sender = pause.admin() == null ? Bukkit.getConsoleSender() : Bukkit.getPlayer(pause.admin());
+        plugin.lang().send(sender == null ? Bukkit.getConsoleSender() : sender, "weather-resumed", "world", world.getName());
+        return false;
+    }
+
     public boolean owns(World world){return saved.containsKey(world.getUID());}
 
     /** The personal weather a player gets: snowfall inside a spot while the plugin lets it snow there, otherwise none (the world weather). */
@@ -47,11 +65,12 @@ public final class WinterWeather implements AutoCloseable {
     public boolean snowingFor(Player player){
         World world=player.getWorld();
         if (stormSnowDenied(player)) return false;
-        if(plugin.zones()==null||!plugin.zones().limiting(world.getUID()))return world.hasStorm();
+        if(!limited(world))return world.hasStorm()&&!plugin.noWinterAt(player);
         return plugin.winterAt(player)&&snowing.getOrDefault(world.getUID(),false);
     }
 
-    private boolean limited(World world){return plugin.zones()!=null&&plugin.zones().limiting(world.getUID());}
+    /** Spots limit the world, or (1.32.0) only some spots or blizzard zones have winter, not the world itself. */
+    private boolean limited(World world){return plugin.zones()!=null&&plugin.zones().limiting(world.getUID())||plugin.islandsOnly(world);}
 
     public void tick(){
         long now=System.currentTimeMillis();var s=plugin.settings();
@@ -61,14 +80,15 @@ public final class WinterWeather implements AutoCloseable {
                 .collect(Collectors.toUnmodifiableSet());
         for(World world:Bukkit.getWorlds()){
             UUID id=world.getUID();
-            if(!s.weather()||!plugin.controls(world)){restore(world);stormSnow.remove(id);snowing.remove(id);next.remove(id);continue;}
+            if(paused(world,now)||!s.weather()||!plugin.controls(world)){restore(world);stormSnow.remove(id);snowing.remove(id);next.remove(id);continue;}
             boolean forced=plugin.storms()!=null&&plugin.storms().active(world).isPresent();
             boolean limited=limited(world);
             if(limited)restore(world);   // the world keeps its own weather; spot players get theirs below
             else saved.computeIfAbsent(id,unused->new Previous(world.hasStorm(),world.isThundering(),world.getWeatherDuration(),world.getThunderDuration(),world.getClearWeatherDuration()));
             boolean current=snowing.getOrDefault(id,false);
+            if (!forced && stormSnow.remove(id)) next.remove(id);
             if(now>=next.getOrDefault(id,0L)||(forced&&!current)){
-                boolean ordinarySnow = now >= next.getOrDefault(id, 0L) && Math.random() < s.snowChance()*plugin.season().intensity();
+                boolean ordinarySnow = now >= next.getOrDefault(id, 0L) && Math.random() < s.snowChance()*(plugin.locals()==null?plugin.season().intensity():Math.max(plugin.worldIntensity(world),plugin.islandsOnly(world)?1:0));
                 if (forced && !ordinarySnow) stormSnow.add(id); else stormSnow.remove(id);
                 current = forced || ordinarySnow;
                 snowing.put(id,current);
@@ -79,33 +99,41 @@ public final class WinterWeather implements AutoCloseable {
         for(Player player:Bukkit.getOnlinePlayers()){
             World world=player.getWorld();
             UUID pid=player.getUniqueId();
-            boolean active=s.weather()&&plugin.controls(world);
+            boolean active=s.weather()&&plugin.controls(world)&&!pauses.containsKey(world.getUID());
             boolean limited=active&&limited(world);
-            WeatherType personalWeather=active?personalWeather(limited,plugin.winterAt(player),snowing.getOrDefault(world.getUID(),false)):null;
+            // A permanent blizzard zone always snows (1.32.0).
+            boolean blizzard=active&&plugin.blizzardAt(player).isPresent();
+            WeatherType personalWeather=active?personalWeather(limited,plugin.winterAt(player),blizzard||snowing.getOrDefault(world.getUID(),false)):null;
+            if(blizzard&&!limited)personalWeather=WeatherType.DOWNFALL;
+            // A spot (or world part) without winter inside a snowing world stays clear and keeps its own biome colours.
+            boolean noWinterHere=active&&!limited&&plugin.noWinterAt(player);
+            if(noWinterHere)personalWeather=WeatherType.CLEAR;
             if (active && (!limited || personalWeather != null) && stormSnowDenied(player))
                 personalWeather = limited ? null : WeatherType.CLEAR;
             if(personalWeather!=null){
                 if(player.getPlayerWeather()!=personalWeather)player.setPlayerWeather(personalWeather);
                 personal.add(pid);
             }else if(personal.remove(pid))player.resetPlayerWeather();
-            if(!active){biomes.clear(plugin,player);unproject(player);continue;}
+            if(!active||noWinterHere){biomes.clear(plugin.owner(),player);unproject(player);continue;}
             if(limited){
                 // No whole-world snow view: only the spot cells near the player turn snowy.
-                biomes.clear(plugin,player);
+                biomes.clear(plugin.owner(),player);
                 if(!s.packetSnow()){unproject(player);if(plugin.winterAt(player))particleFallback.add(pid);continue;}
                 Location at=player.getLocation();
                 int ground=world.isChunkLoaded(at.getBlockX()>>4,at.getBlockZ()>>4)?world.getHighestBlockYAt(at.getBlockX(),at.getBlockZ()):at.getBlockY();
-                List<SnowZones.Cell> cells=plugin.zones().projection(world.getUID(),at.getX(),at.getZ(),Math.min(ground,at.getBlockY()),world.getMinHeight(),world.getMaxHeight());
+                // 1.32.0: only spots and blizzard zones where it is winter turn snowy
+                List<SnowZones.Spot> circles=plugin.locals()==null?List.copyOf(plugin.zones().spots().values()):plugin.locals().winterCircles(world.getUID());
+                List<SnowZones.Cell> cells=SnowZones.projection(circles,world.getUID(),at.getX(),at.getZ(),Math.min(ground,at.getBlockY()),world.getMinHeight(),world.getMaxHeight());
                 if(cells.isEmpty()){unproject(player);continue;}
                 Map<BlockPosition,NamespacedKey> overlay=new HashMap<>();
                 for(SnowZones.Cell c:cells)overlay.put(new BlockPosition(c.x(),c.y(),c.z()),SNOWY);
-                if(biomes.project(plugin,player,overlay))projected.add(pid);
+                if(biomes.project(plugin.owner(),player,overlay))projected.add(pid);
                 else if(plugin.winterAt(player))particleFallback.add(pid);
                 continue;
             }
             unproject(player);
             if(s.packetSnow()){
-                if(!biomes.snow(plugin,player,excludedBiomes)){
+                if(!biomes.snow(plugin.owner(),player,excludedBiomes)){
                     particleFallback.add(pid);
                     if(!fallbackLogged){
                         plugin.getLogger().info("Client biome snow unavailable; using snow particles when weather.warm-biome-particles is enabled.");
@@ -113,7 +141,7 @@ public final class WinterWeather implements AutoCloseable {
                     }
                 }
             }else{
-                biomes.clear(plugin,player);
+                biomes.clear(plugin.owner(),player);
                 particleFallback.add(pid);
             }
         }
@@ -129,7 +157,7 @@ public final class WinterWeather implements AutoCloseable {
                 player.spawnParticle(Particle.SNOWFLAKE,p.clone().add(0,5,0),24,5,3,5,0.025);
         }
     }
-    private void unproject(Player player){if(projected.remove(player.getUniqueId()))biomes.clearProjection(plugin,player);}
+    private void unproject(Player player){if(projected.remove(player.getUniqueId()))biomes.clearProjection(plugin.owner(),player);}
     private void restore(World world){
         Previous old=saved.remove(world.getUID());if(old==null)return;
         next.remove(world.getUID());snowing.remove(world.getUID());
@@ -138,6 +166,6 @@ public final class WinterWeather implements AutoCloseable {
     @Override public void close(){
         for(UUID id:List.copyOf(saved.keySet())){World world=Bukkit.getWorld(id);if(world!=null)restore(world);}
         for(UUID id:personal){Player player=Bukkit.getPlayer(id);if(player!=null)player.resetPlayerWeather();}
-        stormSnow.clear();personal.clear();projected.clear();saved.clear();next.clear();snowing.clear();biomes.release(plugin);
+        stormSnow.clear();personal.clear();projected.clear();saved.clear();next.clear();snowing.clear();biomes.release(plugin.owner());
     }
 }

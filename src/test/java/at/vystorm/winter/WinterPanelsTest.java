@@ -40,14 +40,14 @@ class WinterPanelsTest {
     @Test void givenPermissionRevoked_whenActionsArrive_thenNoServiceIsCalled() {
         when(player.hasPermission(anyString())).thenReturn(false);
         var actions = WinterPanels.adminActions(plugin, Vystorm.vystorm_core._uiMethods.settings.ConfigEditorInterface.DEFAULT, admin);
-        assertFalse(actions.run(player, "thaw").success());
+        assertFalse(actions.thaw(player, "world").success());
         assertFalse(actions.date(player, "2026-12-24").success());
         assertFalse(actions.speed(player, 32).success());
         actions.settings(player);
         actions.lamp(player);
-        var gifts = WinterPanels.calendarActions(plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface.DEFAULT, calendar);
+        var gifts = WinterPanels.calendarActions(plugin, calendar);
         assertFalse(gifts.openDoor(player, 9).success());
-        verify(plugin, never()).commandThaw(any());
+        verify(plugin, never()).applyThaw(any());
         verify(plugin, never()).commandSetDate(any(), any());
         verify(plugin, never()).lamps();
         verify(admin, never()).applySpeed(any(), anyFloat());
@@ -55,17 +55,24 @@ class WinterPanelsTest {
     }
 
     @Test void givenStaleOrInvalidDoor_whenOpened_thenNoRewardIsCredited() {
-        var actions = WinterPanels.calendarActions(plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface.DEFAULT, calendar);
+        var actions = WinterPanels.calendarActions(plugin, calendar);
         for (int day : new int[]{0, 1, 10, 25}) assertFalse(actions.openDoor(player, day).success());
         verify(calendar, never()).openDoor(any(), anyInt());
         assertTrue(actions.openDoor(player, 9).success());
         verify(calendar).openDoor(player, 9);
     }
 
-    @Test void givenCalendarDisabledOrWrongWorld_whenOpened_thenActionIsRejected() {
-        var actions = WinterPanels.calendarActions(plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface.DEFAULT, calendar);
+    @Test void givenPlayerOutsideWinterWorlds_whenDoorOpened_thenItStillOpens() {
+        // 1.29.1: the calendar is not bound to the winter worlds or season spots.
         when(settings.includes(any())).thenReturn(false);
-        assertFalse(actions.openDoor(player, 9).success());
+        when(calendar.today(player)).thenReturn(java.time.LocalDate.of(2026, 12, 9));
+        when(calendar.opened(player, 2026)).thenReturn(java.util.Set.of());
+        assertTrue(WinterPanels.calendarActions(plugin, calendar).openDoor(player, 9).success());
+        verify(calendar).openDoor(player, 9);
+    }
+
+    @Test void givenCalendarDisabled_whenOpened_thenActionIsRejected() {
+        var actions = WinterPanels.calendarActions(plugin, calendar);
         when(plugin.calendarSettings()).thenReturn(new AdventCalendar.Settings(false, true, false, List.of()));
         assertFalse(actions.check(player).success());
         actions.gifts(player);
@@ -76,7 +83,7 @@ class WinterPanelsTest {
     @Test void givenFaultedOrOfflinePlayer_whenActionArrives_thenItIsRejected() {
         when(plugin.faulted()).thenReturn(true);
         assertFalse(WinterPanels.adminActions(plugin, Vystorm.vystorm_core._uiMethods.settings.ConfigEditorInterface.DEFAULT, admin).run(player, "auto").success());
-        assertFalse(WinterPanels.calendarActions(plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface.DEFAULT, calendar).openDoor(player, 9).success());
+        assertFalse(WinterPanels.calendarActions(plugin, calendar).openDoor(player, 9).success());
         when(plugin.faulted()).thenReturn(false);
         when(player.isOnline()).thenReturn(false);
         assertFalse(WinterPanels.adminActions(plugin, Vystorm.vystorm_core._uiMethods.settings.ConfigEditorInterface.DEFAULT, admin).speed(player, 32).success());
@@ -86,11 +93,13 @@ class WinterPanelsTest {
     @Test void givenAdminActions_whenValid_thenExistingServicesHandleThem() {
         var actions = WinterPanels.adminActions(plugin, Vystorm.vystorm_core._uiMethods.settings.ConfigEditorInterface.DEFAULT, admin);
         assertTrue(actions.run(player, "auto").success());
-        assertTrue(actions.run(player, "thaw").success());
+        when(plugin.thawWorlds()).thenReturn("ridge");
+        assertFalse(actions.thaw(player, "elsewhere").success());
+        assertTrue(actions.thaw(player, "ridge").success());
         assertTrue(actions.date(player, "2026-12-24").success());
         assertTrue(actions.speed(player, 32).success());
         verify(plugin).commandResume(player);
-        verify(plugin).commandThaw(player);
+        verify(plugin).applyThaw(player);
         verify(plugin).commandSetDate(player, "2026-12-24");
         verify(admin).applySpeed(player, 32);
     }

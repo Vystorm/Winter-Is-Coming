@@ -10,6 +10,18 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
 class SnowfallTest {
+    @Test void yearRoundSnowfallSkipsUnmanagedWorldBeforeReadingTerrain() {
+        var world = org.mockito.Mockito.mock(org.bukkit.World.class);
+        var player = org.mockito.Mockito.mock(org.bukkit.entity.Player.class);
+        org.mockito.Mockito.when(player.isOnline()).thenReturn(true);
+        org.mockito.Mockito.when(player.getWorld()).thenReturn(world);
+        var host = org.mockito.Mockito.mock(Snowfall.Host.class);
+        var snowfall = new Snowfall(null,host,null);
+        snowfall.configure(new Snowfall.Settings(true,50,5,4,false,false,1));
+        snowfall.tick(java.util.List.of(player));
+        org.mockito.Mockito.verify(host).managed(world);
+        org.mockito.Mockito.verify(player,org.mockito.Mockito.never()).getLocation();
+    }
     @Test void flakesPerRunFollowTheAmountAndCarryTheFraction() {
         assertEquals(12, Snowfall.step(60, 0).flakes());
         assertEquals(0, Snowfall.step(60, 0).carry(), 1e-9);

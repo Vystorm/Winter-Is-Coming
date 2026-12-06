@@ -62,6 +62,18 @@ public final class LampStore {
     public List<String> keys() {
         return List.copyOf(data.lamps);
     }
+    public int change(java.util.Set<String> keys, boolean add) {
+        var changed = new java.util.HashSet<>(keys);
+        if (add) changed.removeAll(data.lamps); else changed.retainAll(data.lamps);
+        if (changed.isEmpty()) return 0;
+        if (add) data.lamps.addAll(changed); else data.lamps.removeAll(changed);
+        try { store.save(data); }
+        catch (RuntimeException failure) {
+            if (add) data.lamps.removeAll(changed); else data.lamps.addAll(changed);
+            throw failure;
+        }
+        return changed.size();
+    }
     public void add(String key) {
         data.lamps.add(key);
         try {

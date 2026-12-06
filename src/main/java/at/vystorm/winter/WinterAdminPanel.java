@@ -28,6 +28,7 @@ final class WinterAdminPanel {
     interface Actions {
         Result check(Player player);
         Result run(Player player, String action);
+        Result thaw(Player player, String worlds);
         Result date(Player player, String date);
         Result speed(Player player, double speed);
         Result snowfall(Player player, double amount);
@@ -35,22 +36,39 @@ final class WinterAdminPanel {
         void lamp(Player player);
     }
 
-    static Panel panel(PanelContext ctx, Overview o, Actions actions) {
+    static Panel panel(PanelContext ctx, Overview o, Actions actions, boolean dateTools, String worlds, java.util.function.Consumer<Player> spots) {
+        return panel(ctx, o, actions, dateTools, worlds, spots, null, null);
+    }
+
+    /**
+     * 1.32.0: with {@code worldSeasons} and {@code blizzards} (null = left out) a tab "Places" opens the season settings
+     * per world and the permanent blizzard zones.
+     */
+    static Panel panel(PanelContext ctx, Overview o, Actions actions, boolean dateTools, String worlds, java.util.function.Consumer<Player> spots,
+                       java.util.function.Consumer<Player> worldSeasons, java.util.function.Consumer<Player> blizzards) {
         Ui.Box controls = Ui.col().gap(6).children(
                 Ui.kv().id("status")
                         .row(ctx.text("panel-phase"), ctx.text("panel-phase-" + o.phase().toLowerCase(Locale.ROOT)))
                         .row(ctx.text("panel-mode"), ctx.text("panel-mode-" + o.mode().toLowerCase(Locale.ROOT))),
-                Ui.progress(o.strength(), 100).id("strength").label(ctx.text("panel-strength", "value", o.strength())),
-                Ui.row().wrap().children(button(ctx, actions, "auto", Material.COMPASS), button(ctx, actions, "winter", Material.SNOW_BLOCK)),
+                Ui.progress(o.strength(), 100).id("strength").label(ctx.text("panel-strength", "value", o.strength())));
+        if (dateTools) controls.children(Ui.row().wrap().children(button(ctx, actions, "auto", Material.COMPASS), button(ctx, actions, "winter", Material.SNOW_BLOCK)),
                 Ui.form("set-date", ctx.text("admin-speed-apply")).children(
                         Ui.input("date", ctx.text("admin-date-question")).value(o.date().toString()).maxLength(10))
                         .onSubmit((a, values) -> {
                             Result result = actions.date(a.player(), String.valueOf(values.getOrDefault("date", "")).trim());
                             if (result.success()) a.refresh();
                             return result;
-                        }),
-                button(ctx, actions, "thaw", Material.LAVA_BUCKET).danger().confirm(ctx.text("admin-thaw"), ctx.text("admin-thaw-lore")));
-        if (o.seasons()) controls.child(button(ctx, actions, "next", Material.OAK_SAPLING));
+                        }));
+        controls.child(Ui.button("thaw").label(ctx.text("admin-thaw")).icon(Ui.item(Material.LAVA_BUCKET)).danger()
+                .confirm(ctx.text("admin-thaw"), ctx.text("admin-thaw-confirm", "worlds", worlds)).onClick(a -> {
+                    Result result = actions.thaw(a.player(), worlds);
+                    a.refresh();
+                    return result;
+                }));
+        if (dateTools && o.seasons()) controls.child(button(ctx, actions, "next", Material.OAK_SAPLING));
+        if (spots != null) controls.child(Ui.button("spots").label(ctx.text("menu-season-spots")).onClick(a -> {
+            a.closeAndThen(spots); return Result.ok();
+        }));
         Ui.Box performance = Ui.col().gap(6).children(
                 Ui.text(ctx.text("admin-speed-text")),
                 Ui.number("speed", ctx.text("admin-speed-label"))
@@ -72,6 +90,16 @@ final class WinterAdminPanel {
                         }));
         var tabs = Ui.tabs("admin-tabs").tab("season", ctx.text("panel-season"), controls)
                 .tab("performance", ctx.text("admin-speed"), performance);
+        if (worldSeasons != null || blizzards != null) {
+            Ui.Box places = Ui.col().gap(6).children(Ui.text(ctx.text("admin-places-text")).id("places-text"));
+            if (worldSeasons != null) places.child(Ui.button("world-seasons").label(ctx.text("menu-world-seasons")).icon(Ui.item(Material.FILLED_MAP))
+                    .onClick(a -> { a.closeAndThen(worldSeasons); return Result.ok(); }));
+            if (spots != null) places.child(Ui.button("place-spots").label(ctx.text("menu-season-spots")).icon(Ui.item(Material.MAP))
+                    .onClick(a -> { a.closeAndThen(spots); return Result.ok(); }));
+            if (blizzards != null) places.child(Ui.button("blizzards").label(ctx.text("menu-blizzard-zones")).icon(Ui.item(Material.POWDER_SNOW_BUCKET))
+                    .onClick(a -> { a.closeAndThen(blizzards); return Result.ok(); }));
+            tabs.tab("places", ctx.text("admin-places"), places);
+        }
         // Snow-free building (1.28.0): what players use now, and where a permanent snow-free place comes from.
         if (o.building() != null) tabs.tab("building", ctx.text("admin-build"), Ui.col().gap(6).children(
                 Ui.text(ctx.text("admin-build-text", "areas", o.building().areas(), "max", o.building().max(), "halos", o.building().halos())).id("build-text"),

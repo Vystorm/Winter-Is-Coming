@@ -5,6 +5,17 @@ import static org.junit.jupiter.api.Assertions.*;
 import at.vystorm.winter.storage.TrackedBlocks.ChunkId;
 import at.vystorm.winter.storage.TrackedBlocks.Key;
 import at.vystorm.winter.storage.TrackedBlocksTest.MapStorage;
+import static org.mockito.Mockito.*;
+import Vystorm.vystorm_core._advancedMethods.areaHandler.AreaInterface;
+import at.vystorm.winter.WinterPlugin;
+import at.vystorm.winter.world.ChunkRecordStorage;
+import at.vystorm.winter.world.WinterTerrain;
+import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.type.Snow;
 import com.google.gson.Gson;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -240,6 +251,82 @@ class TrackingCrashTest {
             }
         }
         Files.writeString(path, out, StandardCharsets.UTF_8);
+    }
+
+    @Test
+    void forcedThawResumesFromSavedMigratedChunk() throws Exception {
+        Key key = new Key(WORLD, 0, 0, 0);
+        String snow = TrackedBlocksTest.snow(8);
+        World winter = new World();
+        winter.blocks.put(key, snow);
+        Random random = new Random(42);
+        Path journal = dir.resolve("blocks.jsonl");
+        oldJournal(journal, new World(), winter, random, new HashSet<>());
+        Server server = new Server(winter, journal, random);
+        server.start();
+        // Save between recording a thaw edit and applying it, then lose the in-memory work.
+        server.store.intent(key, snow, TrackedBlocksTest.snow(7));
+        server.save();
+        server.crash();
+        server.start();
+        assertEquals(0, server.store.legacyPending());
+        assertEquals(1, server.store.size());
+
+        WinterPlugin plugin = mock(WinterPlugin.class, RETURNS_DEEP_STUBS);
+        var settings = plugin.settings();
+        when(settings.period()).thenReturn(1);
+        when(settings.columns()).thenReturn(1);
+        when(settings.changes()).thenReturn(1);
+        when(settings.vegetationSnow()).thenReturn(true);
+        when(plugin.zones()).thenReturn(null);
+        when(plugin.buildAreas()).thenReturn(null);
+        when(plugin.switches().touchesSnow(true)).thenReturn(true);
+        Path statePath = dir.resolve("state.json");
+        Files.writeString(statePath, "{\"schema\":1,\"data\":{\"thaw\":true,\"celebratedYears\":[]}}");
+        when(plugin.state()).thenReturn(new WinterState(statePath, null));
+
+        var world = mock(org.bukkit.World.class);
+        when(world.getUID()).thenReturn(WORLD);
+        when(world.isChunkLoaded(0, 0)).thenReturn(true);
+        var chunk = mock(Chunk.class);
+        when(chunk.getWorld()).thenReturn(world);
+        var block = mock(Block.class);
+        when(block.getWorld()).thenReturn(world);
+        when(world.getBlockAt(0, 0, 0)).thenReturn(block);
+        when(block.getType()).thenReturn(Material.SNOW);
+        var original = mock(BlockData.class);
+        when(original.getAsString()).thenReturn("minecraft:air");
+        when(block.getBlockData()).thenAnswer(call -> {
+            String saved = server.live.at(0, 0, 0);
+            return saved.equals("minecraft:air") ? original : snowData(layers(saved));
+        });
+        doAnswer(call -> {
+            server.set(key, call.<BlockData>getArgument(0).getAsString());
+            return null;
+        }).when(block).setBlockData(any(BlockData.class), eq(false));
+        var area = mock(AreaInterface.class, RETURNS_DEEP_STUBS);
+        var terrain = new WinterTerrain(plugin, server.store, mock(ChunkRecordStorage.class), area);
+        try (var bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(() -> Bukkit.getWorld(WORLD)).thenReturn(world);
+            bukkit.when(() -> Bukkit.createBlockData("minecraft:air")).thenReturn(original);
+            bukkit.when(() -> Bukkit.createBlockData(TrackedBlocksTest.snow(7))).thenAnswer(call -> snowData(7));
+            terrain.load(chunk);
+            terrain.cycle();
+            terrain.cycle();
+            assertEquals("minecraft:air", block.getBlockData().getAsString());
+            assertEquals(0, server.store.size());
+        } finally {
+            server.legacy.close();
+        }
+    }
+
+    private static Snow snowData(int depth) {
+        Snow data = mock(Snow.class);
+        int[] layers = {depth};
+        when(data.getAsString()).thenAnswer(call -> TrackedBlocksTest.snow(layers[0]));
+        when(data.getLayers()).thenAnswer(call -> layers[0]);
+        doAnswer(call -> { layers[0] = call.getArgument(0); return null; }).when(data).setLayers(anyInt());
+        return data;
     }
 
     @Test

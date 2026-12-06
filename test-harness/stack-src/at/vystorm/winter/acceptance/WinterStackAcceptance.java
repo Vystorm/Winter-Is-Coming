@@ -65,7 +65,7 @@ public final class WinterStackAcceptance extends JavaPlugin implements Listener 
     }
 
     private void start() throws Exception {
-        winter = (WinterPlugin) Bukkit.getPluginManager().getPlugin("WinterIsComing");
+        winter = WinterPlugin.of(Bukkit.getPluginManager().getPlugin("WinterIsComing"));
         world = Bukkit.getWorld("world");
         if (winter == null || world == null) throw new IllegalStateException("Missing isolated world or WinterIsComing");
         dataDir = getDataFolder().toPath();

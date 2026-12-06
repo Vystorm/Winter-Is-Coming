@@ -27,6 +27,14 @@ public final class SnowZones {
     private final Path file;
     private final AtomicFilesInterface files;
     private final TreeMap<String, Spot> spots = new TreeMap<>();
+    /** Own season settings per spot (1.32.0), saved under {@code spots.<name>.season}; empty = as its world. */
+    private final TreeMap<String, at.vystorm.winter.season.SeasonRules.Rule> rules = new TreeMap<>();
+    /** Columns outside the spots that still count as inside (permanent blizzard zones, 1.32.0); null = none. */
+    private ColumnCheck extra;
+    private long revision;
+
+    /** A column test, for places that count as inside the spots. */
+    public interface ColumnCheck { boolean covers(UUID world, double x, double z); }
     private boolean onlyInside = true;
     private BuildAreas areas;
 
@@ -40,13 +48,23 @@ public final class SnowZones {
             ConfigurationSection s = all.getConfigurationSection(name);
             if (s == null) continue;
             try { spots.put(name, new Spot(UUID.fromString(s.getString("world", "")), s.getInt("x"), s.getInt("z"), Math.max(1, s.getInt("radius")))); }
-            catch (IllegalArgumentException broken) { /* skip */ }
+            catch (IllegalArgumentException broken) { continue; }
+            ConfigurationSection season = s.getConfigurationSection("season");
+            if (season != null) {
+                var rule = at.vystorm.winter.season.SeasonRules.Rule.read(season.getValues(false));
+                if (!rule.isEmpty()) rules.put(name, rule);
+            }
         }
     }
 
     public void configure(boolean onlyInside) {
         this.onlyInside = onlyInside;
     }
+
+    /** Places outside the spots that count as inside them (permanent blizzard zones); null = none. */
+    public void extra(ColumnCheck extra) { this.extra = extra; }
+
+    private boolean extraCovers(UUID world, double x, double z) { return extra != null && extra.covers(world, x, z); }
 
     /** The snow-free building circles, asked first by {@link #allows}; null = none. */
     public void areas(BuildAreas areas) { this.areas = areas; }
@@ -62,7 +80,7 @@ public final class SnowZones {
             if (s.contains(world, x, z)) return true;
             worldHasSpot = true;
         }
-        return !worldHasSpot;
+        return !worldHasSpot || extraCovers(world, x, z);
     }
 
     public boolean allows(Location loc) { return loc.getWorld() == null || allows(loc.getWorld().getUID(), loc.getX(), loc.getZ()); }
@@ -80,8 +98,38 @@ public final class SnowZones {
             if (s.contains(world, x, z)) return true;
             worldHasSpot = true;
         }
-        return !worldHasSpot;
+        return !worldHasSpot || extraCovers(world, x, z);
     }
+
+    // ---- season settings per spot (1.32.0) ------------------------------------------------------------------------
+
+    /** The spot whose own season settings apply at this column: the smallest spot containing it; null outside all. */
+    public String spotAt(UUID world, double x, double z) {
+        String best = null;
+        int radius = Integer.MAX_VALUE;
+        for (var e : spots.entrySet()) {
+            Spot s = e.getValue();
+            if (s.contains(world, x, z) && s.radius() < radius) { best = e.getKey(); radius = s.radius(); }
+        }
+        return best;
+    }
+
+    /** The spot's own season settings; empty when it sets nothing. */
+    public at.vystorm.winter.season.SeasonRules.Rule rule(String name) {
+        return rules.getOrDefault(name, at.vystorm.winter.season.SeasonRules.Rule.EMPTY);
+    }
+
+    /** Sets (or clears, with an empty rule) a spot's own season settings and saves; false when there is no such spot. */
+    public boolean rule(String name, at.vystorm.winter.season.SeasonRules.Rule rule) throws IOException {
+        if (!spots.containsKey(name)) return false;
+        if (rule == null || rule.isEmpty()) rules.remove(name); else rules.put(name, rule);
+        save();
+        return true;
+    }
+
+    /** Changes with every spot or spot setting that is added, changed or removed (1.32.0). */
+    public long revision() { return revision; }
+
 
     /** True when snow is currently limited to the spots (at least one spot and {@code only-inside} on). */
     public boolean limiting() { return onlyInside && !spots.isEmpty(); }
@@ -123,6 +171,26 @@ public final class SnowZones {
             if (gap < best) { best = gap; nearest = s; }
         }
         if (nearest == null) return List.of();
+        return cells(spots.values(), world, x, z, nearest, best, baseY, minY, maxY);
+    }
+
+    /**
+     * {@link #projection} over chosen circles of one world (1.32.0: only the spots and zones where it is winter); empty
+     * when none of them lies in the world.
+     */
+    public static List<Cell> projection(Collection<Spot> circles, UUID world, double x, double z, int baseY, int minY, int maxY) {
+        Spot nearest = null;
+        double best = Double.MAX_VALUE;
+        for (Spot s : circles) {
+            if (!s.world().equals(world)) continue;
+            double gap = Math.hypot(x - s.x(), z - s.z()) - s.radius();
+            if (gap < best) { best = gap; nearest = s; }
+        }
+        if (nearest == null) return List.of();
+        return cells(circles, world, x, z, nearest, best, baseY, minY, maxY);
+    }
+
+    private static List<Cell> cells(Collection<Spot> circles, UUID world, double x, double z, Spot nearest, double best, int baseY, int minY, int maxY) {
         double cx = x, cz = z;
         if (best > 0) {
             double d = Math.hypot(x - nearest.x(), z - nearest.z());
@@ -135,20 +203,22 @@ public final class SnowZones {
         int y1 = Math.min(maxY, y0 + LAYERS * 4);
         List<Cell> cells = new ArrayList<>();
         for (int qx = x0; qx < x0 + WINDOW_CHUNKS * 16; qx += 4) for (int qz = z0; qz < z0 + WINDOW_CHUNKS * 16; qz += 4) {
-            if (!insideAny(world, qx + 2, qz + 2)) continue;
+            if (!insideAny(circles, world, qx + 2, qz + 2)) continue;
             for (int qy = y0; qy + 4 <= y1 && cells.size() < MAX_CELLS; qy += 4) cells.add(new Cell(qx, qy, qz));
         }
         return cells;
     }
-    private boolean insideAny(UUID world, double x, double z) {
-        for (Spot s : spots.values()) if (s.contains(world, x, z)) return true;
+    private static boolean insideAny(Collection<Spot> circles, UUID world, double x, double z) {
+        for (Spot s : circles) if (s.contains(world, x, z)) return true;
         return false;
     }
 
-    public void add(String name, Spot spot) throws IOException { spots.put(name, spot); save(); }
+    public void add(String name, Spot spot) throws IOException { spots.put(name, spot); revision++; save(); }
 
     public boolean remove(String name) throws IOException {
         if (spots.remove(name) == null) return false;
+        rules.remove(name);
+        revision++;
         save(); return true;
     }
 
@@ -159,8 +229,11 @@ public final class SnowZones {
             yaml.set("spots." + name + ".x", s.x());
             yaml.set("spots." + name + ".z", s.z());
             yaml.set("spots." + name + ".radius", s.radius());
+            var rule = rules.get(name);
+            if (rule != null) rule.toMap().forEach((key, value) -> yaml.set("spots." + name + ".season." + key, value));
         });
         Files.createDirectories(file.getParent());
         files.write(file, yaml);
+        revision++;
     }
 }

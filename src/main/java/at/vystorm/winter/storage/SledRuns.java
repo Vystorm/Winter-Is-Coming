@@ -23,6 +23,7 @@ public final class SledRuns {
         public double sx, sy, sz;
         public boolean hasFinish;
         public double fx, fy, fz;
+        public Map<String, Long> personalBests = new HashMap<>();
         public List<Time> best = new ArrayList<>();
     }
     public static final class Time {
@@ -62,7 +63,11 @@ public final class SledRuns {
         data = store.load();
         if (data.runs == null) data.runs = new TreeMap<>();
         data.runs.values().removeIf(Objects::isNull);
-        for (Run run : data.runs.values()) if (run.best == null) run.best = new ArrayList<>();
+        for (Run run : data.runs.values()) {
+            if (run.best == null) run.best = new ArrayList<>();
+            if (run.personalBests == null) run.personalBests = new HashMap<>();
+            for (Time time : run.best) run.personalBests.merge(time.player, time.millis, Math::min);
+        }
     }
 
     /** Lowercase name of 1-24 letters, digits, - or _, or null. */
@@ -88,12 +93,12 @@ public final class SledRuns {
             data.runs.put(name, run);
         } else if (!world.equals(run.world)) {
             run.hasFinish = false;
-            run.best.clear();
         }
         run.world = world;
         run.sx = x;
         run.sy = y;
         run.sz = z;
+        run.personalBests.clear();
         run.best.clear();
         store.save(data);
         return true;
@@ -107,6 +112,7 @@ public final class SledRuns {
         run.fx = x;
         run.fy = y;
         run.fz = z;
+        run.personalBests.clear();
         run.best.clear();
         store.save(data);
         return true;
@@ -122,8 +128,23 @@ public final class SledRuns {
     public Result record(String name, UUID player, String playerName, long millis) {
         Run run = data.runs.get(name);
         if (run == null || millis <= 0) return new Result(0, false);
-        Result result = insert(run.best, player.toString(), playerName, millis);
-        store.save(data);
+        String id = player.toString();
+        long previous = run.personalBests.getOrDefault(id, Long.MAX_VALUE);
+        if (millis >= previous) {
+            for (int i = 0; i < run.best.size(); i++)
+                if (id.equals(run.best.get(i).player)) return new Result(i + 1, false);
+            return new Result(0, false);
+        }
+        var oldBoard = new ArrayList<>(run.best);
+        Long oldBest = run.personalBests.put(id, millis);
+        Result result = insert(run.best, id, playerName, millis);
+        try {
+            store.save(data);
+        } catch (RuntimeException failure) {
+            run.best = oldBoard;
+            if (oldBest == null) run.personalBests.remove(id); else run.personalBests.put(id, oldBest);
+            throw failure;
+        }
         return result;
     }
 

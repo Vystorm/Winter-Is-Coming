@@ -1,3 +1,46 @@
+## 1.32.0 — 2026-12-06
+
+- Every world and every season spot can have its own season: always spring, summer, autumn or winter, its own cycle (real year, monthly, weekly or a number of days per season), a calendar that runs ahead or behind, and its own switches for snow, snow depth, year-round plants, cold and cold strength. Anything a place does not set comes from the world, then from the global settings, so existing servers change nothing. Set it in `/winter admin` > World seasons, in the spot list (click a spot), with `/winter season world|spot NAME KEY VALUE`, or under `seasons.worlds` in `config.yml`. `/winter season` shows the season where you stand and where it comes from.
+- Permanent blizzard zones: `/winter blizzard add NAME [RADIUS]` makes a circle where it is always deep winter with a blizzard of its own strength. Set snow density, wind (pushes players outside), poor sight, freeze damage, snow build-up and the wind sound in `/winter admin` > Blizzard zones, with `/winter blizzard set`, or pick a preset (light, strong, extreme). Admins see the zone's edge as particles. The zones are also Core regions (kind `winter-blizzard`). Turn them off with `blizzard-zones.enabled`.
+
+## 1.31.1
+
+- Simulated winters no longer replace live snowball scores. Duel invitations can be declined or muted. Expired buttons stay expired, and both players need room for their snowballs before a duel starts.
+- Sled races start when a rider crosses the start line. Riders keep their personal best even outside the top ten.
+- Advent players can open ready doors together. Holiday gifts are credited on eligible visits, and calendar reminders can be dismissed for the season.
+- Storm forecasts survive restarts. Storm notices follow season spots, shelter and heat, and the personal snowfall switch also reduces blizzard visuals. Admins can name a storm world or pause seasonal weather control.
+- Setup offers loaded overworlds and shows the timezone. Reload validates the settings before applying them. Changing snow speed preserves the configured period and scan budget.
+- Seasonal plants retain ownership markers. Natural snow and ice can form outside winter-managed terrain. Namespaced biome exclusions also apply to terrain and cold.
+- The New Year countdown uses the action bar. Admins can mark groups of lamps, and missing lamps are removed when their chunk loads.
+- Lobby servers can now run snow, holidays and the Advent calendar with a lighter snow budget. Optional activities skip their listeners and timers.
+- Turn on Hub mode in `/vadmin features` or `config.yml`, add any extras to `hub-mode.keep`, and restart. Check the result with `/winter status`. Existing servers keep their current behaviour until they opt in.
+
+## 1.31.0 (2026-12-03)
+
+- `/winter thaw` now restores each tracked snow block in one edit, including when a restart resumes a thaw from a migrated journal. Stacked snow still clears from the top down.
+- Open the Winter menu with /vwinter or from the Core Hub. Check the storm forecast, visit the Advent calendar, view scores, or surrender an active duel. The calendar stays open when collecting gifts.
+- Browse sled runs and best times by page. Admins can set starts and finishes from the list, manage season spots by world and radius, and adjust snowfall in the chest menu.
+- In-game admins confirm before thawing worlds, deleting sled runs, resetting saved times, or replacing or removing season spots. The server console, RCON and command blocks run these commands immediately.
+- Gift commands and duel suggestions respect player eligibility. Disabling date tools also hides the admin date controls.
+
+- WinterIsComing now starts even when Vystorm Core is missing or older than 0.65.0. In Lite mode, a single layer of snow gradually covers exposed ground in the overworld named `world` and melts again in spring. Operators see a notice when they join.
+- Install a supported Core version for the usual winter settings, commands, menus, weather effects and holiday activities.
+
+## 1.30.0 — 2026-12-02
+
+- The snow and ice work now goes where something is left to do. A loaded chunk where a full round over its columns changed nothing counts as done and costs nothing until the snow strength or the day changes, a setting or switch changes, a season spot or snow-free building area comes or goes there, or a block in or next to it changes (players, explosions, pistons, fire, water and lava, growing plants and trees, bulk edits, chunks loading next to it). On a quiet server the snow then takes almost no tick time.
+- New setting `performance.max-millis-per-tick` (default 1.0): the time the snow and ice work may take per server tick. Chunks that still need work get that time, nearest to players first, so a jump in the calendar, a server start in mid-season or newly explored land catches up in seconds to minutes instead of hours. The coastal frost keeps its reserved share (a quarter of the time and of the changes), shore searches keep their own limit, wind-blown snow keeps its own small budget and snow-free building keeps `build-mode.clear-per-tick`.
+- `performance.columns-per-cycle` and `performance.changes-per-cycle` stay as upper bounds. The shipped values (96 and 16 per 20 ticks) set no bound while the time budget is on; other values still do. `max-millis-per-tick: 0` switches the time budget and the done chunks off: the fixed counts work exactly as in 1.29.
+- `/winter status` shows how far the terrain is ("Terrain: X of Y loaded chunks settled", and about how many seconds are left while work remains) and what the work of the last second cost. Texts in all seven languages.
+- Changes no event reports (`/fill`, `/setblock`, other plugins writing blocks directly, a changed region flag) are picked up at the latest the next day, when every loaded chunk is looked at once more.
+- Tracked snow under roofs is checked in rotation even in done chunks, so closing a porch with `/fill` lets its snow melt before the next daily pass. Wind checks that run out of rays or time resume next tick, so quiet chunks can finish settling.
+- The new setting is added to an existing `config.yml` with its comment, after a backup of the old file.
+
+## 1.29.1 (2026-12-01)
+
+- Fix: the Advent, Christmas and New Year gifts (`/winter claim`) and the Advent calendar now always follow the real date. A date set by an admin (`/winter setdate`, admin menu) only changes how the winter looks. Before, a set date stopped all holiday gifts for every player, and admins only saw a test calendar that gave nothing.
+- The holiday gifts and the Advent calendar no longer depend on the winter worlds or season spots: players can claim gifts and open doors in any world.
+
 ## 1.29.0 (2026-11-29)
 
 - With Vystorm Core 0.74.0 or newer and Vystorm Protect, the **Plugins** section of the area menu lets you switch off player cold, winter storms, sledding, snowball fights, automatic building halos and winter lamps individually. Without that combination, winter features work as before.

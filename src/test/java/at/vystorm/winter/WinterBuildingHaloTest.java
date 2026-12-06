@@ -37,7 +37,7 @@ class WinterBuildingHaloTest {
 
     WinterBuilding building(WinterSwitches switches) {
         when(plugin.flags()).thenReturn(WinterFlags.NONE);
-        when(plugin.getConfig()).thenReturn(config);
+        when(plugin.runtimeConfig()).thenReturn(config);
         when(plugin.switches()).thenReturn(switches);
         when(plugin.terrain()).thenReturn(terrain);
         when(plugin.controls(world)).thenReturn(true);

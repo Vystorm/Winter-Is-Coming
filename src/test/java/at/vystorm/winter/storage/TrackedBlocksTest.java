@@ -261,4 +261,23 @@ class TrackedBlocksTest {
         assertNotNull(again.get(high));
         assertEquals(2, again.count(chunk(-1, -1)));
     }
+
+    @Test void damagedChunkIsIdentifiedOnceUntilRepaired() {
+        MapStorage storage = new MapStorage();
+        var id = chunk(3, -4);
+        storage.data.put(id, new byte[]{1, 2});
+        var warnings = new ArrayList<String>();
+        var blocks = new TrackedBlocks(storage, null, UUID.randomUUID(), warnings::add);
+        for (int i = 0; i < 2; i++) {
+            blocks.load(id, (x,y,z) -> "minecraft:air", "alpine");
+            blocks.unload(id);
+        }
+        assertEquals(1, warnings.size());
+        assertTrue(warnings.getFirst().contains("alpine"));
+        assertEquals(Set.of(id), blocks.damagedChunks());
+        storage.data.remove(id);
+        blocks.load(id, (x,y,z) -> "minecraft:air", "alpine");
+        assertTrue(blocks.damagedChunks().isEmpty());
+    }
+
 }

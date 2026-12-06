@@ -13,7 +13,7 @@ public final class WinterPacketVisual extends JavaPlugin implements Listener {
     private final String[] names={"rain","snow","reconnected","excluded","resnow","restored"};
     @Override public void onEnable(){ Bukkit.getScheduler().runTaskLater(this,()->{try{start();}catch(Exception e){fail(e);}},40); }
     private void start() throws Exception {
-        world=Bukkit.getWorld("world"); winter=(WinterPlugin)Bukkit.getPluginManager().getPlugin("WinterIsComing");
+        world=Bukkit.getWorld("world"); winter=WinterPlugin.of(Bukkit.getPluginManager().getPlugin("WinterIsComing"));
         output=getDataFolder().toPath().resolve("snapshots");Files.createDirectories(output);
         var c=winter.getConfig();c.set("worlds",List.of("world"));c.set("weather.enabled",true);c.set("weather.packet-snow",true);
         c.set("weather.snow-chance-at-peak",1.0);c.set("weather.warm-biome-particles",false);c.set("weather.interval-seconds",10);

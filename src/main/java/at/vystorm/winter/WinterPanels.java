@@ -18,34 +18,37 @@ final class WinterPanels {
     private WinterPanels() {}
 
     static void register(WinterPlugin plugin, API core, CalendarMenu calendar, WinterAdminMenu admin, WinterPlayerMenu player) {
-        Panels panels = core.gui().panels().of(plugin);
+        Panels panels = core.gui().panels().of(plugin.owner());
         PlatformCompatInterface platform = core.compat().platform();
         WinterPlayerPanel.Actions playerActions = player.actions();
         PanelSpec.Builder playerPanel = PanelSpec.builder(plugin.lang().ref("player-panel-title"))
                 .access(p -> plugin.isEnabled())
-                .render(ctx -> WinterPlayerPanel.panel(ctx, player.overview(ctx.player()), playerActions))
-                .fallback(p -> player.openChest(p));
+                .render(ctx -> WinterPlayerPanel.panel(ctx, player.overview(ctx.player()), playerActions, player))
+                .dialogFallback(true).fallback(p -> player.openChest(p));
         // Core 0.71.0: picks started from the chest come back to this panel (screen when it can open, else the chest).
         if (contextFallbackAvailable()) playerPanel = WinterPicks.contextFallback(playerPanel, core, plugin, player);
         panels.register(WinterPlayerPanel.NAME, playerPanel.build());
         player.panelOpener(p -> open(plugin, panels, p, WinterPlayerPanel.NAME));
-        CalendarPanel calendarPanel = new CalendarPanel(plugin, platform, calendar, calendarActions(plugin, platform, calendar));
+        CalendarPanel calendarPanel = new CalendarPanel(plugin, platform, calendar, calendarActions(plugin, calendar));
         WinterAdminPanel.Actions adminActions = adminActions(plugin, core.settings().config(), admin);
         panels.register(CalendarPanel.NAME, PanelSpec.builder(plugin.lang().ref("calendar-menu"))
                 .access(p -> plugin.isEnabled() && !plugin.faulted() && plugin.calendarSettings().enabled() && p.hasPermission(CalendarMenu.PERMISSION))
-                .render(calendarPanel::render).fallback(calendar::openChest).build());
+                .render(calendarPanel::render).dialogFallback(true).fallback(calendar::openChest).build());
         calendar.panelOpener(p -> open(plugin, panels, p, CalendarPanel.NAME));
         panels.register(WinterAdminPanel.NAME, PanelSpec.builder(plugin.lang().ref("admin-title"))
                 .access(p -> plugin.isEnabled() && !plugin.faulted() && adminMenuOn(plugin) && p.hasPermission(WinterAdminMenu.PERMISSION))
                 .render(ctx -> WinterAdminPanel.panel(ctx, new WinterAdminPanel.Overview(plugin.date(), plugin.phaseName(), plugin.modeName(),
                         plugin.strengthPercent(), plugin.settings().changes(), plugin.clock().enabled(), plugin.snowfallSlider(),
-                        WinterAdminPanel.building(plugin.building())), adminActions))
-                .fallback(admin::openChest).build());
+                        WinterAdminPanel.building(plugin.building())), adminActions, plugin.on(WinterSwitches.Feature.DATE_TOOLS),
+                        plugin.thawWorlds(), plugin.on(WinterSwitches.Feature.SPOTS) ? p -> plugin.lists().spots(p, 0) : null,
+                        plugin.seasonMenus() == null ? null : p -> plugin.seasonMenus().worlds(p),
+                        plugin.seasonMenus() == null || !plugin.on(WinterSwitches.Feature.BLIZZARD_ZONES) ? null : p -> plugin.seasonMenus().zones(p, 0)))
+                .dialogFallback(true).fallback(admin::openChest).build());
         admin.panelOpener(p -> open(plugin, panels, p, WinterAdminPanel.NAME));
         // Keep the existing seasonal /vmenu entry, whose visibility differs from command access.
         plugin.getServer().getPluginManager().registerEvents(new Listener() {
             @EventHandler public void quit(PlayerQuitEvent event) { calendarPanel.forget(event.getPlayer().getUniqueId()); }
-        }, plugin);
+        }, plugin.owner());
     }
 
     static boolean contextFallbackAvailable() {
@@ -73,28 +76,34 @@ final class WinterPanels {
         return Result.ok();
     }
 
-    static CalendarPanel.Actions calendarActions(WinterPlugin plugin, PlatformCompatInterface platform, CalendarMenu menu) {
+    static CalendarPanel.Actions calendarActions(WinterPlugin plugin, CalendarMenu menu) {
         return new CalendarPanel.Actions() {
             public Result check(Player player) {
                 Result allowed = WinterPanels.check(plugin, player, CalendarMenu.PERMISSION, "calendar-denied");
                 if (!allowed.success()) return allowed;
                 return plugin.calendarSettings().enabled() ? Result.ok() : Result.error(plugin.lang().plain(player, at.vystorm.winter.WinterSwitches.OFF_MESSAGE));
             }
+            public Result openAll(Player player) {
+                Result allowed = check(player);
+                if (!allowed.success()) return allowed;
+                menu.openAll(player);
+                return plugin.faulted() ? Result.error(plugin.lang().plain(player, "faulted")) : Result.ok();
+            }
             public Result openDoor(Player player, int day) {
                 Result allowed = check(player);
                 if (!allowed.success()) return allowed;
                 if (day < 1 || day > AdventCalendar.DOORS) return Result.error(plugin.lang().plain(player, "panel-unavailable"));
-                if (!plugin.settings().includes(player.getWorld())) return Result.error(plugin.lang().plain(player, "calendar-world"));
                 var date = menu.today(player);
                 if (AdventCalendar.state(day, date, menu.opened(player, date.getYear()).contains(day), plugin.calendarSettings().catchUp()) != AdventCalendar.Door.READY)
                     return Result.error(plugin.lang().plain(player, "panel-unavailable"));
                 menu.openDoor(player, day);
                 return plugin.faulted() ? Result.error(plugin.lang().plain(player, "faulted")) : Result.ok();
             }
-            public void gifts(Player player) {
+            public Result gifts(Player player) {
                 Result allowed = check(player);
-                if (allowed.success()) plugin.claim(player);
-                else platform.sendMessage(player, net.kyori.adventure.text.Component.text(allowed.message()));
+                if (!allowed.success()) return allowed;
+                String feedback = plugin.claim(player);
+                return Result.ok(plugin.lang().plain(player, feedback));
             }
         };
     }
@@ -115,20 +124,26 @@ final class WinterPanels {
             public Result run(Player player, String action) {
                 Result allowed = check(player);
                 if (!allowed.success()) return allowed;
-                if ("auto".equals(action) || "winter".equals(action)) {
+                if (("auto".equals(action) && !plugin.hasOverride()) || "winter".equals(action) || "next".equals(action)) {
                     Result tools = dateTools(player);
                     if (!tools.success()) return tools;
                 }
                 switch (action) {
                     case "auto" -> plugin.commandResume(player);
                     case "winter" -> plugin.commandSetDate(player, plugin.settings().calendar().nextPeak(plugin.date()).toString());
-                    case "thaw" -> plugin.commandThaw(player);
                     case "next" -> {
                         if (!plugin.clock().enabled()) return Result.error(plugin.lang().plain(player, "panel-unavailable"));
                         plugin.nextSeason(player);
                     }
                     default -> { return Result.error(plugin.lang().plain(player, "panel-unavailable")); }
                 }
+                return outcome(player);
+            }
+            public Result thaw(Player player, String worlds) {
+                Result allowed = check(player);
+                if (!allowed.success()) return allowed;
+                if (!worlds.equals(plugin.thawWorlds())) return Result.error(plugin.lang().plain(player, "panel-unavailable"));
+                plugin.applyThaw(player);
                 return outcome(player);
             }
             public Result date(Player player, String date) {
@@ -153,6 +168,8 @@ final class WinterPanels {
                 if (!allowed.success()) return allowed;
                 if (!Double.isFinite(amount) || amount < 0 || amount > at.vystorm.winter.world.Snowfall.MAX_AMOUNT)
                     return Result.error(plugin.lang().plain(player, "panel-unavailable"));
+                if (plugin.on(WinterSwitches.Feature.HUB_MODE) && at.vystorm.winter.world.Snowfall.sliderAmount((float) amount) == 0)
+                    return Result.error(plugin.lang().plain(player, "hub-snowfall-required"));
                 menu.applySnowfall(player, (float) amount);
                 return outcome(player);
             }

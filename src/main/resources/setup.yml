@@ -460,6 +460,35 @@
           }
         }
       ]
+    },
+    {
+      "id": "timezone",
+      "text": {
+        "en": "Which timezone should holiday doors and the New Year use?",
+        "de": "Welche Zeitzone gilt für Kalendertüren und Neujahr?",
+        "fr": "Quel fuseau horaire utiliser pour le calendrier et le Nouvel An ?",
+        "it": "Quale fuso orario usare per il calendario e Capodanno?",
+        "pt_br": "Qual fuso horário usar para o calendário e o Ano Novo?",
+        "ru": "Какой часовой пояс использовать для календаря и Нового года?",
+        "zh_cn": "日历门和新年庆典使用哪个时区？"
+      },
+      "type": "text",
+      "target": "config.yml:timezone",
+      "recommended": "Europe/Vienna"
     }
-  ]
+  ],
+  "worldQuestion": {
+    "id": "worlds",
+    "type": "choice",
+    "recommended": "world0",
+    "text": {
+      "en": "Which overworld should have winter?",
+      "de": "Welche Oberwelt soll Winter haben?",
+      "fr": "Dans quel monde activer l’hiver ?",
+      "it": "In quale mondo attivare l’inverno?",
+      "pt_br": "Em qual mundo ativar o inverno?",
+      "ru": "В каком мире включить зиму?",
+      "zh_cn": "在哪个主世界启用冬季？"
+    }
+  }
 }

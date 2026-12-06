@@ -1,6 +1,6 @@
 plugins { java }
 group = "at.vystorm"
-version = "1.29.0"
+version = "1.32.0"
 repositories { mavenCentral(); maven("https://repo.papermc.io/repository/maven-public/") }
 val coreJar = providers.gradleProperty("vystormCoreJar").orElse("libs/Vystorm_Core.jar")
 dependencies {
@@ -45,7 +45,19 @@ val compat1206Test by tasks.registering(Test::class) {
     include("**/WinterCompatibilityTest.class")
 }
 tasks.check { dependsOn(compat1206Test) }
-tasks.test { useJUnitPlatform() }
+val liteTest by tasks.registering(Test::class) {
+    description = "Runs Lite mode with Paper 1.20.6 and without Vystorm Core."
+    dependsOn(tasks.testClasses)
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = compat1206Test.get().classpath - files(coreJar)
+    useJUnitPlatform()
+    include("**/LiteModeTest.class", "**/LiteLinkageTest.class")
+}
+tasks.check { dependsOn(liteTest) }
+tasks.test {
+    useJUnitPlatform()
+    exclude("**/LiteModeTest.class", "**/LiteLinkageTest.class")
+}
 tasks.processResources { inputs.property("version", project.version); filesMatching("plugin.yml") { expand("version" to project.version) } }
 tasks.jar { archiveFileName = "WinterIsComing-${project.version}.jar"; from("LICENSE") }
 val integration by sourceSets.creating {

@@ -58,7 +58,7 @@ public final class WinterVisual extends JavaPlugin {
     }
 
     private void startFixture() throws Exception {
-        winter = (WinterPlugin) Bukkit.getPluginManager().getPlugin("WinterIsComing");
+        winter = WinterPlugin.of(Bukkit.getPluginManager().getPlugin("WinterIsComing"));
         world = Bukkit.getWorld("world");
         check(winter != null && world != null, "WinterIsComing and isolated world 'world' are required");
         output = getDataFolder().toPath().resolve("snapshots");

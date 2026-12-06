@@ -41,7 +41,7 @@ final class WinterBuilding {
 
     BuildAreas areas() { return areas; }
 
-    boolean enabled() { return plugin.getConfig().getBoolean("build-mode.enabled", true); }
+    boolean enabled() { return plugin.runtimeConfig().getBoolean("build-mode.enabled", true); }
 
     /** The menu shows the switch: build mode on and the player may use it. */
     boolean available(Player player) { return enabled() && player.hasPermission(PERMISSION); }
@@ -141,7 +141,7 @@ final class WinterBuilding {
      */
     BuildAreas.Permit permit(Player player, World world, int x, int y, int z, int radius) {
         try {
-            if (CoreApi.has("edit-ask")) return EditPermits.of(plugin, core, player, world, x, y, z, radius);
+            if (CoreApi.has("edit-ask")) return EditPermits.of(plugin.owner(), core, player, world, x, y, z, radius);
         } catch (LinkageError olderCore) {
             // fall through to the regions
         }

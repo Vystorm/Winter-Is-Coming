@@ -35,6 +35,25 @@ public final class WinterTerrain implements AutoCloseable {
     private final PassBudget budget = new PassBudget();
     /** Set when a shore search did not fit into this tick's cell budget; the frost cursor then stays on that column. */
     private boolean searchDeferred;
+    // ---- time budget and done chunks (1.30.0) --------------------------------------------------------------------------
+    /** The pass's time per tick ({@code performance.max-millis-per-tick}); the count limits stay as upper bounds. */
+    private final TimeBudget time;
+    /** Share of the time the frost may take first, before the snow (as its reserved share of the changes). */
+    static final double FROST_TIME_SHARE = 0.25;
+    /** Chunks with a change queued or in flight: a visit there never counts as clean (the change is not in the world yet). */
+    private final Set<ChunkKey> pending = new HashSet<>();
+    /** Set when the wind's ray budget cut a visit short: that visit does not count as clean. */
+    private boolean incomplete;
+    /** The frost ran in the last tick; /winter status counts a chunk as settled when every running pass is. */
+    private boolean frostRuns;
+    /** The inputs of the target as one value; a new value wakes every chunk. */
+    private long inputs;
+    private boolean inputsKnown;
+    private int ticks;
+    /** Work of the current and of the last second: visits, changes, nanoseconds used (for /winter status). */
+    private long visits, changes, used, lastVisits, lastChanges, lastUsed;
+    /** Chunks still to settle over the last half minute, sampled every second, for the estimate in /winter status. */
+    private final ArrayDeque<long[]> progress = new ArrayDeque<>();
     /** A change waiting for its record; applied to the world only afterwards. */
     private static final class Op {
         final Key key;
@@ -81,6 +100,11 @@ public final class WinterTerrain implements AutoCloseable {
      * @param area Core's area manager, {@code api.area()}; the region service is looked up per call as before
      */
     public WinterTerrain(WinterPlugin plugin, TrackedBlocks journal, ChunkRecordStorage chunkData, Vystorm.vystorm_core._advancedMethods.areaHandler.AreaInterface area) {
+        this(plugin, journal, chunkData, area, new TimeBudget(System::nanoTime));
+    }
+
+    WinterTerrain(WinterPlugin plugin, TrackedBlocks journal, ChunkRecordStorage chunkData, Vystorm.vystorm_core._advancedMethods.areaHandler.AreaInterface area, TimeBudget time) {
+        this.time = time;
         this.plugin = plugin;
         this.area = area;
         this.journal = journal;
@@ -101,12 +125,14 @@ public final class WinterTerrain implements AutoCloseable {
         World world = c.getWorld();
         chunkData.current(c);
         try {
-            journal.load(id(c), (x, y, z) -> world.getBlockAt(x, y, z).getBlockData().getAsString());
+            journal.load(id(c), (x, y, z) -> world.getBlockAt(x, y, z).getBlockData().getAsString(), world.getName());
         } finally {
             chunkData.current(null);
         }
         rounds.add(key);
         frostRounds.add(key);
+        // A neighbour that comes into memory can change ramps, soft edges, biome blending and shore distances (1.30.0).
+        wakeAround(key.world(), key.x(), key.z(), 1, frostReach());
         // A chunk that loads inside a snow-free circle is cleared like the rest of the circle (1.28.0).
         BuildAreas areas = plugin.buildAreas();
         if (areas != null && !areas.empty() && journal.active(id(c)) > 0 && areas.touches(key.world(), key.x(), key.z()))
@@ -114,6 +140,11 @@ public final class WinterTerrain implements AutoCloseable {
     }
     /** The chunk's record is already stored in it; the chunk leaves the memory. */
     public void unload(Chunk c) {
+        ChunkKey key = new ChunkKey(c.getWorld().getUID(), c.getX(), c.getZ());
+        watchedShelter.removeIf(k -> k.world().equals(key.world()) && k.x() >> 4 == key.x() && k.z() >> 4 == key.z());
+        rounds.remove(key);
+        frostRounds.remove(key);
+        wakeAround(key.world(), key.x(), key.z(), 1, frostReach());
         chunkData.current(c);
         try {
             journal.unload(id(c));
@@ -122,7 +153,137 @@ public final class WinterTerrain implements AutoCloseable {
         }
     }
     public void unloadWorld(World world) {
+        watchedShelter.removeIf(k -> k.world().equals(world.getUID()));
         journal.unloadWorld(world.getUID());
+    }
+    // ---- done chunks (1.30.0) ------------------------------------------------------------------------------------------
+    /** Chunks around a shore cell whose frost can depend on it: the longest shore search, rounded up, plus one. */
+    private int frostReach() {
+        var s = plugin.settings();
+        return s == null ? 1 : (Math.max(s.oceanRadius(), s.inlandRadius()) + 15) / 16 + 1;
+    }
+    /**
+     * Blocks around a changed block whose snow target can see it: ramps ({@link SnowDepth#RAMP_DISTANCE}), the smooth
+     * cover's terrain term (8 / 1.5 blocks) and, with wind-blown snow, the rays' reach.
+     */
+    private int snowReach() {
+        int reach = Math.max(SnowDepth.RAMP_DISTANCE, 6);
+        var s = plugin.settings();
+        if (s != null && windOn(s)) reach = Math.max(reach, WindRay.horizontalReach(s.windBlown().wind()) + 2);
+        return reach;
+    }
+    /** Wakes the snow of every chunk within {@code snowRadius} and the frost within {@code frostRadius} chunks (square); negative = none. */
+    private void wakeAround(UUID world, int cx, int cz, int snowRadius, int frostRadius) {
+        if (!rounds.settling()) return;
+        int r = Math.max(snowRadius, frostRadius);
+        for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
+            ChunkKey key = new ChunkKey(world, cx + dx, cz + dz);
+            if (Math.abs(dx) <= snowRadius && Math.abs(dz) <= snowRadius) rounds.wake(key);
+            if (Math.abs(dx) <= frostRadius && Math.abs(dz) <= frostRadius) frostRounds.wake(key);
+        }
+    }
+    /** Wakes the snow of the chunks whose columns lie within {@code reach} blocks of x/z. */
+    private void wakeSnowNear(UUID world, int x, int z, int reach) {
+        if (!rounds.settling()) return;
+        int[] span = chunkSpan(x, z, reach);
+        for (int cx = span[0]; cx <= span[1]; cx++) for (int cz = span[2]; cz <= span[3]; cz++) rounds.wake(new ChunkKey(world, cx, cz));
+    }
+    /** Chunks (min x, max x, min z, max z) with a column within {@code reach} blocks of x/z. */
+    static int[] chunkSpan(int x, int z, int reach) {
+        return new int[]{(x - reach) >> 4, (x + reach) >> 4, (z - reach) >> 4, (z + reach) >> 4};
+    }
+    /**
+     * A block changed outside the terrain pass (players, explosions, pistons, fluids, growth; 1.30.0): its chunk and the
+     * neighbours whose snow can see it get work again; when the block is, or becomes, water or ice or lies next to
+     * water, every chunk within the longest shore search gets frost work as well, otherwise the frost of its own chunk.
+     * @param after the block's material afterwards, null when not known
+     */
+    public void changed(Block b, Material after) {
+        // Without done chunks (max-millis-per-tick: 0) nothing needs waking: the walk of 1.29 visits every chunk anyway.
+        if (!rounds.settling()) return;
+        World world = b.getWorld();
+        if (world == null) return;
+        UUID id = world.getUID();
+        int x = b.getX(), z = b.getZ();
+        wakeSnowNear(id, x, z, snowReach());
+        var s = plugin.settings();
+        boolean water = s != null && s.frost()
+                && (waterOrIce(b.getType()) || after != null && waterOrIce(after) || nextToWater(world, x, b.getY(), z));
+        wakeAround(id, x >> 4, z >> 4, -1, water ? frostReach() : 0);
+    }
+    private static boolean waterOrIce(Material m) {
+        return m == Material.WATER || m == Material.ICE;
+    }
+    /** Water or ice beside this block at its height or one or two above (a shore cell needs two shore blocks below it). */
+    private static boolean nextToWater(World world, int x, int y, int z) {
+        for (int dy = 0; dy <= 2; dy++) for (int[] d : new int[][]{{1, 0},{-1, 0},{0, 1},{0, -1}}) {
+            int nx = x + d[0], nz = z + d[1], ny = y + dy;
+            if (ny >= world.getMaxHeight() || !world.isChunkLoaded(nx >> 4, nz >> 4)) continue;
+            if (waterOrIce(world.getBlockAt(nx, ny, nz).getType())) return true;
+        }
+        return false;
+    }
+    /** Everything the target state depends on that is not in the chunk itself, as one value. */
+    private long inputs(WinterSettings s, boolean lays, boolean touches, boolean thaw, boolean frost) {
+        long h = System.identityHashCode(s);
+        h = h * 31 + System.identityHashCode(plugin.switches());
+        h = h * 31 + Double.hashCode(plugin.season().intensity());
+        h = h * 31 + Objects.hashCode(plugin.season().phase());
+        h = h * 31 + ((thaw ? 1 : 0) | (lays ? 2 : 0) | (touches ? 4 : 0) | (frost ? 8 : 0) | (limitHit > 0 ? 16 : 0)
+                | (plugin.clock().enabled() ? 32 : 0) | (windOn(s) ? 64 : 0) | (holdsSeasonMelt() ? 128 : 0));
+        h = h * 31 + plugin.generation();
+        // The date: once a day every loaded chunk is looked at once more, also while the snow strength stays the same, so a
+        // change no event reported (commands, other plugins, a region flag) is picked up by the next day at the latest.
+        h = h * 31 + Objects.hashCode(plugin.date());
+        var zones = plugin.zones();
+        h = h * 31 + (zones == null ? 0 : zones.spots().hashCode() * 2L + (zones.limiting() ? 1 : 0));
+        h = h * 31 + System.identityHashCode(plugin.buildAreas());
+        // Season settings per world and spot, blizzard zones (1.32.0)
+        h = h * 31 + plugin.localsRevision();
+        return h;
+    }
+    /** Chebyshev chunk distance to the nearest player in the same world, Integer.MAX_VALUE without one. */
+    private java.util.function.ToIntFunction<ChunkKey> playerDistances() {
+        Map<UUID, List<int[]>> players = new HashMap<>();
+        for (org.bukkit.entity.Player p : Bukkit.getOnlinePlayers()) {
+            Location l = p.getLocation();
+            players.computeIfAbsent(p.getWorld().getUID(), unused -> new ArrayList<>()).add(new int[]{l.getBlockX() >> 4, l.getBlockZ() >> 4});
+        }
+        return key -> {
+            List<int[]> list = players.get(key.world());
+            if (list == null) return Integer.MAX_VALUE;
+            int best = Integer.MAX_VALUE;
+            for (int[] p : list) best = Math.min(best, Math.max(Math.abs(p[0] - key.x()), Math.abs(p[1] - key.z())));
+            return best;
+        };
+    }
+    /** The time budget and done chunks are on ({@code performance.max-millis-per-tick} above 0). */
+    public boolean timed() {
+        return rounds.settling();
+    }
+    /** The last second: visits, changes, milliseconds per tick used, measured cost per change to apply and to record (us). */
+    public double[] work() {
+        return new double[]{lastVisits, lastChanges, lastUsed / 20.0 / 1e6, time.applyCost() / 1000, time.writeCost() / 1000};
+    }
+    /** Loaded chunks the terrain pass knows. */
+    public int loadedChunks() {
+        return rounds.known();
+    }
+    /** Loaded chunks with nothing left to do for the current inputs: settled for the snow and, while it runs, the frost. */
+    public int settledChunks() {
+        if (!frostRuns) return rounds.settledCount();
+        int n = 0;
+        for (ChunkKey key : rounds.settledKeys()) if (frostRounds.settled(key)) n++;
+        return n;
+    }
+    /** Seconds until every loaded chunk is settled at the pace of the last half minute, -1 while unknown. */
+    public long secondsLeft() {
+        long left = loadedChunks() - settledChunks();
+        if (left <= 0) return 0;
+        if (progress.size() < 3) return -1;
+        long[] first = progress.peekFirst(), last = progress.peekLast();
+        double perSecond = (first[1] - last[1]) / ((last[0] - first[0]) / 1e9);
+        return perSecond <= 0 ? -1 : (long)Math.ceil(left / perSecond);
     }
     /** Positions held in memory may not exceed the setting, or 256 per layer block and two more per loaded chunk. */
     public long limit() {
@@ -143,9 +304,37 @@ public final class WinterTerrain implements AutoCloseable {
     public static Key key(Block b) {
         return new Key(b.getWorld().getUID(), b.getX(), b.getY(), b.getZ());
     }
+    boolean temporarySnow(Block block) {
+        if (block == null || block.getType() != Material.SNOW) return false;
+        var entry = journal.get(key(block));
+        return entry != null && "minecraft:air".equals(entry.original()) && entry.winterBlock(block.getBlockData().getAsString());
+    }
+
+    boolean restoreForMovement(Block block) {
+        if (!temporarySnow(block)) return !owned(block);
+        try {
+            var k = key(block);
+            cancel(k::equals);
+            if (journal.intent(k, block.getBlockData().getAsString(), "minecraft:air") == null) return false;
+            block.setType(Material.AIR, false);
+            journal.forget(k);
+            journal.commit();
+            changed(block, Material.AIR);
+            return true;
+        } catch (RuntimeException failure) {
+            plugin.storageFailure(failure);
+            return false;
+        }
+    }
+
     public boolean owned(Block b) {
         var e = journal.get(key(b));
         return e != null && e.winterBlock(b.getBlockData().getAsString());
+    }
+    boolean unmanagedFormation(Block block, Material type) {
+        var settings = plugin.settings();
+        return !plugin.switches().laysSnow() || (type == Material.ICE && !settings.frost())
+                || !allowed(block.getLocation()) || settings.excludedBiomes().contains(BiomeKeys.key(block.getBiome()));
     }
     public boolean allowed(Location loc) {
         if (plugin.zones() != null && !plugin.zones().allows(loc)) return false;   // spots and build mode: cheap, checked first
@@ -154,7 +343,10 @@ public final class WinterTerrain implements AutoCloseable {
         boolean fallback = !s.protectRegions() || regions.at(loc).isEmpty();
         return regions.flag(loc, s.regionFlag(), fallback);
     }
+    public void playerChanged(Block b) { SeasonPlants.unmark(b); }
+
     public void release(Block b) {
+        changed(b, null);
         Key released = key(b);
         cancel(released::equals);
         try {
@@ -170,6 +362,8 @@ public final class WinterTerrain implements AutoCloseable {
      * dropped. Server thread; nothing is read from the world.
      */
     public void edited(TrackedBlocks.EditedCells cells) {
+        // The edited chunk and its neighbours get work again; water may have come or gone (1.30.0).
+        wakeAround(cells.world(), cells.chunkX(), cells.chunkZ(), 1, frostReach());
         dropPlanned(cells);
         try {
             journal.edited(cells);
@@ -195,6 +389,7 @@ public final class WinterTerrain implements AutoCloseable {
         batch.removeIf(op -> op.dropped);
     }
     public void clear(Block b) {
+        changed(b, null);
         // Cancel an in-flight new upper layer too: it may still be AIR and not owned yet.
         cancel(k -> k.world().equals(b.getWorld().getUID()) && k.x() == b.getX() && k.z() == b.getZ()
                 && k.y() >= b.getY() && k.y() < b.getY() + SnowDepth.MAX_BLOCKS);
@@ -230,14 +425,25 @@ public final class WinterTerrain implements AutoCloseable {
     }
     /** Runs every tick; all changes of a tick share one write of the changed chunk records. */
     public void cycle() {
+        // The time budget starts before the planned changes of the last tick are applied: they belong to this tick (1.30.0).
+        time.start((long)(plugin.settings().maxMillis() * 1_000_000));
         if (limitHit > 0 && journal.held() < limit()) limitHit = 0;
         try {
+            int applying = inFlight.size();
+            long t = time.now();
             if (!drain()) return;
+            time.measuredApply(time.now() - t, applying);
+            pending.clear();
+            for (Op op : batch) pending.add(chunk(op.key));
             try {
                 cycleBody();
             } finally {
                 try {
+                    int writing = batch.size();
+                    long w = time.now();
                     flush();
+                    if (recorded != null && inFlight.size() == writing) time.measuredWrite(time.now() - w, writing);
+                    used += time.elapsed();
                 } catch (RuntimeException failure) {
                     plugin.storageFailure(failure);
                 }
@@ -259,6 +465,11 @@ public final class WinterTerrain implements AutoCloseable {
     /** Queues the tracked chunks within {@code radius} blocks of x/z (radius < 0 = the whole world) to melt first. */
     public void prioritize(UUID world, double x, double z, int radius) {
         int cx = (int)Math.floor(x)>>4, cz = (int)Math.floor(z)>>4, r = radius < 0 ? Integer.MAX_VALUE : (radius>>4) + 1;
+        // The zones changed there (season spots): those chunks get work again, snow may also come back (1.30.0).
+        if (radius < 0) {
+            rounds.wakeAll();
+            frostRounds.wakeAll();
+        } else wakeAround(world, cx, cz, r, r);
         for (TrackedBlocks.ChunkId id : journal.chunksWithRecords()) {
             ChunkKey key = new ChunkKey(id.world(), id.x(), id.z());
             if (!key.world().equals(world) || Math.abs(key.x() - cx) > r || Math.abs(key.z() - cz) > r || meltCursor.containsKey(key)) continue;
@@ -349,7 +560,7 @@ public final class WinterTerrain implements AutoCloseable {
     /** Works through the melt queue within the change allowance; returns false when the allowance ran out. */
     private boolean drainMelt(WinterSettings s) {
         int checks = 0;
-        while (!melt.isEmpty() && budget.mayChange() && checks < 256) {
+        while (!melt.isEmpty() && budget.mayChange() && checks < 256 && time.more(batch.size())) {
             ChunkKey ref = melt.peekFirst();
             World world = Bukkit.getWorld(ref.world());
             int records = journal.count(id(ref));
@@ -367,21 +578,79 @@ public final class WinterTerrain implements AutoCloseable {
         }
         return budget.mayChange();
     }
+    /**
+     * Done chunks (1.30.0): switches them on with the time budget, wakes every chunk when an input of the target changed
+     * and the chunks under build circles that came or went; once a second the numbers for /winter status and the order
+     * of the round (nearest to players first, one full lap at a time).
+     */
+    private void trackWork(WinterSettings s, boolean timed, boolean lays, boolean touches, boolean thaw) {
+        rounds.settling(timed);
+        frostRounds.settling(timed);
+        boolean frost = s.frost() && touches;
+        frostRuns = frost;
+        if (timed) {
+            long value = inputs(s, lays, touches, thaw, frost);
+            if (!inputsKnown || value != inputs) {
+                resumeSurface = null;
+                inputsKnown = true;
+                inputs = value;
+                rounds.wakeAll();
+                frostRounds.wakeAll();
+            }
+            BuildAreas areas = plugin.buildAreas();
+            if (areas != null && areas.drainChanged(c -> {
+                int r = (c.radius() >> 4) + 1;
+                wakeAround(c.world(), c.x() >> 4, c.z() >> 4, r, r);
+            })) {
+                rounds.wakeAll();
+                frostRounds.wakeAll();
+            }
+        } else {
+            inputsKnown = false;
+            BuildAreas areas = plugin.buildAreas();
+            if (areas != null) areas.drainChanged(c -> { });
+        }
+        if (ticks++ % 20 == 0) {
+            lastVisits = visits;
+            lastChanges = changes;
+            lastUsed = used;
+            visits = changes = used = 0;
+            if (timed) {
+                var distances = playerDistances();
+                rounds.nearestFirst(distances);
+                frostRounds.nearestFirst(distances);
+                progress.addLast(new long[]{time.now(), loadedChunks() - settledChunks()});
+                while (progress.size() > 31) progress.removeFirst();
+            } else progress.clear();
+        }
+    }
+    /**
+     * Columns, changes and period of the pass's count limits: {@code performance.*-per-cycle} times the clock's boost.
+     * Time budget (1.30.0): the shipped counts (96/16 per 20 ticks) would hold it back, so with the time budget on they
+     * mean "no fixed cap" (8192 columns, 512 changes per tick); any other counts stay upper bounds. Without the time
+     * budget the counts alone, as up to 1.29.
+     */
+    static int[] passCounts(boolean timed, boolean oldDefaults, int columns, int changes, int period, int boost) {
+        if (timed && oldDefaults) return new int[]{8192, 512, 1};
+        return new int[]{Math.min(8192, columns * boost), Math.min(512, changes * boost), period};
+    }
     private void cycleBody() {
         var s = plugin.settings();
         var clock = plugin.clock();
         cycleNow = null;
         int boost = !clock.enabled() ? 1 : clock.mode() == at.vystorm.winter.season.SeasonClock.Mode.WEEKLY ? 8 : clock.mode() == at.vystorm.winter.season.SeasonClock.Mode.MONTHLY ? 4 : 1;
-        int maxColumns = Math.min(8192, s.columns() * boost), maxChanges = Math.min(512, s.changes() * boost);
-        budget.tick(maxChanges, s.period(), Math.max(1, maxColumns / s.period()), s.searchBudget());
+        boolean timed = s.timed();
+        int[] counts = passCounts(timed, s.oldDefaultCounts(), s.columns(), s.changes(), s.period(), boost);
+        budget.tick(counts[1], counts[2], Math.max(1, counts[0] / counts[2]), s.searchBudget());
         // snow.enabled (1.24.0): off = nothing new forms and the plugin's snow and ice stay as they are; a forced thaw
         // still clears them. The year-round plants (seasons.enabled) are a feature of their own.
         boolean thaw = plugin.state().data().thaw;
         boolean lays = plugin.switches().laysSnow(), touches = plugin.switches().touchesSnow(thaw);
+        trackWork(s, timed, lays, touches, thaw);
         // Snow-free building (1.28.0): its own allowance on top of the passes, nothing at all while no circle waits.
         if (touches && !sweep.idle() && plugin.buildAreas() != null) {
             int perTick = plugin.buildAreas().settings().clearPerTick();
-            sweep.run(perTick, perTick * 8, sweepCells(s));
+            sweep.run(perTick, perTick * 8, sweepCells(s), () -> time.more(batch.size()));
         }
         if (touches && !drainMelt(s)) return;
         if (touches) drainRecheck(s);
@@ -390,6 +659,39 @@ public final class WinterTerrain implements AutoCloseable {
         if (frost) frostPass(s, true, lays, thaw);
         snowPass(s, lays, touches, thaw, clock);
         if (frost) frostPass(s, false, lays, thaw);
+        if (touches) boostPass(s, lays, thaw);
+    }
+    /** Extra snow columns asked by permanent blizzard zones (1.32.0), done inside the tick so they share its write. */
+    private record Boost(BlizzardZones.Zone zone, int columns) {}
+    private final ArrayDeque<Boost> boosts = new ArrayDeque<>();
+    private final java.util.Random boostRandom = new java.util.Random();
+    /** Most extra columns of all zones together per tick. */
+    static final int BOOST_COLUMNS_PER_TICK = 256;
+    /** A blizzard zone asks for {@code columns} extra snow columns inside it (its build-up rate per second). */
+    public void boost(BlizzardZones.Zone zone, int columns) {
+        if (columns > 0 && boosts.size() < 64) boosts.add(new Boost(zone, Math.min(columns, 64)));
+    }
+    private void boostPass(WinterSettings s, boolean lays, boolean thaw) {
+        if (!lays || thaw) { boosts.clear(); return; }
+        int left = BOOST_COLUMNS_PER_TICK;
+        Boost next;
+        while (left > 0 && (next = boosts.poll()) != null) {
+            BlizzardZones.Zone zone = next.zone();
+            World world = Bukkit.getWorld(zone.world());
+            if (world == null || !s.includes(world)) continue;
+            for (int i = 0; i < next.columns() && left > 0; i++, left--) {
+                double angle = boostRandom.nextDouble() * 2 * Math.PI, r = zone.radius() * Math.sqrt(boostRandom.nextDouble());
+                int x = zone.x() + (int) Math.floor(Math.cos(angle) * r), z = zone.z() + (int) Math.floor(Math.sin(angle) * r);
+                if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+                Block top = world.getHighestBlockAt(x, z, HeightMap.MOTION_BLOCKING);
+                if (top.getY() < zone.minY() || top.getY() > zone.maxY()) continue;
+                if (s.frost() && top.getType() == Material.WATER && ((Levelled) top.getBlockData()).getLevel() == 0) {
+                    counted(freeze(top, s));
+                    continue;
+                }
+                counted(sample(top, s));
+            }
+        }
     }
     /**
      * Coastal frost: forms ice on still water near a shore and melts ice whose shore is now too far. Its own chunk
@@ -399,8 +701,9 @@ public final class WinterTerrain implements AutoCloseable {
     private void frostPass(WinterSettings s, boolean reservedOnly, boolean lays, boolean thaw) {
         // The same walk as the snow (1.27.0): before, a record visit took (visits / 2) % records, so ice whose shore
         // went out of reach melted at about one cell per lap. Freezing keeps its columns: one new column per two visits.
-        boolean freezing = lays && plugin.season().intensity() > 0 && !thaw;
-        frostRounds.run(ChunkRounds.frost(budget, reservedOnly), true, new ChunkRounds.Chunks<>() {
+        // 1.32.0: per world (its own season, a spot's or a blizzard zone's winter); each column asks its own place
+        boolean freezing = lays && !thaw;
+        frostRounds.run(timed(ChunkRounds.frost(budget, reservedOnly), reservedOnly ? FROST_TIME_SHARE : 1), true, new ChunkRounds.Chunks<>() {
             @Override public boolean loaded(ChunkKey ref) {
                 World world = Bukkit.getWorld(ref.world());
                 return world != null && world.isChunkLoaded(ref.x(), ref.z());
@@ -409,22 +712,34 @@ public final class WinterTerrain implements AutoCloseable {
                 return journal.nextActive(id(ref), from);
             }
             @Override public boolean samples(ChunkKey ref) {
-                return freezing && s.includes(Bukkit.getWorld(ref.world()));
+                World world = Bukkit.getWorld(ref.world());
+                return freezing && s.includes(world) && plugin.winterSomewhere(world);
+            }
+            @Override public int records(ChunkKey ref) {
+                return journal.count(id(ref));
+            }
+            @Override public boolean pending(ChunkKey ref) {
+                return pending.contains(ref);
             }
         }, new ChunkRounds.Work<>() {
             @Override public boolean record(ChunkKey ref, int index) {
                 searchDeferred = false;
+                incomplete = false;
                 Key k = journal.keyAt(id(ref), index);
                 if (k == null) return false;
                 Block block = Bukkit.getWorld(ref.world()).getBlockAt(k.x(), k.y(), k.z());
-                return block.getType() == Material.ICE && reconcile(block, s, true);
+                return counted(block.getType() == Material.ICE && reconcile(block, s, true));
             }
             @Override public boolean landscape(ChunkKey ref, int turn) {
                 searchDeferred = false;
+                incomplete = false;
                 World world = Bukkit.getWorld(ref.world());
                 int column = SnowDepth.column(ref.x(), ref.z(), turn / 2);
                 int x = (ref.x()<<4) + (column & 15), z = (ref.z()<<4) + (column>>4);
-                return freeze(world.getHighestBlockAt(x, z, HeightMap.MOTION_BLOCKING), s);
+                return counted(freeze(world.getHighestBlockAt(x, z, HeightMap.MOTION_BLOCKING), s));
+            }
+            @Override public boolean incomplete() {
+                return incomplete;
             }
             @Override public boolean deferred() {
                 return searchDeferred;
@@ -437,9 +752,9 @@ public final class WinterTerrain implements AutoCloseable {
      * sample cost no column, given-up markers cost no visit (1.27.0).
      */
     private void snowPass(WinterSettings s, boolean lays, boolean touches, boolean thaw, at.vystorm.winter.season.SeasonClock clock) {
-        double intensity = plugin.season().intensity();
-        boolean snowing = lays && intensity > 0 && !thaw, growing = clock.enabled() && intensity <= 0 && !thaw;
-        rounds.run(budget, touches, new ChunkRounds.Chunks<>() {
+        // 1.32.0: whether a world has work comes from its places (its own season, spots with own settings, blizzard
+        // zones); each column then asks the season of its own place.
+        rounds.run(timed(ChunkRounds.snow(budget), 1), touches, new ChunkRounds.Chunks<>() {
             @Override public boolean loaded(ChunkKey ref) {
                 World world = Bukkit.getWorld(ref.world());
                 return world != null && world.isChunkLoaded(ref.x(), ref.z());
@@ -448,19 +763,35 @@ public final class WinterTerrain implements AutoCloseable {
                 return journal.nextActive(id(ref), from);
             }
             @Override public boolean samples(ChunkKey ref) {
-                return (snowing || growing) && s.includes(Bukkit.getWorld(ref.world()));
+                World world = Bukkit.getWorld(ref.world());
+                return !thaw && s.includes(world) && (lays ? plugin.workSomewhere(world) : plugin.plantsSomewhere(world));
+            }
+            @Override public int records(ChunkKey ref) {
+                return journal.count(id(ref));
+            }
+            @Override public boolean pending(ChunkKey ref) {
+                return pending.contains(ref);
             }
         }, new ChunkRounds.Work<>() {
             @Override public boolean record(ChunkKey ref, int index) {
+                incomplete = false;
                 Key k = journal.keyAt(id(ref), index);
-                return k != null && reconcile(Bukkit.getWorld(ref.world()).getBlockAt(k.x(), k.y(), k.z()), s, false);
+                return counted(k != null && reconcile(Bukkit.getWorld(ref.world()).getBlockAt(k.x(), k.y(), k.z()), s, false));
             }
             @Override public boolean landscape(ChunkKey ref, int turn) {
+                incomplete = false;
+                return counted(snowColumn(ref, turn));
+            }
+            @Override public boolean incomplete() {
+                return incomplete;
+            }
+            private boolean snowColumn(ChunkKey ref, int turn) {
                 World world = Bukkit.getWorld(ref.world());
                 int column = SnowDepth.column(ref.x(), ref.z(), turn / 2);
                 int x = (ref.x()<<4) + (column & 15), z = (ref.z()<<4) + (column>>4);
                 Block top = world.getHighestBlockAt(x, z, HeightMap.MOTION_BLOCKING);
-                if (!snowing) return grow(top, s);
+                var local = localAt(world, x + 0.5, z + 0.5);
+                if (!(lays && local.snowIntensity() > 0)) return local.plants() && local.intensity() <= 0 && grow(top, s, local);
                 // Still water is the frost pass's work: a coast does not use up the snow's columns (1.24.2).
                 if (s.frost() && top.getType() == Material.WATER && ((Levelled)top.getBlockData()).getLevel() == 0) {
                     budget.waterSkip();
@@ -470,11 +801,38 @@ public final class WinterTerrain implements AutoCloseable {
             }
         });
     }
+    /** A walk's budget with the tick's time in front (1.30.0); {@code share} of the limit for the frost's reserved turn. */
+    private ChunkRounds.Budget timed(ChunkRounds.Budget inner, double share) {
+        return ChunkRounds.timed(inner, () -> time.moreWithin(batch.size(), share));
+    }
+    /** Counts a visit and its change for /winter status. */
+    private boolean counted(boolean changed) {
+        visits++;
+        if (changed) changes++;
+        return changed;
+    }
     private boolean holdsSeasonMelt() {
         return plugin.switches().holdsSeasonMelt(plugin.state().data().thaw, plugin.season().phase());
     }
+    /** {@link #holdsSeasonMelt()} with the season of the block's own place (1.32.0). */
+    private boolean holdsSeasonMelt(at.vystorm.winter.season.SeasonRules.Local here) {
+        return plugin.switches().holdsSeasonMelt(plugin.state().data().thaw, here.phase());
+    }
+    /** The season of the block's place: blizzard zone, spot, world or global (1.32.0). */
+    private at.vystorm.winter.season.SeasonRules.Local local(Block block) {
+        return localAt(block.getWorld(), block.getX() + 0.5, block.getZ() + 0.5);
+    }
+    /** The season of a column; the global season when the plugin has no places yet (tests, early start). */
+    private at.vystorm.winter.season.SeasonRules.Local localAt(World world, double x, double z) {
+        var here = plugin.localColumn(world, x, z);
+        if (here != null) return here;
+        var global = plugin.season();
+        double intensity = global == null ? 0 : global.intensity();
+        return new at.vystorm.winter.season.SeasonRules.Local(at.vystorm.winter.season.SeasonClock.Season.WINTER, 0.5, intensity,
+                global == null ? "OFF" : global.phase(), false, intensity, true, 1);
+    }
     /** @param searchIce only the frost pass may search the shore of plugin ice; the snow pass leaves that ice to it */
-    private boolean reconcile(Block block, WinterSettings s, boolean searchIce) {
+    boolean reconcile(Block block, WinterSettings s, boolean searchIce) {
         var entry = journal.get(key(block));
         if (entry == null || entry.released()) return false;
         String current = block.getBlockData().getAsString();
@@ -488,19 +846,21 @@ public final class WinterTerrain implements AutoCloseable {
             return false;
         }
         if (current.equals("minecraft:air") && SeasonPlants.tallPlantData(entry.original())) {
-            boolean winter = s.includes(block.getWorld()) && !plugin.state().data().thaw && plugin.season().intensity() > 0 && s.terrain().removeTallPlants();
+            var here = local(block);
+            boolean winter = s.includes(block.getWorld()) && !plugin.state().data().thaw && here.snowIntensity() > 0 && s.terrain().removeTallPlants();
             // A snow-free building circle gets its tall plants back as a thaw would (1.28.0).
-            if ((winter || holdsSeasonMelt()) && !buildFree(block)) return false;
+            if ((winter || holdsSeasonMelt(here)) && !buildFree(block)) return false;
             if (entry.original().contains("half=upper") && !SeasonPlants.tallPlant(block.getRelative(BlockFace.DOWN).getType())) return false;
             return edit(block, entry.original(), false);
         }
-        double intensity = s.includes(block.getWorld()) && !plugin.state().data().thaw ? plugin.season().intensity() : 0;
+        var here = local(block);
+        double intensity = s.includes(block.getWorld()) && !plugin.state().data().thaw ? here.snowIntensity() : 0;
         // Restore our own temporary material even if an area became protected after placement.
         boolean restricted = !allowed(block.getLocation()) || s.excludedBiomes().contains(BiomeKeys.key(block.getBiome()))
                 || block.getType() == Material.ICE && !s.frost();
         if (restricted) intensity = 0;
         // snow.spring-thaw.enabled false (1.24.0): after the peak the season itself melts nothing; restrictions still do.
-        boolean hold = !restricted && holdsSeasonMelt();
+        boolean hold = !restricted && holdsSeasonMelt(here);
         if (block.getType() == Material.SNOW) {
             // Keep the lower full block until its owned upper block has melted away.
             if (block.getY() + 1 < block.getWorld().getMaxHeight()) {
@@ -508,7 +868,9 @@ public final class WinterTerrain implements AutoCloseable {
                 if (above.getType() == Material.SNOW && owned(above)) return false;
             }
             // Outside season spots or near a builder: restore in one step instead of one layer per visit (1.20.1).
-            if (plugin.zones() != null && !plugin.zones().allows(block.getLocation())) {
+            // A forced thaw already knows the final target. Restore each exposed record in one journaled
+            // edit so a dense migrated chunk does not need another full pass and save for every snow layer.
+            if (plugin.state().data().thaw || plugin.zones() != null && !plugin.zones().allows(block.getLocation())) {
                 // Snow that carries a block stays for the thaw inside a snow-free building circle (1.28.0).
                 if (buildFree(block) && carriesBlock(block)) return false;
                 return edit(block, entry.original(), false);
@@ -524,7 +886,10 @@ public final class WinterTerrain implements AutoCloseable {
             if (shelteredSnow) {
                 // Wind-blown snow (1.25.0): the rays decide again, so a porch that was closed loses its snow. Sheltered
                 // snow is one block at most; anything stacked on it melts.
-                if (intensity > 0 && !budget.mayTrace()) return false;
+                if (intensity > 0 && !budget.mayTrace()) {
+                    incomplete = true;
+                    return false;
+                }
                 target = root == block ? shelterTarget(shelterView(block.getWorld(), s), block, s, intensity) : 0;
             } else target = SnowDepth.atHeight(layers(root == null ? block : root, s, intensity), offset);
             if (snow.getLayers() > target) {
@@ -603,7 +968,7 @@ public final class WinterTerrain implements AutoCloseable {
                 if (!world.isChunkLoaded(x >> 4, z >> 4)) return Double.NaN;
                 Block at = world.getBlockAt(x, Math.min(world.getMaxHeight() - 1, groundHeight(world, x, z) + 1), z);
                 String biome = BiomeKeys.key(at.getBiome());
-                double share = s.excludedBiomes().contains(biome) ? 0 : s.terrain().biomes().share(biome, at.getTemperature(), at.getHumidity());
+                double share = s.excludedBiomes().contains(biome) ? 0 : s.terrain().biomes().share(BiomeKeys.path(biome), at.getTemperature(), at.getHumidity());
                 biomeShares.put(key, share);
                 return share;
             }
@@ -667,7 +1032,8 @@ public final class WinterTerrain implements AutoCloseable {
     }
     private boolean sample(Block top, WinterSettings s) {
         if (!allowed(top.getLocation()) || s.excludedBiomes().contains(BiomeKeys.key(top.getBiome()))) return false;
-        double intensity = plugin.season().intensity();
+        double intensity = local(top).snowIntensity();
+        if (intensity <= 0) return false;
         // Still water belongs to the frost pass (1.24.2).
         if (top.getType() == Material.WATER && s.frost() && ((Levelled)top.getBlockData()).getLevel() == 0) return false;
         if (top.getType() == Material.ICE || top.getY() + 1 >= top.getWorld().getMaxHeight()) return false;
@@ -747,13 +1113,30 @@ public final class WinterTerrain implements AutoCloseable {
      * own ray budget per tick. False when nothing changed.
      */
     private boolean shelterSample(World world, int x, int z, WinterSettings s) {
-        if (!windOn(s) || !budget.mayTrace()) return false;
+        if (!windOn(s)) return false;
+        if (!budget.mayTrace()) {
+            // No rays left this tick: the column was not looked at by the wind, so the visit proves nothing (1.30.0).
+            incomplete = true;
+            return false;
+        }
         WinterSettings.WindBlown wb = s.windBlown();
         ShelterView view = shelterView(world, s);
         if (!Shelter.candidate(view, x, z, wb.wind())) return false;
-        double intensity = plugin.season().intensity();
+        double intensity = localAt(world, x + 0.5, z + 0.5).snowIntensity();
+        if (intensity <= 0) return false;
+        boolean resuming = resumeSurface != null && resumeSurface.world().equals(world.getUID())
+                && resumeSurface.x() == x && resumeSurface.z() == z;
+        int fromY = resuming ? resumeSurface.y() : Integer.MAX_VALUE;
+        resumeSurface = null;
         for (int y : Shelter.surfaces(view, x, z, wb.maxHeight())) {
-            if (!budget.mayTrace()) return false;
+            if (y > fromY) continue;
+            // A resumed visit may finish one surface before yielding, even on a very small time budget.
+            if (!budget.mayTrace() || !resuming && !time.more(batch.size())) {
+                if (s.timed()) resumeSurface = new Key(world.getUID(), x, y, z);
+                incomplete = true;
+                return false;
+            }
+            resuming = false;
             Block cell = world.getBlockAt(x, y, z);
             if (!allowed(cell.getLocation()) || s.excludedBiomes().contains(BiomeKeys.key(cell.getBiome()))) continue;
             if (cell.getType() == Material.SNOW && (!owned(cell) || !s.vegetationSnow() && coveredPlant(cell))) continue;
@@ -767,12 +1150,19 @@ public final class WinterTerrain implements AutoCloseable {
         }
         return false;
     }
+    private Key resumeSurface;
     /** The snow lies below the column's highest blocking block (a roof or canopy over it), not on the open top. */
-    private boolean sheltered(Block snow, WinterSettings s) {
+    boolean sheltered(Block snow, WinterSettings s) {
         World world = snow.getWorld();
         if (snow.getY() > world.getHighestBlockYAt(snow.getX(), snow.getZ(), HeightMap.MOTION_BLOCKING)) return false;
-        return snow.getY() < shelterView(world, s).height(snow.getX(), snow.getZ());
+        boolean underRoof = snow.getY() < shelterView(world, s).height(snow.getX(), snow.getZ());
+        if (underRoof && s.timed()) watchedShelter.add(key(snow));
+        return underRoof;
     }
+    // One background cone per 16 ticks across all loaded worlds (0.5 rays/tick).
+    // Reconciliation re-registers a cell only while it is still our sheltered snow.
+    private final LinkedHashSet<Key> watchedShelter = new LinkedHashSet<>();
+    private int shelterDelay;
     // Early re-check after a block was placed near sheltered snow: the positions wait here for the next ticks.
     private final ArrayDeque<Key> recheck = new ArrayDeque<>();
     private final Set<Key> recheckQueued = new HashSet<>();
@@ -822,8 +1212,15 @@ public final class WinterTerrain implements AutoCloseable {
     }
     /** Works through the early re-checks within the change and ray budgets; a position that still changes stays queued. */
     private void drainRecheck(WinterSettings s) {
-        int visits = 0;
-        while (!recheck.isEmpty() && budget.mayChange() && budget.mayTrace() && visits++ < 256) {
+        if (!s.timed() || !windOn(s)) watchedShelter.clear();
+        if (shelterDelay > 0) shelterDelay--;
+        if (shelterDelay == 0 && !watchedShelter.isEmpty() && time.more(batch.size()) && budget.mayChange()) {
+            Key key = watchedShelter.removeFirst();
+            if (recheckQueued.add(key)) recheck.addLast(key);
+            shelterDelay = 16;
+        }
+        int visits = Math.min(256, recheck.size());
+        while (visits-- > 0 && budget.mayChange() && budget.mayTrace() && time.more(batch.size())) {
             Key key = recheck.pollFirst();
             recheckQueued.remove(key);
             World world = Bukkit.getWorld(key.world());
@@ -852,32 +1249,29 @@ public final class WinterTerrain implements AutoCloseable {
         return Shelter.target(view, cell.getX(), cell.getY(), cell.getZ(), s.windBlown().wind(), depth, s.windBlown().maxLayers());
     }
     /** Spring, summer and autumn on the highest ground only, so nothing under a roof or on farmland changes. Not journaled: the next season decides again. */
-    private boolean grow(Block ground, WinterSettings s) {
+    private boolean grow(Block ground, WinterSettings s, at.vystorm.winter.season.SeasonRules.Local here) {
         if (ground.getY() + 2 >= ground.getWorld().getMaxHeight() || ground.getType() != Material.GRASS_BLOCK) return false;
         if (!allowed(ground.getLocation()) || s.excludedBiomes().contains(BiomeKeys.key(ground.getBiome()))) return false;
-        if (cycleNow == null) cycleNow = plugin.seasonNow();
-        var now = cycleNow;
+        // 1.32.0: the season of this place (world or spot settings), no longer one season for all worlds
+        var now = new at.vystorm.winter.season.SeasonClock.Now(here.season(), here.progress());
         Block first = ground.getRelative(BlockFace.UP), upper = first.getRelative(BlockFace.UP);
         long seed = ground.getWorld().getSeed();
         var season = now.season();
-        if (season == at.vystorm.winter.season.SeasonClock.Season.AUTUMN && SeasonPlants.tallPlant(first.getType())) {
-            upper.setType(Material.AIR, false);
-            first.setType(Material.AIR, false);
-            return true;
-        }
-        if (season != at.vystorm.winter.season.SeasonClock.Season.AUTUMN && first.getType() == Material.SWEET_BERRY_BUSH && SeasonPlants.oursBerry(seed, ground.getX(), ground.getZ())) {
-            first.setType(Material.AIR, false);
-            return true;
-        }
+        if (SeasonPlants.removeOwned(season, first, upper)) return true;
         if (!first.getType().isAir()) return false;
         switch (SeasonPlants.plan(season, now.progress(), seed, ground.getX(), ground.getZ())) {
             case SHORT -> first.setType(Material.SHORT_GRASS, false);
             case FLOWER -> first.setType(ground.getX() % 2 == 0 ? Material.POPPY : Material.DANDELION, false);
-            case BERRY -> first.setBlockData(Bukkit.createBlockData("minecraft:sweet_berry_bush[age=3]"), false);
+            case BERRY -> {
+                first.setBlockData(Bukkit.createBlockData("minecraft:sweet_berry_bush[age=3]"), false);
+                SeasonPlants.mark(first, false);
+            }
             case TALL -> {
                 if (!upper.getType().isAir()) return false;
                 first.setBlockData(Bukkit.createBlockData("minecraft:tall_grass[half=lower]"), false);
                 upper.setBlockData(Bukkit.createBlockData("minecraft:tall_grass[half=upper]"), false);
+                SeasonPlants.mark(first, true);
+                SeasonPlants.mark(upper, true);
             }
             case NONE -> {
                 return false;
@@ -886,18 +1280,18 @@ public final class WinterTerrain implements AutoCloseable {
         return true;
     }
     private int radius(Block b, WinterSettings s, double intensity) {
-        int max = BiomeKeys.key(b.getBiome()).contains("ocean") ? s.oceanRadius() : s.inlandRadius();
+        int max = BiomeKeys.path(BiomeKeys.key(b.getBiome())).contains("ocean") ? s.oceanRadius() : s.inlandRadius();
         double uneven = 0.85 + Math.floorMod(Objects.hash(b.getX() / 3, b.getZ() / 3), 100) / 100.0 * 0.15;
         return (int)Math.floor(max * intensity * uneven);
     }
     private static int maxRadius(Block b, WinterSettings s) {
-        return BiomeKeys.key(b.getBiome()).contains("ocean") ? s.oceanRadius() : s.inlandRadius();
+        return BiomeKeys.path(BiomeKeys.key(b.getBiome())).contains("ocean") ? s.oceanRadius() : s.inlandRadius();
     }
     /** Ice on still water whose shore lies within the current radius; the search stops at that radius (1.24.2). */
     private boolean freeze(Block top, WinterSettings s) {
         if (top.getType() != Material.WATER || ((Levelled)top.getBlockData()).getLevel() != 0) return false;
         if (!allowed(top.getLocation()) || s.excludedBiomes().contains(BiomeKeys.key(top.getBiome()))) return false;
-        int radius = radius(top, s, plugin.season().intensity());
+        int radius = radius(top, s, local(top).snowIntensity());
         if (radius < 1) return false;
         if (!budget.maySearch(FrostBudget.bound(radius, s.searchBudget()))) {
             searchDeferred = true;
@@ -945,12 +1339,26 @@ public final class WinterTerrain implements AutoCloseable {
             if (event.isCancelled() || !b.getBlockData().getAsString().equals(current) || !proposed.getBlockData().getAsString().equals(next)) return false;
         }
         if (busy(key)) return false;
-        batch.add(new Op(key, current, next, plugin.generation(), formEvent, false));
+        queue(new Op(key, current, next, plugin.generation(), formEvent, false));
         return true;
     }
     private void queueRelease(Key key) {
         if (busy(key)) return;
-        batch.add(new Op(key, null, null, plugin.generation(), false, true));
+        queue(new Op(key, null, null, plugin.generation(), false, true));
+    }
+    /**
+     * Every planned change (1.30.0): its chunk counts as pending until the change is in the world, and both walks of that
+     * chunk and the snow of the neighbours that can see it get work again.
+     */
+    private void queue(Op op) {
+        batch.add(op);
+        ChunkKey chunk = chunk(op.key);
+        pending.add(chunk);
+        frostRounds.wake(chunk);
+        if (rounds.settling()) wakeSnowNear(op.key.world(), op.key.x(), op.key.z(), snowReach());
+    }
+    private static ChunkKey chunk(Key key) {
+        return new ChunkKey(key.world(), key.x() >> 4, key.z() >> 4);
     }
     /** Apply only recorded intents (recorded last tick); recheck chunks, epoch, protection and block data for each. */
     private boolean drain() {

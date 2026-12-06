@@ -93,6 +93,46 @@ class WinterSwitchesTest {
 
     // ---- shipped file, old files, descriptions -------------------------------------------------------------------
 
+    @Test void upgradingFromBeforeHubModeBacksUpOnceAndDocumentsAllKeepKeys() throws Exception {
+        var config = defaults();
+        config.set("hub-mode", null);
+        File file = folder.resolve("config.yml").toFile();
+        config.save(file);
+        String original = Files.readString(file.toPath());
+        assertEquals(2, WinterSwitches.addMissing(file, defaults()));
+        var merged = YamlConfiguration.loadConfiguration(file);
+        assertFalse(merged.getBoolean("hub-mode.enabled", true));
+        assertTrue(merged.isList("hub-mode.keep"));
+        String comments = String.join(" ", merged.getComments("hub-mode.keep"));
+        for (String key : HubMode.OPTIONAL) assertTrue(comments.contains(key), key);
+        try (var files = Files.list(folder)) {
+            var backups = files.filter(path -> path.getFileName().toString().startsWith("config.yml.bak-")).toList();
+            assertEquals(1, backups.size());
+            assertEquals(original, Files.readString(backups.getFirst()));
+        }
+        assertEquals(0, WinterSwitches.addMissing(file, defaults()));
+    }
+
+    @Test void hubPresetMasksOptionalSwitchesAndLeavesTheOwnerConfigIntact() {
+        var config = with("hub-mode.enabled", true);
+        var effective = HubMode.read(config).apply(config);
+        var switches = WinterSwitches.read(effective);
+        for (String key : HubMode.OPTIONAL) assertFalse(switches.onPath(key + ".enabled"), key);
+        for (String key : List.of("snow", "snowfall", "holidays", "holidays.countdown", "advent-calendar", "date-tools"))
+            assertTrue(switches.onPath(key + ".enabled"), key);
+        assertEquals(0.5, WinterSettings.maxMillis(effective));
+        config.set("performance.max-millis-per-tick", 0.75);
+        assertEquals(0.75, WinterSettings.maxMillis(HubMode.read(config).apply(config)));
+        assertTrue(config.getBoolean("cold.enabled"));
+        config.set("hub-mode.keep", List.of("snowball-fight"));
+        var kept = HubMode.read(config).apply(config);
+        assertTrue(SnowballDuels.Settings.read(kept).enabled());
+        assertTrue(kept.getBoolean("snowball-fight.duels.enabled"));
+        assertFalse(ColdModel.Settings.read(kept).enabled());
+        config.set("hub-mode.enabled", false);
+        assertSame(config, HubMode.read(config).apply(config));
+    }
+
     @Test void givenShippedConfig_whenRead_thenEverySwitchIsABooleanAtItsDefault() {
         YamlConfiguration config = defaults();
         for (String path : WinterSwitches.allPaths()) assertTrue(config.isBoolean(path), path);
@@ -538,5 +578,10 @@ class WinterSwitchesTest {
         WinterPlugin.switchesReloaded(commands, WinterSwitches.DEFAULTS, WinterSwitches.without(Feature.DUELS));
         verify(commands, times(1)).refresh();
         verify(commands, never()).register(any(), any(), any());
+    }
+    @Test void midnightCountdownShowsOnlyTenThroughOne() {
+        for (int seconds = 1; seconds <= 10; seconds++) assertTrue(WinterPlugin.countdownShown(seconds,12,true));
+        assertFalse(WinterPlugin.countdownShown(0,12,true));
+        assertFalse(WinterPlugin.countdownShown(11,12,true));
     }
 }

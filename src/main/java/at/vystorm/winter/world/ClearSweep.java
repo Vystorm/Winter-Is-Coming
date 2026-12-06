@@ -67,11 +67,15 @@ public final class ClearSweep {
      * first. Returns the changes planned.
      */
     public int run(int changes, int visits, Cells cells) {
+        return run(changes, visits, cells, () -> true);
+    }
+
+    int run(int changes, int visits, Cells cells, java.util.function.BooleanSupplier moreTime) {
         tick++;
         if (jobs.isEmpty()) return 0;
         int planned = 0;
         int rounds = jobs.size();
-        while (!jobs.isEmpty() && planned < changes && visits > 0 && rounds-- > 0) {
+        while (!jobs.isEmpty() && planned < changes && visits > 0 && rounds-- > 0 && moreTime.getAsBoolean()) {
             Job job = jobs.pollFirst();
             if (job.restUntil > tick) {
                 jobs.addLast(job);
@@ -84,7 +88,7 @@ public final class ClearSweep {
                 job.waited = false;
                 visits -= Math.max(1, job.cells.size() / 16);
             }
-            while (job.cursor < job.cells.size() && planned < changes && visits > 0) {
+            while (job.cursor < job.cells.size() && planned < changes && visits > 0 && moreTime.getAsBoolean()) {
                 int[] p = job.cells.get(job.cursor++);
                 visits--;
                 switch (cells.visit(job.circle.world(), p[0], p[1], p[2])) {

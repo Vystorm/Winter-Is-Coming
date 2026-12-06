@@ -25,7 +25,7 @@ public final class WinterAcceptance extends JavaPlugin implements Listener {
     private long maxNanos;
     @Override public void onEnable(){
         if(!Boolean.getBoolean("winter.acceptance")){getServer().getPluginManager().disablePlugin(this);return;}
-        winter=(WinterPlugin)getServer().getPluginManager().getPlugin("WinterIsComing");
+        winter=WinterPlugin.of(getServer().getPluginManager().getPlugin("WinterIsComing"));
         getServer().getScheduler().runTaskLater(this,()->{
             try{
                 world=Bukkit.getWorld("world");

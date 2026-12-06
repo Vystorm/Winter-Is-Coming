@@ -129,6 +129,8 @@ public final class TrackedBlocks {
     private final List<String> palette = new ArrayList<>();
     private final Map<String, Integer> ids = new HashMap<>();
     private final Map<ChunkId, Records> chunks = new HashMap<>();
+    private final Set<ChunkId> damaged = new HashSet<>();
+    public Set<ChunkId> damagedChunks() { return Set.copyOf(damaged); }
     private final Set<ChunkId> dirty = new LinkedHashSet<>();
     private int active, released, migratedPositions;
 
@@ -180,17 +182,20 @@ public final class TrackedBlocks {
         return chunks.containsKey(chunk);
     }
     /** Reads the chunk's record (and merges old journal lines for it); does nothing when it is already loaded. */
-    public void load(ChunkId chunk, Blocks blocks) {
+    public void load(ChunkId chunk, Blocks blocks) { load(chunk, blocks, chunk.world().toString()); }
+    public void load(ChunkId chunk, Blocks blocks, String worldName) {
         if (chunks.containsKey(chunk)) return;
         Records r = new Records();
         byte[] data = storage.read(chunk);
+        if (data == null) damaged.remove(chunk);
         if (data != null) {
             try {
                 decode(data, r);
+                damaged.remove(chunk);
             } catch (IOException | RuntimeException failure) {
                 r = new Records();
                 r.broken = true;
-                warn.accept("Winter record of chunk " + chunk.x() + "," + chunk.z() + " could not be read (" + failure.getMessage()
+                if (damaged.add(chunk)) warn.accept("Winter record in " + worldName + " of chunk " + chunk.x() + "," + chunk.z() + " could not be read (" + failure.getMessage()
                         + "); the plugin leaves this chunk alone and keeps the stored data unchanged");
             }
         }

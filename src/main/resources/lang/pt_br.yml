@@ -93,7 +93,7 @@ calendar-open-hover: Abra o calendário do Advento
 snowball-disabled: <yellow>Lutas de bola de neve estão desligadas neste servidor.</yellow>
 snowball-denied: <red>Você precisa de winter.snowball.</red>
 snowball-offline: <yellow>Esse jogador não está online.</yellow>
-snowball-hit: <aqua>{hits} bolas de neve neste inverno</aqua>
+snowball-hit: <aqua>{hits} bolas de neve neste inverno · Próximo ponto em 1 s</aqua>
 snowball-stats: '<aqua>Sua luta de bola de neve neste inverno: {hits} vitórias, {wins} vitórias duelo, classificação {rank}</aqua>'
 snowball-top-header: <gold>Melhores lançadores de bola de neve de inverno {season}:</gold>
 snowball-top-line: <gray>{rank}. <white>{name}</white> {hits} hits, {wins} vitórias</gray>
@@ -103,12 +103,13 @@ snowball-duel-self: <yellow>Você não pode duelar.</yellow>
 snowball-duel-busy: <yellow>Um de vocês já está em um duelo.</yellow>
 snowball-duel-pending: <yellow>Você já desafiou {player}. Espere por uma resposta.</yellow>
 snowball-duel-sent: <aqua>Desafio de Snowball enviado para {player}. Ele expira em {seconds} segundos.</aqua>
-snowball-duel-invite: <aqua>{player} desafia você para um duelo de bola de neve (primeiro a {hits} hits)!</aqua>
+snowball-duel-invite: <aqua>{player} desafia você para um duelo de bola de neve (primeiro a {hits} hits)! Sair do servidor resulta em derrota.</aqua>
 snowball-accept-button: '<green>[Aceitar]</green>'
 snowball-accept-hover: Comece o duelo de bola de neve
 snowball-accept-command: <gray>/winter duel {player}</gray>
 snowball-duel-start: <gold>Duelo de bola de neve contra {player}! Primeiro a {hits} hits ganha, {seconds} segundos.</gold>
 snowball-duel-score: <aqua>Você {you} {them} {player}</aqua>
+snowball-duel-point: <aqua>Você {you} {them} {player} · Próximo ponto em 1 s</aqua>
 snowball-duel-running: '<gray>Duelo contra {player}: {you}:{them}, {seconds} segundos restantes.</gray>'
 snowball-duel-won: <green>Você ganhou o duelo de bola de neve contra {player} ({score})!</green>
 snowball-duel-lost: <yellow>{player} ganharam o duelo de bola de neve ({score}). Revanche?</yellow>
@@ -133,6 +134,10 @@ commands:
         aliases: []
         description: "Metas e recompensas de inverno compartilhadas"
       status:
+        sub:
+          damaged:
+            name: damaged
+            description: "Listar chunks danificados"
         name: status
         aliases: []
         description: Data, fase da temporada, força da neve, férias e seu frio
@@ -159,12 +164,19 @@ commands:
       thaw:
         name: thaw
         aliases: []
-        description: Deite toda neve de inverno e gelo agora
+        description: "Confirmar o degelo em todos os mundos gerenciados"
       admin:
         name: admin
         aliases: []
         description: "Abrir o gerenciamento do inverno"
       lamp:
+        sub:
+          add:
+            name: add
+            description: "Primeiro canto salvo. Mire no canto oposto e repita o comando."
+          remove:
+            name: remove
+            description: "Primeiro canto salvo. Mire no canto oposto e repita o comando."
         name: lamp
         aliases: []
         description: "Transforma o vidro observado em luz de Natal"
@@ -185,6 +197,10 @@ commands:
         aliases: []
         description: Abra o calendário do advento
       snowball:
+        sub:
+          invites:
+            name: invites
+            description: "Alternar convites para duelos"
         name: snowball
         aliases: []
         description: Seus hits bola de neve, duelo ganha, classificação e o top 5
@@ -193,6 +209,12 @@ commands:
         aliases: []
         description: "A próxima tempestade de neve ou nevasca no seu mundo"
         sub:
+          effects:
+            name: effects
+            description: "Alternar partículas e escuridão"
+          pause:
+            name: pause
+            description: "Pausar clima sazonal"
           snowstorm:
             name: snowstorm
             aliases: []
@@ -221,7 +243,7 @@ commands:
           list:
             name: list
             aliases: []
-            description: 'Todas as áreas de estação'
+            description: "Listar mundos, centros e raios das áreas"
           add:
             name: add
             aliases: []
@@ -235,6 +257,72 @@ commands:
             description: 'Remover uma área de estação'
             args:
               spot: 'AREA'
+      season:
+        name: season
+        aliases: []
+        description: "Estação por mundo e área; sem argumentos: a estação onde você está"
+        sub:
+          menu:
+            name: menu
+            aliases: []
+            description: "Abrir as configurações de estação dos mundos"
+          world:
+            name: world
+            aliases: []
+            description: "Definir a estação de um mundo (VALOR inherit remove)"
+            args:
+              world: 'WORLD'
+              key: 'KEY'
+              value: 'VALUE'
+          spot:
+            name: spot
+            aliases: []
+            description: "Definir a estação de uma área (VALOR inherit remove)"
+            args:
+              spot: 'SPOT'
+              key: 'KEY'
+              value: 'VALUE'
+      blizzard:
+        name: blizzard
+        aliases: []
+        description: "Zonas de nevasca permanentes"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Listar as zonas de nevasca"
+          menu:
+            name: menu
+            aliases: []
+            description: "Abrir o menu das zonas de nevasca"
+          add:
+            name: add
+            aliases: []
+            description: "Adicionar zona de nevasca aqui"
+            args:
+              zone: 'ZONE'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: "Remover uma zona de nevasca"
+            args:
+              zone: 'ZONE'
+          set:
+            name: set
+            aliases: []
+            description: "Mudar uma configuração de força da zona"
+            args:
+              zone: 'ZONE'
+              key: 'KEY'
+              value: 'VALUE'
+          preset:
+            name: preset
+            aliases: []
+            description: "Dar uma força predefinida: light, strong ou extreme"
+            args:
+              zone: 'ZONE'
+              preset: 'PRESET'
       sled:
         name: sled
         aliases: []
@@ -243,7 +331,7 @@ commands:
           list:
             name: list
             aliases: []
-            description: "Todas as pistas"
+            description: "Ver pistas de trenó e melhores tempos"
           top:
             name: top
             aliases: []
@@ -265,7 +353,7 @@ commands:
           delete:
             name: delete
             aliases: []
-            description: "Apagar uma pista"
+            description: "Confirmar a exclusão da pista e dos tempos"
             args:
               run: "RUN"
       surrender:
@@ -315,6 +403,8 @@ storm:
 sled:
   started: "<aqua>🛷 Pista {run} – vai!"
   finished: "<aqua>🛷 {run}: {time} (posição {rank})."
+  outside: "<gold>{run} · {time} · Fora dos dez primeiros"
+  outside-best: "<gold>{run} · {time} · Recorde pessoal · Fora dos dez primeiros"
   finished-best: "<gold>🛷 {run}: {time} – recorde pessoal! Posição {rank}."
   cancelled: "<gray>🛷 Descida cancelada – você saiu do trenó."
   timeout: "<gray>🛷 A descida em {run} demorou demais e foi cancelada."
@@ -363,6 +453,9 @@ spot-none: '<gray>Sem áreas de estação: neva em todo lugar nos mundos de inve
 spot-list: '<aqua>Áreas de estação: <white>{spots}'
 status-spots: '<gray>Áreas de estação: a neve só cai dentro de {count} área(s). /winter spot list mostra todas.'
 status-tracking-limit: '<red>O inverno parou de colocar neve: limite de {limit} posições rastreadas atingido; aumente performance.max-tracked-blocks</red>'
+status-terrain: '<gray>Terreno: {settled} de {loaded} chunks carregados prontos{left}</gray>'
+status-terrain-left: ', cerca de {seconds} s restantes'
+status-terrain-work: '<gray>Trabalho: {visits} visitas/s, {changes} mudanças/s, {millis} ms por tick (por mudança {apply} µs para aplicar, {write} µs para registrar)</gray>'
 status-old-journal: '<gray>{count} posições do registro antigo (blocks.jsonl) passam para seus chunks quando esses chunks carregam.'
 snowfall-on: '<aqua>❄ A neve está caindo ao seu redor. /winter snowfall desliga.'
 snowfall-off: '<gray>A neve caindo está desligada para você. /winter snowfall liga de novo.'
@@ -381,6 +474,7 @@ spot-invalid: '<red>Use de 1 a 32 letras minúsculas, dígitos, sublinhados ou h
 feature-off: "<yellow>Este recurso está desligado neste servidor."
 feature-needs: "<yellow>Isto precisa de “{name}” ({switch}), que está desligado neste servidor."
 features:
+  hub-mode: "Ativa neve, festas e calendário do Advento no lobby. É preciso reiniciar o servidor."
   snow: "Neve e gelo do plugin. Desligado: nada novo se forma, o que já existe fica até /winter thaw."
   snow-spring-thaw: "Degelo a partir de calendar.thaw. Desligado: a neve fica até /winter thaw ou o próximo inverno."
   snow-drifts: "Montes de neve com profundidade variada. Desligado: profundidade uniforme."
@@ -388,7 +482,7 @@ features:
   snow-wind-blown: "A neve também se acumula sob beirais e copas de árvores abertos ao vento. Nunca em cômodos fechados."
   season-spots: "Locais de estação: neve só dentro dos círculos de /winter spot."
   holidays: "Feriados: presentes, contagem regressiva do Ano-Novo e fogos de artifício."
-  holidays-countdown: "Contagem regressiva do Ano-Novo no chat."
+  holidays-countdown: "Contagem regressiva de Ano-Novo na barra de ação."
   cold-hot-meals: "Ensopados e sopas tiram o frio."
   cold-warm-hands: "Uma lanterna na mão protege do frio."
   snowball-fight-duels: "Duelos de bolas de neve (/winter duel e o menu do jogador)."
@@ -397,7 +491,7 @@ features:
   admin-menu: "Menu de administração do inverno (/winter admin)."
   date-tools: "Ferramentas de data: /winter preview, setdate e resume."
   world-events: "Eventos e estado do inverno no catálogo de eventos do Core."
-  tutorial: "Tutorial do inverno no menu do Core. Precisa de reinício."
+  tutorial: "Tutorial do inverno no menu do Core. Aplique com /winter reload."
   rankings: "Rankings winter:snowball-hits e winter:snowball-wins para painéis e placeholders (precisa do Vystorm Core 0.67.0)."
   frost: "Geada costeira: a água congela a partir da margem."
   weather: "Clima de inverno e céu com neve."
@@ -433,7 +527,9 @@ features:
   advent-calendar-catch-up: "Portas perdidas ainda podem ser abertas mais tarde em dezembro."
   advent-calendar-join-reminder: "Aviso no chat ao entrar enquanto uma porta espera."
   storms-darkness: "Nevascas escurecem a visão do lado de fora."
+  blizzard-zones: "Zonas de nevasca permanentes: sempre inverno pleno com nevasca de força ajustável (/winter blizzard)."
 switch-names:
+  hub-mode: "Modo lobby"
   snow: "Neve e gelo"
   snow-spring-thaw: "Degelo da primavera"
   snow-drifts: "Montes de neve"
@@ -486,6 +582,7 @@ switch-names:
   advent-calendar-catch-up: "Abrir portas perdidas depois"
   advent-calendar-join-reminder: "Lembrete de porta ao entrar"
   storms-darkness: "Nevascas mais escuras"
+  blizzard-zones: "Zonas de nevasca"
 placeholder:
   phase: "Fase da estação: OFF, FROST, WINTER ou THAW"
   strength: "Força da neve em porcentagem, de 0 a 100"
@@ -555,3 +652,171 @@ area-flag:
   build-halo-desc: "Obras na superfície não criam nem renovam um círculo sem neve nesta área."
   lamps: "Lâmpadas de inverno"
   lamps-desc: "As lâmpadas de inverno mantêm a cor original do vidro nesta área."
+admin-confirm: "Confirmar alteração"
+admin-thaw-confirm: "A neve e o gelo derreterão em {worlds}. Use /winter resume para retomar o calendário."
+snowball-target-permission: "{player} precisa de winter.snowball para duelar."
+snowball-target-mode: "{player} precisa estar no modo Sobrevivência ou Aventura."
+snowball-paused: "As batalhas de bolas de neve estão pausadas."
+spot-confirm-remove: "Remover {spot} em {old}?"
+spot-confirm-replace: "Mover {spot} de {old} para {new}?"
+sled-confirm-delete: "Excluir {run} e seus {count} tempos?"
+sled-confirm-reset: "Alterar {run} e apagar seus {count} tempos?"
+menu-season-spots: "Áreas sazonais"
+menu-sled-runs: "Pistas de trenó"
+menu-spot-row: "{spot} · {location} · Remover"
+menu-run-row: "Pista {run}"
+menu-previous: "Página anterior"
+menu-next: "Próxima página"
+menu-add-spot: "Adicionar área aqui"
+menu-set-start: "Definir largada aqui"
+menu-set-finish: "Definir chegada aqui"
+menu-name: "Nome"
+menu-radius: "Raio"
+menu-warmth: "Calor"
+menu-storm: "Previsão de tempestade"
+menu-scores: "Placar da temporada"
+menu-surrender: "Desistir do duelo"
+menu-surrender-confirm: "Desistir do duelo? Seu oponente ganhará uma vitória."
+menu-hub: "Voltar à central"
+menu-close: "Fechar"
+menu-activities: "Atividades"
+player-panel-status-tab: "Visão geral"
+
+duel-expired: "Este convite expirou."
+
+duel-cancelled: "Duelo cancelado, sem resultado."
+
+duel-space: "Libere {slots} espaços para as bolas de neve."
+
+duel-decline: "Recusar"
+
+duel-mute: "Silenciar convites"
+
+duel-muted: "Convites silenciados. Use /winter snowball invites para reativar."
+
+duel-unmuted: "Convites ativados."
+
+duel-unavailable: "Este jogador não recebe convites agora."
+
+recovery-complete: "Você se aqueceu."
+
+seasonal-harvest: "A cobertura sazonal não dá itens. Neve e gelo naturais podem ser coletados normalmente."
+
+holiday-credit: "Um presente espera por você. Use /winter claim."
+
+calendar-dismiss: "Silenciar até o próximo Advento"
+
+calendar-all: "Abrir todas as portas disponíveis"
+
+calendar-batch: "{count} portas abertas. Os presentes restantes estão na bolsa."
+
+spot-first: "A neve fora desta área derreterá em {world}."
+
+spot-last: "A neve voltará a se espalhar por todo {world}."
+
+state-none: "Nenhum feriado"
+
+state-advent: "Advento"
+
+state-christmas: "Natal"
+
+state-new_year: "Ano Novo"
+
+goal-warm_supper: "Jantar quente"
+
+goal-advent_together: "Advento juntos"
+
+goal-snowball_festival: "Festival de bolas de neve"
+
+lamp-first: "Primeiro canto salvo. Mire no canto oposto e repita o comando."
+
+lamp-bounds: "Selecione até 256 blocos carregados no mesmo mundo."
+
+lamp-changed: "{count} registros de luz alterados."
+
+weather-pause: "Clima sazonal pausado em {world} por {minutes} minutos."
+
+weather-resumed: "O clima sazonal voltou em {world}."
+
+storm-effects-full: "Efeitos visuais completos ativados."
+
+storm-effects-reduced: "Efeitos visuais reduzidos ativados."
+
+damaged-list: "Chunks danificados: {chunks}"
+
+
+status-hub-mode: "Modo lobby ativo - apenas neve, festas e calendário do Advento"
+status-hub-mode-keep: "Modo lobby ativo - neve, festas e calendário do Advento, além de {features}"
+hub-snowfall-required: "A neve está ativa no modo lobby. Cada jogador pode ocultar seus flocos com /winter snowfall."
+
+# 1.32.0: season settings per world and spot, permanent blizzard zones
+season-here: "<aqua>Estação aqui: <white>{season}</white>, força do inverno {strength}%, neve {snow}% <gray>({source})"
+season-source-global: "configuração global"
+season-source-world: "mundo {name}"
+season-source-spot: "área {name}"
+season-source-blizzard: "zona de nevasca {name}"
+season-set: "<green>{target}: {key} = {value}"
+season-unset: "<gray>{target}: {key} volta a ser herdado ({value})."
+season-bad-key: "<red>Configuração desconhecida {key}. Use: {keys}"
+season-bad-value: "<red>{value} não serve para {key}."
+season-no-world: "<red>Nenhum mundo carregado chamado {name}."
+season-target-world: "Mundo {name}"
+season-target-spot: "Área {name}"
+season-key-active: "Estação ativa"
+season-key-season: "Estação"
+season-key-mode: "Ciclo"
+season-key-length-days: "Dias por estação"
+season-key-offset-days: "Deslocamento do calendário em dias"
+season-key-plants: "Plantas sazonais"
+season-key-snow: "Neve e gelo"
+season-key-snow-strength: "Altura da neve"
+season-key-cold: "Frio"
+season-key-cold-strength: "Intensidade do frio"
+season-value-true: "ligado"
+season-value-false: "desligado"
+season-value-cycle: "pelo calendário"
+season-value-spring: "sempre primavera"
+season-value-summer: "sempre verão"
+season-value-autumn: "sempre outono"
+season-value-winter: "sempre inverno"
+season-value-real: "ano real"
+season-value-monthly: "uma estação por mês"
+season-value-weekly: "uma estação por semana"
+menu-world-seasons: "Estações dos mundos"
+menu-world-row: "{world} · {season} · {strength}% inverno"
+menu-world-row-lore: "<gray>Clique: configurações de estação de {world}"
+menu-season-title: "Estação: {target}"
+menu-rule-row: "{name}: {value}"
+menu-rule-own: "{value} (definido aqui)"
+menu-rule-inherited: "{value} (herdado)"
+menu-rule-lore: "<gray>Esquerdo: próximo · Direito: anterior · Shift: herdar"
+menu-zone-lore: "<gray>Esquerdo: mais · Direito: menos · Shift: desligado"
+menu-season-now: "Agora aqui: {season}, {strength}% inverno, {snow}% neve"
+menu-spot-row-edit: "{spot} · {location}"
+menu-spot-remove: "Remover área"
+admin-places: "Lugares"
+admin-places-text: "Estação por mundo e por área, e zonas de nevasca permanentes."
+blizzard-added: "<green>Zona de nevasca {name} definida aqui: raio {radius}."
+blizzard-removed: "<gray>Zona de nevasca {name} removida."
+blizzard-missing: "<red>Nenhuma zona de nevasca chamada {name}."
+blizzard-none: "<gray>Nenhuma zona de nevasca. /winter blizzard add NAME RADIUS"
+blizzard-list: "<aqua>Zonas de nevasca: <white>{zones}"
+blizzard-set: "<green>{name}: {key} = {value}"
+blizzard-preset: "<green>{name}: {preset}."
+blizzard-bad-key: "<red>Configuração desconhecida {key}. Use: {keys}"
+blizzard-bad-value: "<red>{value} não serve para {key}."
+blizzard-confirm-remove: "Remover a zona de nevasca {zone}?"
+blizzard-key-density: "Densidade da neve"
+blizzard-key-wind: "Vento"
+blizzard-key-fog: "Pouca visibilidade"
+blizzard-key-damage: "Dano de congelamento"
+blizzard-key-buildup: "Acúmulo de neve"
+blizzard-key-sound: "Som do vento"
+menu-blizzard-zones: "Zonas de nevasca"
+menu-blizzard-row: "{zone} · {location}"
+menu-blizzard-title: "Zona de nevasca {zone}"
+menu-add-blizzard: "Adicionar zona aqui"
+menu-blizzard-remove: "Remover zona"
+menu-preset-light: "Nevasca leve"
+menu-preset-strong: "Nevasca forte"
+menu-preset-extreme: "Nevasca extrema"

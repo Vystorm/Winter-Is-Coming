@@ -43,8 +43,9 @@ final class WinterPlayerMenu {
     void register() {
         try {
             var lang = plugin.lang();
-            core.gui().registerMenu(plugin, "winter", lang.ref("player-panel-title"), Material.SNOWBALL,
+            core.gui().registerMenu(plugin.owner(), "winter", lang.ref("player-panel-title"), Material.SNOWBALL,
                     p -> plugin.isEnabled(), this::open, MenuCategory.WORLD.group(), lang.ref("player-panel-subtitle"));
+            if (CoreApi.has("menu-hub")) WinterHub.register(plugin, core, this);
         } catch (RuntimeException unavailable) {
             plugin.getLogger().info("Core menu entry for the Winter menu unavailable: " + unavailable);
         }
@@ -58,6 +59,61 @@ final class WinterPlayerMenu {
 
     static boolean pickerAvailable() {
         try { return CoreApi.has("player-picker"); } catch (LinkageError olderCore) { return false; }
+    }
+
+    enum Link {
+        WARMTH(10, Material.CAMPFIRE, "menu-warmth"), MISSIONS(14, Material.BOOK, "player-panel-missions"),
+        STORM(11, Material.PACKED_ICE, "menu-storm"), SCORES(13, Material.SNOWBALL, "menu-scores"),
+        SURRENDER(15, Material.WHITE_BANNER, "menu-surrender"), CALENDAR(17, Material.CHEST, "calendar-menu"),
+        SLEDS(21, Material.OAK_BOAT, "menu-sled-runs");
+        final int slot;
+        final Material icon;
+        final String key;
+        Link(int slot, Material icon, String key) { this.slot = slot; this.icon = icon; this.key = key; }
+    }
+
+    boolean available(Player p, Link link) {
+        if (plugin.faulted()) return false;
+        return switch (link) {
+            case WARMTH -> plugin.coldLoop() != null && plugin.cold().enabled();
+            case MISSIONS -> plugin.missions() != null && plugin.switches().on("community-missions.enabled") && p.hasPermission("winter.missions");
+            case STORM -> plugin.switches().on("storms.enabled");
+            case SCORES -> plugin.switches().on("snowball-fight.enabled") && p.hasPermission(SnowballFight.PERMISSION);
+            case SURRENDER -> p.hasPermission(SnowballFight.PERMISSION) && plugin.duelsOn() && plugin.snowballFight() != null
+                    && plugin.snowballFight().duels().duelOf(p.getUniqueId()).isPresent();
+            case CALENDAR -> plugin.calendarSettings().enabled() && p.hasPermission(CalendarMenu.PERMISSION);
+            case SLEDS -> plugin.on(WinterSwitches.Feature.SLED_RUNS) && plugin.switches().on("sledding.enabled") && p.hasPermission("winter.sled");
+        };
+    }
+
+    String outlook(Player player) {
+        var outlook = plugin.stormOutlook(player, player.getWorld());
+        return plugin.lang().plain(player, outlook.key(), outlook.args());
+    }
+
+    void follow(Player p, Link link) {
+        if (!available(p, link)) return;
+        switch (link) {
+            case WARMTH -> plugin.commandWarmth(p);
+            case STORM -> plugin.commandStorm(p, null);
+            case MISSIONS -> plugin.commandMissions(p);
+            case SCORES -> plugin.commandSnowball(p);
+            case CALENDAR -> plugin.commandCalendar(p);
+            case SLEDS -> plugin.commandSled(p, "list", null);
+            case SURRENDER -> {
+                var duel = plugin.snowballFight().duels().duelOf(p.getUniqueId()).orElseThrow();
+                core.dialogs().confirm(plugin.owner(), p, plugin.lang().plain(p, link.key), plugin.lang().plain(p, "menu-surrender-confirm"),
+                        () -> {
+                            if (available(p, link) && plugin.snowballFight().duels().duelOf(p.getUniqueId()).orElse(null) == duel)
+                                plugin.commandSurrender(p);
+                        }, () -> open(p), Player::isOnline);
+            }
+        }
+    }
+
+    static void hub(API core, Player player) {
+        if (CoreApi.has("menu-hub")) WinterHub.open(core, player);
+        else player.performCommand("vmenu");
     }
 
     // ---------------------------------------------------------------- the snapshot both routes show
@@ -147,17 +203,29 @@ final class WinterPlayerMenu {
             return;
         }
         Inventory[] holder = new Inventory[1];
-        holder[0] = core.gui().createInventory(plugin, null, player.getUniqueId(), 27, lang.text(player, "player-panel-title"), new GuiCallbacks() {
+        holder[0] = core.gui().createInventory(plugin.owner(), null, player.getUniqueId(), 27, lang.text(player, "player-panel-title"), new GuiCallbacks() {
             @Override public void click(InventoryClickEvent event) {
                 event.setCancelled(true);
                 if (event.getClickedInventory() != event.getView().getTopInventory()) return;
                 int slot = event.getRawSlot();
-                Bukkit.getScheduler().runTask(plugin, () -> {
-                    if (player.isOnline()) chestAction(player, slot, pickDuel);
+                Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+                    if (player.isOnline() && holder[0].equals(player.getOpenInventory().getTopInventory())) chestAction(player, slot, pickDuel);
                 });
             }
         });
         for (var e : chestItems(player, o).entrySet()) holder[0].setItem(e.getKey(), e.getValue());
+        for (Link link : Link.values()) {
+            if (link != Link.WARMTH && link != Link.MISSIONS && available(player, link)) {
+                ItemStack item = lang.name(new ItemStack(link.icon), player, link.key);
+                if (link == Link.STORM) {
+                    var outlook = plugin.stormOutlook(player, player.getWorld());
+                    item = lang.lore(item, player, outlook.key(), outlook.args());
+                }
+                holder[0].setItem(link.slot, item);
+            }
+        }
+        holder[0].setItem(18, lang.name(new ItemStack(Material.COMPASS), player, "menu-hub"));
+        holder[0].setItem(26, lang.name(new ItemStack(Material.BARRIER), player, "menu-close"));
         player.openInventory(holder[0]);
     }
 
@@ -180,8 +248,8 @@ final class WinterPlayerMenu {
                 if (plugin.snowballFight() == null || !plugin.duelsOn() || !player.hasPermission(SnowballFight.PERMISSION)) return;
                 player.closeInventory();
                 if (pickDuel != null) pickDuel.accept(player);
-                else core.dialogs().prompt(plugin, player, plugin.lang().ref("player-panel-duel"), plugin.lang().ref("player-panel-duel-name"), "",
-                        name -> Bukkit.getScheduler().runTask(plugin, () -> {
+                else core.dialogs().prompt(plugin.owner(), player, plugin.lang().ref("player-panel-duel"), plugin.lang().ref("player-panel-duel-name"), "",
+                        name -> Bukkit.getScheduler().runTask(plugin.owner(), () -> {
                             if (player.isOnline()) actions.duel(player, name == null ? "" : name.trim());
                         }), () -> { }, Player::isOnline);
             }
@@ -192,7 +260,11 @@ final class WinterPlayerMenu {
                 plugin.lang().send(player, answer.key(), answer.placeholders());
                 openChest(player, pickDuel);
             }
-            default -> { }
+            case 18 -> hub(core, player);
+            case 26 -> player.closeInventory();
+            default -> {
+                for (Link link : Link.values()) if (link.slot == slot) follow(player, link);
+            }
         }
     }
 

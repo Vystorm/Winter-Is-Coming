@@ -26,6 +26,7 @@ import org.bukkit.plugin.Plugin;
 public final class WinterSwitches {
     /** A switch that is new in 1.24.0: its key in {@code config.yml} and the behaviour of older versions. */
     public enum Feature {
+        HUB_MODE("hub-mode.enabled", false),
         SNOW("snow.enabled"),
         SPRING_THAW("snow.spring-thaw.enabled"),
         DRIFTS("snow.drifts.enabled"),
@@ -51,7 +52,9 @@ public final class WinterSwitches {
          */
         BUILD_HALO("build-mode.halo.enabled", false),
         /** 1.28.0: the plugin's snow under a block a player placed stays through the thaw. */
-        UNDER_BLOCKS("build-mode.under-blocks.enabled");
+        UNDER_BLOCKS("build-mode.under-blocks.enabled"),
+        /** 1.32.0: permanent blizzard zones (/winter blizzard). Off: no zone has an effect; the zones are kept. */
+        BLIZZARD_ZONES("blizzard-zones.enabled");
 
         private final String path;
         private final boolean byDefault;
@@ -191,11 +194,11 @@ public final class WinterSwitches {
     }
 
     /** Settings that are not switches but new since 1.24.0; {@link #addMissing} writes them into old files too. */
-    public static final List<String> ADDED_KEYS = List.of("snow.wind-blown.angle", "snow.wind-blown.wind-from",
+    public static final List<String> ADDED_KEYS = List.of("hub-mode.keep", "snow.wind-blown.angle", "snow.wind-blown.wind-from",
             "snow.wind-blown.max-height", "snow.wind-blown.max-layers", "snow.wind-blown.leaves-block",
             "snow.cover", "snow.biome-depth", "build-mode.max-radius", "build-mode.after-minutes", "build-mode.max-areas",
             "build-mode.cooldown-seconds", "build-mode.clear-per-tick", "build-mode.halo.radius", "build-mode.halo.minutes",
-            "build-mode.halo.max");
+            "build-mode.halo.max", "performance.max-millis-per-tick");
 
     /**
      * Writes the switches that are new in 1.24.0 (and {@link #ADDED_KEYS}) into an existing {@code config.yml}, with their comments, and leaves

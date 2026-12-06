@@ -97,6 +97,16 @@ public final class SnowballDuels {
         return until!=null&&now<until;
     }
 
+    public boolean current(UUID challenger, UUID recipient, long expires, long now) {
+        return now < expires && Objects.equals(challenges.getOrDefault(challenger, Map.of()).get(recipient), expires);
+    }
+    public void decline(UUID challenger, UUID recipient, long expires) {
+        var invitations = challenges.get(challenger);
+        if (invitations != null) invitations.remove(recipient, expires);
+    }
+    public Set<Duel> activeDuels() { return Set.copyOf(duels.values()); }
+    public void cancel(Duel duel) { remove(duel); }
+
     public Optional<Duel> duelOf(UUID player){return Optional.ofNullable(duels.get(player));}
 
     /** Scores a counted hit inside a duel between these two; returns the duel (ended when the goal was reached). */

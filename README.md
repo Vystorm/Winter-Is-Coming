@@ -1,5 +1,23 @@
 # Winter Is Coming
 
+## Lite mode (1.31.0)
+
+Without Vystorm Core 0.65.0 or newer, a single layer of snow gradually spreads across exposed ground in the overworld named `world`. It follows the winter calendar from November 15 to March 1 (Vienna time). Lite stores snow ownership in the same chunk records as full mode. Install Core and restart for deeper snow, coastal ice, commands, menus, settings and holiday activities.
+
+## Lobby / hub servers
+
+For a lobby with snow cover, falling snow, holiday gifts, the New Year countdown and fireworks, and the Advent calendar, enable Hub mode in `config.yml` or `/vadmin features`. Winter still follows your configured worlds and dates. The preset turns on falling snow in those worlds. Players can use `/winter snowfall` to hide or show their own flakes. Admin date tools remain available.
+
+```yaml
+hub-mode:
+  enabled: true
+  keep: []  # Use [snowball-fight] to bring back snowball fights.
+```
+
+Restart after changing either setting. The config comment lists all valid keep keys. Each entry turns on that feature and preserves its own options. Rankings need snowball fights, so keep both to show snowball rankings. Use `/winter status` to see the active preset and exceptions.
+
+Hub mode uses 0.5 ms per tick for snow when `performance.max-millis-per-tick` has its usual value of 1.0. Other values, including 0, keep their configured meaning. Switch Hub mode off and restart to restore your usual settings.
+
 ## Area flags
 
 With Vystorm Core 0.74.0 or newer and Vystorm Protect, the Plugins section of the area menu offers six flags.
@@ -49,7 +67,7 @@ The work stays small: only columns with lower ground on the windward side are lo
 
 ## Feature switches (1.24.0)
 
-Every feature has its own on/off switch in `config.yml`. All switches are listed with a readable name and a one-line description in `/vadmin features` (Vystorm Core 0.65.0) and apply at once, without a restart. The only exception is `tutorial.enabled`, which needs a restart. New switches are written into an existing `config.yml` on the first start, with their comments (a backup `config.yml.bak-<time>` is made first). A missing key means "on", so a server keeps the behaviour it had.
+Every feature has its own on/off switch in `config.yml`. All switches are listed with a readable name and a one-line description in `/vadmin features` (Vystorm Core 0.65.0) and apply at once, without a restart. New switches are written into an existing `config.yml` on the first start, with their comments (a backup `config.yml.bak-<time>` is made first). A missing key means "on", so a server keeps the behaviour it had.
 
 - Master switch of the snow: `snow.enabled`. Off: no new snow or ice forms, and what lies stays as it is until `/winter thaw` (which still removes it and brings the original blocks back) or until the switch is on again.
 - Snow details: `snow.spring-thaw.enabled`, `snow.drifts.enabled`, `snow.soft-edges.enabled`, `snow.wind-blown.enabled` (1.25.0), `season-spots.enabled`, and the older keys `snow.cover-leaves`, `snow.cover-small-plants`, `snow.remove-tall-plants`, `snow.ramps`, `snow.cover-stairs-and-slabs`, `protection.protect-core-regions`, `frost.enabled`, `build-mode.enabled`, `seasons.enabled`; snow-free building (1.28.0): `build-mode.halo.enabled`, `build-mode.under-blocks.enabled`.
@@ -166,7 +184,7 @@ snow:
 12 is one and a half, and 64 is eight blocks. Actual depth varies with the
 season and local variation. Stacks grow from the bottom and melt from the top;
 clearing a lower owned snow block also clears its owned upper stack. Leaf
-cover can be disabled independently. Flowers, crops and tall plants are not replaced; optional small-plant coverage is described below.
+cover can be disabled independently. To preserve ornamental gardens, set both `snow.cover-small-plants` and `snow.remove-tall-plants` to false.
 
 Existing configs retain their previous depth (often 3). Set `max-layers: 12`
 and run `/winter reload` for the thicker default; a missing `cover-leaves`
@@ -185,7 +203,7 @@ Advent gifts are available once per Advent week, Christmas gifts once per calend
 - Frost searches stop at unloaded chunks or their search budget. Shoreline searches have their own per-tick budget (half of `frost.search-budget` in cells, at least one search per tick) and never hold up the snow; a search only reaches as far as the frost of that day. A deep natural-material shoreline is required; artificial islands made from those same materials cannot be reliably distinguished from generated land.
 - Original natural snow/ice is never adopted. Artificial ice/snow cannot be harvested for drops. Clearing it relinquishes that position permanently. Player block placements also relinquish tracked positions. Restore compares block data and leaves mismatches alone. External editors that silently replace a block with identical data cannot be distinguished; exclude their regions first.
 - Bulk edits (1.27.0): edit tools built on Vystorm Core 0.69.0 or newer, such as `/vedit` of VystormBuild, write large boxes without the usual block events. With Core 0.69.0 or newer the plugin follows those edits chunk by chunk: a block an edit writes over the plugin's snow or ice stays when the snow melts, and snow that an undo brings back melts in the thaw as before (remembered for up to 100,000 positions per world until the server restarts). With an older Core the plugin runs as before without this.
-- The restoration records live in the world's chunks (persistent chunk data, key `winteriscoming:tracked`): back up the world and `state.json` together. A chunk record that cannot be read is left untouched and the plugin leaves that chunk alone. The old `blocks.jsonl` of 1.24.1 and older is migrated chunk by chunk when the chunks load (a copy stays as `blocks.jsonl.bak-1.24.1`); keep it until `/winter status` no longer lists old positions. Corruption of the old journal fails closed. `performance.max-tracked-blocks` is a safety limit for the positions in memory; the limit in use grows with the loaded chunks, and reaching it stops expansion with a console message and a line in `/winter status`, while existing restoration continues. Removing the JAR does not remove existing snow/ice: run `/winter thaw` and load affected chunks first.
+- The restoration records live in the world's chunks (persistent chunk data, key `winteriscoming:tracked`): back up the world and `state.json` together. A chunk record that cannot be read is left untouched and the plugin leaves that chunk alone. The old `blocks.jsonl` of 1.24.1 and older is migrated chunk by chunk when the chunks load (a copy stays as `blocks.jsonl.bak-1.24.1`); keep it until `/winter status` no longer lists old positions. Corruption of the old journal fails closed. `performance.max-tracked-blocks` is a safety limit for the positions in memory; the limit in use grows with the loaded chunks, and reaching it stops expansion with a console message and a line in `/winter status`, while existing restoration continues. Use `/winter status damaged` to list unreadable chunk records encountered during this run. Removing the JAR does not remove existing snow/ice: run `/winter thaw` and load affected chunks first. The tracked-position count covers loaded chunks only. A zero count cannot verify that unloaded chunks in every world have thawed. Keep a restorable world backup.
 - Gifts use Core 0.33.0 RewardPouch with stable seasonal credit IDs, inventory receipts and recovery. Full inventories retain gifts in the pouch; `/winter claim` can collect pending gifts after the holiday. Temporary managed visits block delivery. Conflicting interrupted deliveries require administrator review; never delete the reward ledger or player receipts. Keep player data, `rewards/winter/`, journal and state in consistent backups.
 - No automatic live-server deployment or external command rewards.
 
@@ -231,8 +249,7 @@ chunks catch up gradually through the normal budgeted terrain queue.
 other small plants as soon as the column gets snow, with one layer like the bare
 ground next to it (until 1.24.0 only from four layers on). The durable journal keeps their exact
 original block data, including across restarts; thaw or disabling coverage
-restores them. Player replacements take precedence. Flowers, tall plants,
-crops and containers are not replaced. Clearing artificial snow creates no
+restores them. Player replacements take precedence. By default, snow can cover small flowers and temporarily remove both halves of tall plants. Crops and containers stay in place. Clearing artificial snow creates no
 free snow drops. The feature uses the existing block-form protection events.
 
 ### Native snowfall through Core (1.2.0)
@@ -292,7 +309,7 @@ Permission `winter.calendar` (default: everyone). Opened doors are stored in `ca
 In winter worlds while the season runs (not during thaw), every snowball that hits another player counts: the thrower sees **Hit! 12 snowball hits this winter** in the action bar and climbs the seasonal leaderboard. Each hit also chills the target a little (`chill`, reduced by leather armour), so a snowball fight makes you want a campfire.
 
 - `/winter snowball` shows your hits, duel wins and rank, plus the top 5 of the winter. The board starts fresh each season.
-- **Duels**: `/winter duel <player>` or, on Core 0.43.0+, sneak and right-click a player and pick **Snowball duel** in the player menu. The other player gets a clickable **[Accept]** (or picks the same entry). First to `duel-hits` hits wins (default 10); after `duel-seconds` (120) the leader wins, or it is a draw. Both duelists are topped up to `duel-snowballs` snowballs at the start. Leaving the server forfeits.
+- **Duels**: `/winter duel <player>` or, on Core 0.43.0+, sneak and right-click a player and pick **Snowball duel** in the player menu. The other player gets clickable **Accept**, **Decline** and **Mute invitations** buttons. Use `/winter snowball invites` to change the invitation preference. Accept the invitation in chat or through the same player-menu entry. First to `duel-hits` hits wins (default 10); after `duel-seconds` (120) the leader wins, or it is a draw. Both duelists are topped up to `duel-snowballs` snowballs at the start. Leaving the server forfeits.
 - Hits are counted at most once per second per thrower and target. Hits cancelled by PvP or region protection do not count, creative and spectator players are ignored, and nothing is rewarded except glory, so there is nothing to farm.
 
 ```yaml
@@ -317,7 +334,7 @@ Both features work with existing configs: missing keys use the defaults above, a
 Messages up to 1.2.2 showed `<date>`, `<phase>` and similar instead of the values. 1.3.0 fixes the bundled language files and rewrites these placeholders in existing `plugins/WinterIsComing/lang/*.yml` once on start (backups end in `.bak-1.2`). Custom texts and colour tags stay untouched.
 ### Stored warmth (1.9.0)
 
-Prepare for a winter journey at an existing heat source: once your cold reaches zero, another 20 seconds nearby fills a 60-second warmth reserve. It blocks additional ambient winter cold while you travel. Partial charges work too. Away from heat the reserve counts down, including under shelter or in leather armour; normal recovery still works. Snowball chill and vanilla powder snow are unaffected.
+Prepare for a winter journey at an existing heat source: once your cold reaches zero, another 20 seconds nearby fills a 60-second warmth reserve. It blocks additional ambient winter cold while you travel. Partial charges work too. Away from heat the reserve counts down, including under shelter or in leather armour; normal recovery still works. The charge survives a disconnect of up to five minutes and reloads with the same cold and reserve settings. Snowball chill and vanilla powder snow are unaffected.
 
 Action bar hints announce a full or exhausted reserve (controlled by `cold.warnings`). `/winter status` shows the remaining seconds whenever a reserve is present. No new command or permission is needed.
 
@@ -327,7 +344,7 @@ Action bar hints announce a full or exhausted reserve (controlled by `cold.warni
 | `cold.reserve.charge-seconds` | `20` | Time at heat after fully warming up to fill the reserve (1–600) |
 | `cold.reserve.duration-seconds` | `60` | Maximum protection time away from heat (1–600) |
 
-Existing configs use these defaults for missing keys, following the existing config upgrade behaviour; custom values remain unchanged. No new terrain scans or tasks are added. Reserves are temporary: leaving the server, death, becoming ineligible for winter cold (including entering powder snow), reload, administrative date/mode changes and shutdown clear them. Heat sources and eligibility follow the existing cold settings.
+Existing configs use these defaults for missing keys, following the existing config upgrade behaviour; custom values remain unchanged. No new terrain scans or tasks are added. Reserves expire five minutes after disconnect. Death, becoming ineligible for winter cold (including entering powder snow), changes to cold settings, administrative date changes and shutdown clear them. Heat sources and eligibility follow the existing cold settings.
 
 ## License
 

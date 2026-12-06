@@ -26,7 +26,7 @@ public final class WinterNaturalVisual extends JavaPlugin {
         getServer().getScheduler().runTaskLater(this,()->{try{start();}catch(Throwable e){fail(e);}},40L);
     }
     private void start() throws Exception {
-        winter=(WinterPlugin)Bukkit.getPluginManager().getPlugin("WinterIsComing"); world=Bukkit.getWorld("world");
+        winter=WinterPlugin.of(Bukkit.getPluginManager().getPlugin("WinterIsComing")); world=Bukkit.getWorld("world");
         if(world==null||winter==null)throw new IllegalStateException("Missing isolated world/plugin");
         output=getDataFolder().toPath().resolve("snapshots");Files.createDirectories(output);
         var c=winter.getConfig();c.set("performance.columns-per-cycle",256);c.set("performance.changes-per-cycle",32);c.set("performance.period-ticks",1200);

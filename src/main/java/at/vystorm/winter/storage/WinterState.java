@@ -13,6 +13,7 @@ public final class WinterState {
     public static final class Data {
         public String manualDate;
         public boolean thaw;
+        public Map<UUID, at.vystorm.winter.world.WinterStorms.Storm> forecasts = new HashMap<>();
         public Set<Integer> celebratedYears = new HashSet<>();
     }
     private final VersionedStore<Data> store;
@@ -43,6 +44,16 @@ public final class WinterState {
     }
     public void save() {
         store.save(data);
+    }
+    public void forecast(UUID world, at.vystorm.winter.world.WinterStorms.Storm next) {
+        var old = data.forecasts.get(world);
+        if (Objects.equals(old, next)) return;
+        if (next == null) data.forecasts.remove(world); else data.forecasts.put(world, next);
+        try { save(); }
+        catch (RuntimeException failure) {
+            if (old == null) data.forecasts.remove(world); else data.forecasts.put(world, old);
+            throw failure;
+        }
     }
     public void mode(String date, boolean thaw) {
         String previous = data.manualDate;

@@ -13,8 +13,7 @@ import org.bukkit.potion.PotionEffectType;
 /**
  * Winter weather events: now and then a world under winter control gets a snowstorm or a blizzard. Players are warned
  * a few minutes before; during the storm it snows, players outside get colder faster, see dense snow and (blizzard)
- * pulsing darkness, and the action bar tells them to find shelter. The schedule lives in memory: a restart simply
- * plans the next storm. Runs every second on the server thread.
+ * pulsing darkness, and the action bar tells them to find shelter. Planned storm times survive restarts. Runs every second on the server thread.
  */
 public final class WinterStorms {
     public enum Kind { SNOWSTORM, BLIZZARD; public String key() { return name().toLowerCase(Locale.ROOT); } }
@@ -59,9 +58,23 @@ public final class WinterStorms {
     private final Map<UUID, Storm> storms = new HashMap<>();
     private final Set<UUID> warned = new HashSet<>(), started = new HashSet<>();
     private Options options;
+    private final Set<UUID> exposed = new HashSet<>();
+    private final Map<UUID, Set<UUID>> visitors = new HashMap<>();
     private int seconds;
 
-    public WinterStorms(WinterPlugin plugin) { this.plugin = plugin; this.options = Options.read(plugin.getConfig()); }
+    public WinterStorms(WinterPlugin plugin) { this.plugin = plugin; this.options = Options.read(plugin.runtimeConfig());
+        if (plugin.state() != null) storms.putAll(plugin.state().data().forecasts);
+    }
+
+    private void schedule(UUID world, Storm storm) {
+        try {
+            if (plugin.state() != null) plugin.state().forecast(world, storm);
+        } catch (RuntimeException failure) {
+            plugin.storageFailure(failure);
+            return;
+        }
+        if (storm == null) storms.remove(world); else storms.put(world, storm);
+    }
 
     public Options options() { return options; }
 
@@ -85,7 +98,8 @@ public final class WinterStorms {
     /** Admin: starts a storm now (no warning) for the configured duration. */
     public void start(World world, Kind kind) {
         long now = System.currentTimeMillis();
-        storms.put(world.getUID(), new Storm(kind, now, now, now + options.durationMinutes() * 60_000L));
+        schedule(world.getUID(), new Storm(kind, now, now, now + options.durationMinutes() * 60_000L));
+        forgetVisitors(world.getUID());
         warned.add(world.getUID()); started.remove(world.getUID());
     }
 
@@ -93,45 +107,65 @@ public final class WinterStorms {
     public boolean stop(World world) {
         Storm storm = storms.get(world.getUID());
         if (storm == null || !storm.running(System.currentTimeMillis())) return false;
-        storms.put(world.getUID(), new Storm(storm.kind(), storm.warnAt(), storm.start(), System.currentTimeMillis()));
+        schedule(world.getUID(), new Storm(storm.kind(), storm.warnAt(), storm.start(), System.currentTimeMillis()));
         return true;
     }
 
     public void tick() {
-        options = Options.read(plugin.getConfig());
+        options = Options.read(plugin.runtimeConfig());
         seconds++;
         long now = System.currentTimeMillis();
-        double intensity = plugin.season().intensity();
-        boolean winter = options.enabled() && intensity > 0 && !plugin.season().phase().equals("THAW");
         for (World world : Bukkit.getWorlds()) {
             UUID id = world.getUID();
+            // 1.32.0: per world: its own season or the strongest winter of its spots with own settings
+            boolean placed = plugin.locals() != null;
+            double intensity = placed ? plugin.worldIntensity(world) : plugin.season().intensity();
+            boolean winter = options.enabled() && intensity > 0 && !"THAW".equals(placed ? plugin.worldPhase(world) : plugin.season().phase());
             if (!winter || !plugin.controls(world) || world.getEnvironment() != World.Environment.NORMAL) {
-                if (storms.remove(id) != null) { warned.remove(id); started.remove(id); }
+                if (storms.containsKey(id)) { schedule(id, null); warned.remove(id); started.remove(id); forgetVisitors(id); }
                 continue;
             }
             Storm storm = storms.get(id);
             if (storm == null || now >= storm.end()) {
                 if (storm != null && started.remove(id)) tellWorld(world, "storm.ended", storm.kind());
+                forgetVisitors(id);
                 warned.remove(id);
-                storms.put(id, storm = plan(now, options, intensity, random));
+                schedule(id, storm = plan(now, options, intensity, random));
+                if (plugin.faulted()) return;
                 if (storm == null) { storms.remove(id); continue; }
             }
             if (now >= storm.warnAt() && now < storm.start() && warned.add(id))
                 tellWorld(world, "storm.warning", storm.kind(), "minutes", Math.max(1, (storm.start() - now + 59_999) / 60_000));
             if (!storm.running(now)) continue;
-            if (started.add(id)) tellWorld(world, "storm.started", storm.kind(), "minutes", Math.max(1, (storm.end() - now + 59_999) / 60_000));
+            started.add(id);
             effects(world, storm.kind());
         }
     }
 
     private void effects(World world, Kind kind) {
+        List<Player> players = new ArrayList<>(world.getPlayers());
+        if (!players.isEmpty()) Collections.rotate(players, (int) Math.floorMod(64L * seconds, players.size()));
         int shown = 0;
-        for (Player player : world.getPlayers()) {
+        Set<UUID> present = new HashSet<>();
+        Set<UUID> previous = visitors.getOrDefault(world.getUID(), Set.of());
+        for (Player player : players) {
             if (!plugin.winterAt(player)) continue;   // spots limit storms too (1.24.1)
-            if (player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.ADVENTURE) continue;
-            if (player.getEyeLocation().getBlock().getLightFromSky() < 12) continue;
             if (plugin.settings().excludedBiomes().contains(BiomeKeys.key(player.getLocation().getBlock().getBiome()))) continue;
             if (!allowedAt(player)) continue;
+            UUID id = player.getUniqueId();
+            present.add(id);
+            if (!previous.contains(id)) {
+                long millis = storms.get(world.getUID()).end() - System.currentTimeMillis();
+                plugin.lang().send(player, "storm.started", "kind", plugin.lang().plain(player, "storm.kind." + kind.key()),
+                        "minutes", Math.max(1, (millis + 59_999) / 60_000));
+            }
+            if ((player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.ADVENTURE)
+                    || WinterCold.exposure(player, plugin.cold()) != ColdModel.Exposure.OUTSIDE) {
+                exposed.remove(id);
+                continue;
+            }
+            if (exposed.add(id)) plugin.lang().actionBar(player, "storm.shelter", "kind", plugin.lang().plain(player, "storm.kind." + kind.key()));
+            if (plugin.snowfall() != null && plugin.snowfall().optedOut(player)) continue;
             if (shown++ < 64) {
                 Location at = player.getLocation().add(0, 1.5, 0);
                 int count = kind == Kind.BLIZZARD ? 90 : 40;
@@ -143,14 +177,16 @@ public final class WinterStorms {
                 if (current == null || current.getDuration() < 30)
                     player.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 80, 0, true, false, false));
             }
-            if (Math.floorMod(seconds + player.getUniqueId().hashCode(), 8) == 0)
-                plugin.lang().actionBar(player, "storm.shelter", "kind", plugin.lang().plain(player, "storm.kind." + kind.key()));
         }
+        for (UUID id : previous) if (!present.contains(id)) exposed.remove(id);
+        visitors.put(world.getUID(), present);
     }
+
+    public void announceEnd(World world, Kind kind) { tellWorld(world, "storm.ended", kind); }
 
     private void tellWorld(World world, String key, Kind kind, Object... more) {
         for (Player player : world.getPlayers()) {
-            if (!allowedAt(player)) continue;
+            if (!plugin.winterAt(player) || !allowedAt(player)) continue;
             Object[] args = new Object[more.length + 2];
             args[0] = "kind"; args[1] = plugin.lang().plain(player, "storm.kind." + kind.key());
             System.arraycopy(more, 0, args, 2, more.length);
@@ -159,5 +195,9 @@ public final class WinterStorms {
         }
     }
 
-    public void close() { storms.clear(); warned.clear(); started.clear(); }
+    private void forgetVisitors(UUID world) {
+        Set<UUID> previous = visitors.remove(world);
+        if (previous != null) exposed.removeAll(previous);
+    }
+    public void close() { storms.clear(); warned.clear(); started.clear(); visitors.clear(); exposed.clear(); }
 }

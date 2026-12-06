@@ -34,7 +34,7 @@ public interface WinterFlags {
                     default -> AreaFlag.Kind.PLAYER;
                 };
                 String label = "area-flag." + key.id;
-                flags.put(key, registry.register(plugin, key.id, kind, plugin.lang().ref(label), plugin.lang().ref(label + "-desc")));
+                flags.put(key, registry.register(plugin.owner(), key.id, kind, plugin.lang().ref(label), plugin.lang().ref(label + "-desc")));
             }
         }
 

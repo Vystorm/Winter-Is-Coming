@@ -16,15 +16,35 @@ public record WinterSettings(Set<String> worlds, ZoneId zone, SeasonCalendar cal
         int period, int columns, int changes, int maxTracked, boolean weather, double snowChance,
         int weatherSeconds, boolean particles, boolean packetSnow, boolean spawns, double skeleton, double spider, double creeper,
         boolean advent, boolean christmas, boolean newYear, MonthDay christmasStart, MonthDay christmasEnd,
-        boolean fireworks, Material reward, int rewardAmount, Terrain terrain, WindBlown windBlown) {
+        boolean fireworks, Material reward, int rewardAmount, Terrain terrain, WindBlown windBlown, double maxMillis) {
+    /** The counts shipped since 1.24.x (96 columns, 16 changes per 20 ticks); with the time budget on they set no cap (1.30.0). */
+    public boolean oldDefaultCounts() {
+        return period == 20 && columns == 96 && changes == 16;
+    }
+    /** {@code performance.max-millis-per-tick} above 0: time budget and done-marks on (1.30.0); 0 = the walk of 1.29. */
+    public boolean timed() {
+        return maxMillis > 0;
+    }
     public static WinterSettings read(FileConfiguration c) {
+        String mode = c.getString("seasons.mode", "real").strip();
+        try {
+            at.vystorm.winter.season.SeasonClock.Mode.valueOf(mode.toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException invalid) {
+            throw new IllegalArgumentException("Invalid seasons.mode: " + mode);
+        }
+        String start = c.getString("seasons.start", "2026-01-05").strip();
+        try {
+            java.time.LocalDate.parse(start);
+        } catch (java.time.DateTimeException invalid) {
+            throw new IllegalArgumentException("Invalid seasons.start: " + start);
+        }
         Material reward = Material.valueOf(c.getString("holidays.reward-material", "COOKIE"));
         if (!reward.isItem() || reward.isAir()) throw new IllegalArgumentException("Reward must be an item");
         return new WinterSettings(Set.copyOf(c.getStringList("worlds")), ZoneId.of(c.getString("timezone", "Europe/Vienna")),
                 new SeasonCalendar(date(c,"calendar.start"),date(c,"calendar.peak"),date(c,"calendar.thaw"),date(c,"calendar.end")),
                 integer(c,"snow.max-layers",1,64),c.getBoolean("snow.cover-leaves",true),c.getBoolean("snow.cover-small-plants",true),
                 driftStrength(c),transitionBlocks(c),
-                Set.copyOf(c.getStringList("snow.excluded-biomes")),materials(c,"snow.clear-materials"),
+                c.getStringList("snow.excluded-biomes").stream().map(WinterSettings::biomeKey).collect(Collectors.toUnmodifiableSet()),materials(c,"snow.clear-materials"),
                 c.getBoolean("frost.enabled"),integer(c,"frost.ocean-radius",0,128),integer(c,"frost.inland-radius",0,128),
                 integer(c,"frost.search-budget",1,65536),materials(c,"frost.shore-materials"),c.getBoolean("protection.protect-core-regions"),
                 c.getString("protection.region-flag","winter"),integer(c,"performance.period-ticks",1,1200),
@@ -35,7 +55,7 @@ public record WinterSettings(Set<String> worlds, ZoneId zone, SeasonCalendar cal
                 holiday(c,"holidays.advent"),holiday(c,"holidays.christmas"),holiday(c,"holidays.new-year"),
                 date(c,"holidays.christmas-start"),date(c,"holidays.christmas-end"),holiday(c,"holidays.fireworks"),
                 reward,integer(c,"holidays.reward-amount",1,reward.getMaxStackSize()),
-                Terrain.read(c), WindBlown.read(c));
+                Terrain.read(c), WindBlown.read(c), maxMillis(c));
     }
     /**
      * Wind-blown snow (1.25.0, {@code snow.wind-blown.*}): snow also settles under roof edges and canopies that are open
@@ -113,6 +133,14 @@ public record WinterSettings(Set<String> worlds, ZoneId zone, SeasonCalendar cal
     static int transitionBlocks(FileConfiguration c) {
         int value = optionalInteger(c, "snow.transition-blocks", 4, 0, 12);
         return c.getBoolean("snow.soft-edges.enabled", true) ? value : 0;
+    }
+    /** {@code performance.max-millis-per-tick} (1.30.0): 0..50, default 1.0; 0 switches the time budget and the done chunks off. */
+    static double maxMillis(FileConfiguration c) {
+        return optionalNumber(c, "performance.max-millis-per-tick", 1.0, 0, 50);
+    }
+    public static String biomeKey(String key) {
+        String normalized = key.strip().toLowerCase(java.util.Locale.ROOT);
+        return normalized.startsWith("minecraft:") ? normalized.substring("minecraft:".length()) : normalized;
     }
     public boolean includes(World world) { return world.getEnvironment() == World.Environment.NORMAL && worlds.contains(world.getName()); }
     private static MonthDay date(FileConfiguration c,String key) { return MonthDay.parse("--"+c.getString(key)); }

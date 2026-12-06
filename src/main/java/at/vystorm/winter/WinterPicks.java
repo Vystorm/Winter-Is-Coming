@@ -46,7 +46,7 @@ final class WinterPicks {
 
     /** The duel button of the plain chest: the pick comes back to that chest. */
     static void duelToChest(API core, WinterPlugin plugin, SnowballFight fight, Player player, Consumer<Player> chest) {
-        core.gui().pickers().players(plugin, player, duelPick(plugin, fight), PickReturn.to(chest));
+        core.gui().pickers().players(plugin.owner(), player, duelPick(plugin, fight), PickReturn.to(chest));
     }
 
     /**
@@ -59,6 +59,6 @@ final class WinterPicks {
 
     private static Consumer<Player> pickDuel(API core, WinterPlugin plugin, FallbackContext ctx) {
         if (!WinterPlayerMenu.pickerAvailable() || plugin.snowballFight() == null) return null;
-        return p -> core.gui().pickers().players(plugin, p, duelPick(plugin, plugin.snowballFight()), PickReturn.panel(ctx));
+        return p -> core.gui().pickers().players(plugin.owner(), p, duelPick(plugin, plugin.snowballFight()), PickReturn.panel(ctx));
     }
 }

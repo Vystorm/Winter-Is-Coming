@@ -93,7 +93,7 @@ calendar-open-hover: Откройте календарь Адвента
 snowball-disabled: <yellow>Снежные бои выключены на этом сервере.</yellow>
 snowball-denied: <red>Вам нужно winter.snowball.</red>
 snowball-offline: <yellow>Этот игрок не онлайн.</yellow>
-snowball-hit: <aqua>{hits} снежных комов этой зимой</aqua>
+snowball-hit: <aqua>{hits} снежных комов этой зимой · Следующее очко через 1 с</aqua>
 snowball-stats: '<aqua>Ваш снежный поединок этой зимой: {hits} попаданий, {wins} победа на дуэли, ранг {rank}</aqua>'
 snowball-top-header: <gold>Лучшие снежки зимой {season}:</gold>
 snowball-top-line: <gray>{rank}. <white>{name}</white> {hits} попаданий, {wins} побед</gray>
@@ -103,12 +103,13 @@ snowball-duel-self: <yellow>Ты не можешь поссориться.</yell
 snowball-duel-busy: <yellow>Один из вас уже в снежном поединке.</yellow>
 snowball-duel-pending: <yellow>Вы уже бросили вызов {player}. Жди ответа.</yellow>
 snowball-duel-sent: <aqua>Снежный поединок отправили на {player}. Срок действия составляет {seconds} секунд.</aqua>
-snowball-duel-invite: <aqua>{player} вызовов на снежный поединок (сначала {hits} попаданий)</aqua>
+snowball-duel-invite: <aqua>{player} вызовов на снежный поединок (сначала {hits} попаданий) Выход с сервера засчитывается как поражение.</aqua>
 snowball-accept-button: '<green>[Принять]</green>'
 snowball-accept-hover: Начинаем снежный поединок
 snowball-accept-command: <gray>/winter duel {player}</gray>
 snowball-duel-start: <gold>Снежный поединок против {player}! Сначала {hits} побед, {seconds} секунда.</gold>
 snowball-duel-score: '<aqua>Вы {you} : {them} {player}</aqua>'
+snowball-duel-point: '<aqua>Вы {you} : {them} {player} · Следующее очко через 1 с</aqua>'
 snowball-duel-running: '<gray>Бегущий поединок против {player}: {you}:{them}, {seconds} секунд осталось.</gray>'
 snowball-duel-won: <green>Вы выиграли снежок против {player} ({score})!</green>
 snowball-duel-lost: <yellow>{player} выиграли снежный поединок ({score}). Реванш?</yellow>
@@ -132,6 +133,10 @@ commands:
         aliases: []
         description: "Общие зимние цели и награды"
       status:
+        sub:
+          damaged:
+            name: damaged
+            description: "Показать повреждённые чанки"
         name: status
         aliases: []
         description: Дата, фаза сезона, сила снега, праздник и холод
@@ -158,12 +163,19 @@ commands:
       thaw:
         name: thaw
         aliases: []
-        description: Оттепель весь зимний снег и лед сейчас
+        description: "Подтвердить оттепель во всех управляемых мирах"
       admin:
         name: admin
         aliases: []
         description: "Открыть управление зимой"
       lamp:
+        sub:
+          add:
+            name: add
+            description: "Первый угол сохранён. Укажите противоположный угол и повторите команду."
+          remove:
+            name: remove
+            description: "Первый угол сохранён. Укажите противоположный угол и повторите команду."
         name: lamp
         aliases: []
         description: "Сделать блок стекла гирляндой"
@@ -184,6 +196,10 @@ commands:
         aliases: []
         description: Откройте календарь приключений
       snowball:
+        sub:
+          invites:
+            name: invites
+            description: "Включить или отключить приглашения"
         name: snowball
         aliases: []
         description: Ваши снежки, победы на дуэли, звание и топ 5
@@ -192,6 +208,12 @@ commands:
         aliases: []
         description: "Следующая метель или буран в вашем мире"
         sub:
+          effects:
+            name: effects
+            description: "Переключить частицы и затемнение"
+          pause:
+            name: pause
+            description: "Приостановить сезонную погоду"
           snowstorm:
             name: snowstorm
             aliases: []
@@ -220,7 +242,7 @@ commands:
           list:
             name: list
             aliases: []
-            description: 'Все сезонные зоны'
+            description: "Показать миры, центры и радиусы зон"
           add:
             name: add
             aliases: []
@@ -234,6 +256,72 @@ commands:
             description: 'Удалить сезонную зону'
             args:
               spot: 'ЗОНА'
+      season:
+        name: season
+        aliases: []
+        description: "Сезон для миров и мест; без аргументов: сезон там, где вы стоите"
+        sub:
+          menu:
+            name: menu
+            aliases: []
+            description: "Открыть настройки сезонов миров"
+          world:
+            name: world
+            aliases: []
+            description: "Задать настройку сезона мира (inherit удаляет)"
+            args:
+              world: 'WORLD'
+              key: 'KEY'
+              value: 'VALUE'
+          spot:
+            name: spot
+            aliases: []
+            description: "Задать настройку сезона места (inherit удаляет)"
+            args:
+              spot: 'SPOT'
+              key: 'KEY'
+              value: 'VALUE'
+      blizzard:
+        name: blizzard
+        aliases: []
+        description: "Постоянные зоны бурана"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Список зон бурана"
+          menu:
+            name: menu
+            aliases: []
+            description: "Открыть меню зон бурана"
+          add:
+            name: add
+            aliases: []
+            description: "Создать зону бурана здесь"
+            args:
+              zone: 'ZONE'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: "Удалить зону бурана"
+            args:
+              zone: 'ZONE'
+          set:
+            name: set
+            aliases: []
+            description: "Изменить настройку силы зоны"
+            args:
+              zone: 'ZONE'
+              key: 'KEY'
+              value: 'VALUE'
+          preset:
+            name: preset
+            aliases: []
+            description: "Задать силу: light, strong или extreme"
+            args:
+              zone: 'ZONE'
+              preset: 'PRESET'
       sled:
         name: sled
         aliases: []
@@ -242,7 +330,7 @@ commands:
           list:
             name: list
             aliases: []
-            description: "Все трассы"
+            description: "Посмотреть трассы и лучшие результаты"
           top:
             name: top
             aliases: []
@@ -264,7 +352,7 @@ commands:
           delete:
             name: delete
             aliases: []
-            description: "Удалить трассу"
+            description: "Подтвердить удаление трассы и результатов"
             args:
               run: "RUN"
       surrender:
@@ -314,6 +402,8 @@ storm:
 sled:
   started: "<aqua>🛷 Трасса {run} – старт!"
   finished: "<aqua>🛷 {run}: {time} (место {rank})."
+  outside: "<gold>{run} · {time} · Вне первой десятки"
+  outside-best: "<gold>{run} · {time} · Личный рекорд · Вне первой десятки"
   finished-best: "<gold>🛷 {run}: {time} – личный рекорд! Место {rank}."
   cancelled: "<gray>🛷 Заезд отменён – вы покинули сани."
   timeout: "<gray>🛷 Заезд по трассе {run} длился слишком долго и отменён."
@@ -362,6 +452,9 @@ spot-none: '<gray>Сезонных зон нет: снег идёт везде �
 spot-list: '<aqua>Сезонные зоны: <white>{spots}'
 status-spots: '<gray>Сезонные зоны: снег идёт только внутри зон ({count}). /winter spot list показывает их.'
 status-tracking-limit: '<red>Зима перестала класть снег: достигнут лимит в {limit} отслеживаемых позиций; увеличьте performance.max-tracked-blocks</red>'
+status-terrain: '<gray>Местность: готово {settled} из {loaded} загруженных чанков{left}</gray>'
+status-terrain-left: ', осталось около {seconds} с'
+status-terrain-work: '<gray>Работа: {visits} проверок/с, {changes} изменений/с, {millis} мс за тик (на изменение {apply} мкс применить, {write} мкс записать)</gray>'
 status-old-journal: '<gray>{count} позиций из старого журнала (blocks.jsonl) перейдут в свои чанки, когда эти чанки загрузятся.'
 snowfall-on: '<aqua>❄ Вокруг тебя идёт снег. /winter snowfall выключает его.'
 snowfall-off: '<gray>Падающий снег для тебя выключен. /winter snowfall включает его снова.'
@@ -380,6 +473,7 @@ spot-invalid: '<red>Используй 1–32 строчные латински�
 feature-off: "<yellow>Эта функция отключена на этом сервере."
 feature-needs: "<yellow>Для этого нужно «{name}» ({switch}), а это отключено на этом сервере."
 features:
+  hub-mode: "Включает снег, праздники и адвент-календарь в лобби. Требуется перезапуск."
   snow: "Снег и лёд плагина. Выкл.: новое не появляется, лежащее остаётся до /winter thaw."
   snow-spring-thaw: "Оттепель с даты calendar.thaw. Выкл.: снег лежит до /winter thaw или до следующей зимы."
   snow-drifts: "Сугробы разной глубины. Выкл.: ровная глубина."
@@ -387,7 +481,7 @@ features:
   snow-wind-blown: "Снег ложится и под краями крыш и кронами деревьев, открытыми ветру. Никогда в закрытых помещениях."
   season-spots: "Сезонные места: снег только внутри кругов из /winter spot."
   holidays: "Праздники: подарки, новогодний отсчёт и фейерверк."
-  holidays-countdown: "Новогодний отсчёт в чате."
+  holidays-countdown: "Новогодний отсчёт в строке действий."
   cold-hot-meals: "Рагу и супы прогоняют холод."
   cold-warm-hands: "Фонарь в руке защищает от холода."
   snowball-fight-duels: "Дуэли в снежки (/winter duel и меню игрока)."
@@ -396,7 +490,7 @@ features:
   admin-menu: "Меню администратора зимы (/winter admin)."
   date-tools: "Инструменты даты: /winter preview, setdate и resume."
   world-events: "Зимние события и состояние в каталоге событий Core."
-  tutorial: "Зимнее обучение в меню Core. Нужен перезапуск."
+  tutorial: "Зимнее обучение в меню Core. Примените через /winter reload."
   rankings: "Рейтинги winter:snowball-hits и winter:snowball-wins для табло и плейсхолдеров (нужен Vystorm Core 0.67.0)."
   frost: "Прибрежный мороз: вода замерзает от берега."
   weather: "Зимняя погода и снежное небо."
@@ -432,7 +526,9 @@ features:
   advent-calendar-catch-up: "Пропущенные дверцы можно открыть позже в декабре."
   advent-calendar-join-reminder: "Подсказка в чате при входе, пока дверца ждёт."
   storms-darkness: "Бураны затемняют обзор снаружи."
+  blizzard-zones: "Постоянные зоны бурана: всегда суровая зима с бураном своей силы (/winter blizzard)."
 switch-names:
+  hub-mode: "Режим лобби"
   snow: "Снег и лёд"
   snow-spring-thaw: "Весенняя оттепель"
   snow-drifts: "Сугробы"
@@ -485,6 +581,7 @@ switch-names:
   advent-calendar-catch-up: "Открытие пропущенных дверец"
   advent-calendar-join-reminder: "Напоминание о дверце при входе"
   storms-darkness: "Тёмные бураны"
+  blizzard-zones: "Зоны бурана"
 placeholder:
   phase: "Фаза сезона: OFF, FROST, WINTER или THAW"
   strength: "Сила снега в процентах, от 0 до 100"
@@ -554,3 +651,171 @@ area-flag:
   build-halo-desc: "Работы на поверхности в этой области не создают и не продлевают зону без снега."
   lamps: "Зимние фонари"
   lamps-desc: "В этой области стекло зимних фонарей сохраняет исходный цвет."
+admin-confirm: "Подтвердить изменение"
+admin-thaw-confirm: "В мирах {worlds} растают зимний снег и лёд. Вернуться к календарю можно командой /winter resume."
+snowball-target-permission: "Для дуэли игроку {player} нужно право winter.snowball."
+snowball-target-mode: "Игрок {player} должен быть в режиме выживания или приключений."
+snowball-paused: "Снежные бои приостановлены."
+spot-confirm-remove: "Удалить {spot} в {old}?"
+spot-confirm-replace: "Перенести {spot} из {old} в {new}?"
+sled-confirm-delete: "Удалить трассу {run} и её результаты ({count})?"
+sled-confirm-reset: "Изменить трассу {run} и очистить её результаты ({count})?"
+menu-season-spots: "Сезонные зоны"
+menu-sled-runs: "Санные трассы"
+menu-spot-row: "{spot} · {location} · Удалить"
+menu-run-row: "Трасса {run}"
+menu-previous: "Предыдущая страница"
+menu-next: "Следующая страница"
+menu-add-spot: "Добавить зону здесь"
+menu-set-start: "Задать старт здесь"
+menu-set-finish: "Задать финиш здесь"
+menu-name: "Название"
+menu-radius: "Радиус"
+menu-warmth: "Тепло"
+menu-storm: "Прогноз бурь"
+menu-scores: "Результаты сезона"
+menu-surrender: "Сдаться"
+menu-surrender-confirm: "Сдаться в этой дуэли? Соперник получит победу."
+menu-hub: "В главное меню"
+menu-close: "Закрыть"
+menu-activities: "Занятия"
+player-panel-status-tab: "Обзор"
+
+duel-expired: "Срок приглашения истёк."
+
+duel-cancelled: "Дуэль отменена без результата."
+
+duel-space: "Освободите ячейки для снежков: {slots}."
+
+duel-decline: "Отклонить"
+
+duel-mute: "Отключить приглашения"
+
+duel-muted: "Приглашения отключены. Включить: /winter snowball invites."
+
+duel-unmuted: "Приглашения включены."
+
+duel-unavailable: "Этот игрок сейчас не принимает приглашения."
+
+recovery-complete: "Вы согрелись."
+
+seasonal-harvest: "Сезонный покров не даёт добычи. Природные снег и лёд добываются как обычно."
+
+holiday-credit: "Вас ждёт подарок. Введите /winter claim."
+
+calendar-dismiss: "Скрыть до следующего Адвента"
+
+calendar-all: "Открыть все доступные дверцы"
+
+calendar-batch: "Открыто дверец: {count}. Оставшиеся подарки в сумке."
+
+spot-first: "Снег за пределами этой зоны растает в мире {world}."
+
+spot-last: "Снег снова распространится по всему миру {world}."
+
+state-none: "Нет праздника"
+
+state-advent: "Адвент"
+
+state-christmas: "Рождество"
+
+state-new_year: "Новый год"
+
+goal-warm_supper: "Тёплый ужин"
+
+goal-advent_together: "Адвент вместе"
+
+goal-snowball_festival: "Праздник снежков"
+
+lamp-first: "Первый угол сохранён. Укажите противоположный угол и повторите команду."
+
+lamp-bounds: "Выберите до 256 блоков в загруженных чанках одного мира."
+
+lamp-changed: "Изменено регистраций ламп: {count}."
+
+weather-pause: "Сезонная погода в {world} приостановлена на {minutes} мин."
+
+weather-resumed: "Сезонная погода возобновлена в {world}."
+
+storm-effects-full: "Полные эффекты бури включены."
+
+storm-effects-reduced: "Облегчённые эффекты бури включены."
+
+damaged-list: "Повреждённые записи чанков: {chunks}"
+
+
+status-hub-mode: "Режим лобби включён — только снег, праздники и адвент-календарь"
+status-hub-mode-keep: "Режим лобби включён — снег, праздники и адвент-календарь, а также {features}"
+hub-snowfall-required: "В режиме лобби включён снегопад. Игрок может скрыть снежинки командой /winter snowfall."
+
+# 1.32.0: season settings per world and spot, permanent blizzard zones
+season-here: "<aqua>Сезон здесь: <white>{season}</white>, сила зимы {strength}%, снег {snow}% <gray>({source})"
+season-source-global: "общие настройки"
+season-source-world: "мир {name}"
+season-source-spot: "место {name}"
+season-source-blizzard: "зона бурана {name}"
+season-set: "<green>{target}: {key} = {value}"
+season-unset: "<gray>{target}: {key} снова наследуется ({value})."
+season-bad-key: "<red>Неизвестная настройка {key}. Доступно: {keys}"
+season-bad-value: "<red>{value} не подходит для {key}."
+season-no-world: "<red>Нет загруженного мира {name}."
+season-target-world: "Мир {name}"
+season-target-spot: "Место {name}"
+season-key-active: "Сезон активен"
+season-key-season: "Сезон"
+season-key-mode: "Цикл"
+season-key-length-days: "Дней на сезон"
+season-key-offset-days: "Сдвиг календаря в днях"
+season-key-plants: "Сезонные растения"
+season-key-snow: "Снег и лёд"
+season-key-snow-strength: "Глубина снега"
+season-key-cold: "Холод"
+season-key-cold-strength: "Сила холода"
+season-value-true: "вкл."
+season-value-false: "выкл."
+season-value-cycle: "по календарю"
+season-value-spring: "всегда весна"
+season-value-summer: "всегда лето"
+season-value-autumn: "всегда осень"
+season-value-winter: "всегда зима"
+season-value-real: "реальный год"
+season-value-monthly: "один сезон в месяц"
+season-value-weekly: "один сезон в неделю"
+menu-world-seasons: "Сезоны миров"
+menu-world-row: "{world} · {season} · зима {strength}%"
+menu-world-row-lore: "<gray>Клик: настройки сезона {world}"
+menu-season-title: "Сезон: {target}"
+menu-rule-row: "{name}: {value}"
+menu-rule-own: "{value} (задано здесь)"
+menu-rule-inherited: "{value} (унаследовано)"
+menu-rule-lore: "<gray>ЛКМ: дальше · ПКМ: назад · Shift: наследовать"
+menu-zone-lore: "<gray>ЛКМ: больше · ПКМ: меньше · Shift: выкл."
+menu-season-now: "Сейчас здесь: {season}, зима {strength}%, снег {snow}%"
+menu-spot-row-edit: "{spot} · {location}"
+menu-spot-remove: "Удалить место"
+admin-places: "Места"
+admin-places-text: "Сезон для каждого мира и места, постоянные зоны бурана."
+blizzard-added: "<green>Зона бурана {name} создана здесь: радиус {radius}."
+blizzard-removed: "<gray>Зона бурана {name} удалена."
+blizzard-missing: "<red>Нет зоны бурана {name}."
+blizzard-none: "<gray>Зон бурана пока нет. /winter blizzard add NAME RADIUS"
+blizzard-list: "<aqua>Зоны бурана: <white>{zones}"
+blizzard-set: "<green>{name}: {key} = {value}"
+blizzard-preset: "<green>{name}: {preset}."
+blizzard-bad-key: "<red>Неизвестная настройка {key}. Доступно: {keys}"
+blizzard-bad-value: "<red>{value} не подходит для {key}."
+blizzard-confirm-remove: "Удалить зону бурана {zone}?"
+blizzard-key-density: "Плотность снега"
+blizzard-key-wind: "Ветер"
+blizzard-key-fog: "Плохая видимость"
+blizzard-key-damage: "Урон от мороза"
+blizzard-key-buildup: "Нарастание снега"
+blizzard-key-sound: "Звук ветра"
+menu-blizzard-zones: "Зоны бурана"
+menu-blizzard-row: "{zone} · {location}"
+menu-blizzard-title: "Зона бурана {zone}"
+menu-add-blizzard: "Создать зону здесь"
+menu-blizzard-remove: "Удалить зону"
+menu-preset-light: "Слабый буран"
+menu-preset-strong: "Сильный буран"
+menu-preset-extreme: "Экстремальный буран"

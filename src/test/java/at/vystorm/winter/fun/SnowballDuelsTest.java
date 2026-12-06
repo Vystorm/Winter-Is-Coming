@@ -128,4 +128,18 @@ class SnowballDuelsTest {
         duels.challenge(alex,sam,0,goal,60_000);
         assertEquals(Challenge.STARTED,duels.challenge(sam,alex,0,goal,60_000));
     }
+
+    @Test void delayedButtonsCannotAcceptOrDeclineANewerInvitation() {
+        duels.challenge(alex, sam, 10, 3, 60_000);
+        long first = 60_010;
+        assertTrue(duels.current(alex, sam, first, first - 1));
+        assertFalse(duels.current(alex, sam, first, first));
+        duels.challenge(alex, sam, first, 3, 60_000);
+        duels.decline(alex, sam, first);
+        assertFalse(duels.current(alex, sam, first, first + 1));
+        assertTrue(duels.current(alex, sam, first + 60_000, first + 1));
+        duels.decline(alex, sam, first + 60_000);
+        assertFalse(duels.waiting(alex, sam, first + 2));
+    }
+
 }

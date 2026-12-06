@@ -5,11 +5,15 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
+import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core.commands.CommandRegistration;
 import Vystorm.vystorm_core.commands.CommandSpec;
 import Vystorm.vystorm_core.commands.CommandTesting;
 import Vystorm.vystorm_core.item.RewardPouch;
 import Vystorm.vystorm_core.lang.Lang;
+import at.vystorm.winter.storage.WinterState;
+import at.vystorm.winter.world.WinterCold;
+import at.vystorm.winter.world.WinterWeather;
 import java.io.InputStream;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
@@ -22,12 +26,17 @@ import java.util.TreeSet;
 import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.command.BlockCommandSender;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
+import org.bukkit.command.RemoteConsoleCommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 
 /** /winter through Core's command tree with the real language files: names, routing, help per language. */
 class WinterCommandsTest {
@@ -73,13 +82,13 @@ class WinterCommandsTest {
     void givenLanguages_whenCompleting_thenSubcommandsInPlayersLanguage() throws Exception {
         CommandRegistration r = registration(null);
         String[] none = {""};
-        assertEquals(List.of("status", "warmth", "preview", "setdate", "resume", "thaw", "admin", "lamp", "reload", "claim", "claims", "calendar", "snowball", "duel", "surrender", "storm", "spot", "help"),
+        assertEquals(List.of("status", "warmth", "preview", "setdate", "resume", "thaw", "admin", "lamp", "reload", "claim", "claims", "calendar", "snowball", "duel", "surrender", "storm", "spot", "season", "blizzard", "help"),
                 r.suggest(player(Locale.US, ALL), "winter", none));
         assertEquals(List.of("status", "wärme", "abholen", "geschenke", "kalender", "schneeball", "duell", "aufgeben", "sturm", "hilfe"),
                 r.suggest(player(Locale.GERMANY, "winter.claim", "winter.calendar", "winter.snowball"), "winterzeit", none));
-        assertEquals(List.of("状态", "保暖", "预览", "设定日期", "恢复", "解冻", "管理", "彩灯", "重载", "领取", "礼物", "日历", "雪球", "决斗", "认输", "风暴", "季节区域", "帮助"),
+        assertEquals(List.of("状态", "保暖", "预览", "设定日期", "恢复", "解冻", "管理", "彩灯", "重载", "领取", "礼物", "日历", "雪球", "决斗", "认输", "风暴", "季节区域", "季节", "暴风雪区", "帮助"),
                 r.suggest(player(Locale.SIMPLIFIED_CHINESE, ALL), "凛冬将至", none));
-        assertEquals(List.of("claim", "claims"), r.suggest(player(Locale.US), "winter", new String[]{"cl"}), "claims is offered without admin");
+        assertEquals(List.of(), r.suggest(player(Locale.US), "winter", new String[]{"cl"}), "claims require winter.claim");
         assertFalse(r.suggest(player(Locale.US), "winter", none).contains("duel"));
     }
 
@@ -151,6 +160,53 @@ class WinterCommandsTest {
         assertEquals(List.of("Only players can do that.", "Only players can do that.", "Only players can do that."), chat);
     }
 
+    @ParameterizedTest
+    @ValueSource(classes = {ConsoleCommandSender.class, RemoteConsoleCommandSender.class, BlockCommandSender.class})
+    void nonPlayerThawChangesSeasonOnFirstCommand(Class<? extends CommandSender> senderType) throws Exception {
+        var plugin = spy(new WinterPlugin(mock(WinterBootstrap.class)));
+        var settings = mock(WinterSettings.class);
+        when(settings.worlds()).thenReturn(Set.of("world"));
+        var state = mock(WinterState.class);
+        var language = mock(Lang.class);
+        var sender = mock(senderType);
+        when(sender.hasPermission("winter.admin")).thenReturn(true);
+        set(plugin, "settings", settings);
+        set(plugin, "state", state);
+        set(plugin, "lang", language);
+        set(plugin, "coldLoop", mock(WinterCold.class));
+        set(plugin, "weather", mock(WinterWeather.class));
+        set(plugin, "events", mock(WinterEvents.class));
+        doNothing().when(plugin).refresh();
+
+        var commands = registration(plugin);
+        commands.execute(sender, "winter", new String[]{"thaw"});
+        verify(state).mode(null, true);
+        verify(language).send(sender, "thaw-hint");
+    }
+
+    @Test
+    void playerThawWaitsForConfirmation() throws Exception {
+        var owner = mock(WinterBootstrap.class);
+        when(owner.isEnabled()).thenReturn(true);
+        var plugin = spy(new WinterPlugin(owner));
+        var core = mock(API.class, RETURNS_DEEP_STUBS);
+        var settings = mock(WinterSettings.class);
+        when(settings.worlds()).thenReturn(Set.of("world"));
+        var player = player(Locale.US, "winter.admin");
+        when(player.isOnline()).thenReturn(true);
+        set(plugin, "core", core);
+        set(plugin, "settings", settings);
+        set(plugin, "lang", lang());
+        doNothing().when(plugin).applyThaw(player);
+
+        registration(plugin).execute(player, "winter", new String[]{"thaw"});
+        var submit = ArgumentCaptor.forClass(Runnable.class);
+        verify(core.dialogs()).confirm(eq(owner), eq(player), anyString(), contains("world"), submit.capture(), any(), any());
+        verify(plugin, never()).applyThaw(player);
+        submit.getValue().run();
+        verify(plugin).applyThaw(player);
+    }
+
     @Test
     void givenSurplusOrMissingArguments_whenRun_thenNothingChanges() throws Exception {
         WinterPlugin plugin = mock(WinterPlugin.class);
@@ -182,6 +238,21 @@ class WinterCommandsTest {
     }
 
     @Test
+    void hiddenClaimCommandsExplainClaimPermissionAndConsoleKeepsRecoveryHint() throws Exception {
+        WinterPlugin plugin = mock(WinterPlugin.class, CALLS_REAL_METHODS);
+        Lang lang = mock(Lang.class);
+        set(plugin, "lang", lang);
+        Player player = player(Locale.US, "winter.admin");
+        var commands = registration(plugin);
+        commands.execute(player, "winter", new String[]{"claims"});
+        commands.execute(player, "winter", new String[]{"claim"});
+        verify(lang, times(2)).send(player, "player-only");
+        var sender = console();
+        commands.execute(sender, "winter", new String[]{"claims"});
+        verify(lang).send(sender, "claims-console");
+    }
+
+    @Test
     void givenInvalidDate_whenPreviewOrSetdate_thenClearMessageWithoutStateChange() throws Exception {
         WinterPlugin plugin = mock(WinterPlugin.class, CALLS_REAL_METHODS);
         Lang lang = mock(Lang.class);
@@ -193,17 +264,54 @@ class WinterCommandsTest {
     }
 
     @Test
+    void duelCompletionAndManualChallengesUseCurrentEligibility() throws Exception {
+        WinterPlugin plugin = mock(WinterPlugin.class);
+        Lang lang = mock(Lang.class);
+        when(plugin.lang()).thenReturn(lang);
+        when(plugin.snowballSettings()).thenReturn(at.vystorm.winter.fun.SnowballDuels.Settings.DEFAULTS);
+        var world = mock(org.bukkit.World.class);
+        when(plugin.controls(world)).thenReturn(true);
+        when(plugin.season()).thenReturn(mock(at.vystorm.winter.season.SeasonCalendar.State.class));
+        when(plugin.season().phase()).thenReturn("WINTER");
+        var fight = new SnowballFight(plugin, null, null);
+        set(plugin, "snowball", fight);
+        Player from = player(Locale.US, "winter.snowball");
+        Player to = player(Locale.US, "winter.snowball");
+        for (Player p : List.of(from, to)) {
+            when(p.getWorld()).thenReturn(world);
+            when(p.isOnline()).thenReturn(true);
+            when(p.getGameMode()).thenReturn(org.bukkit.GameMode.SURVIVAL);
+        }
+        when(from.canSee(to)).thenReturn(true);
+        when(to.getName()).thenReturn("Sam");
+        var commands = registration(plugin);
+        try (var bukkit = mockStatic(org.bukkit.Bukkit.class)) {
+            bukkit.when(org.bukkit.Bukkit::getOnlinePlayers).thenReturn(List.of(from, to));
+            String[] args = {"duel", ""};
+            assertEquals(List.of("Sam"), commands.suggest(from, "winter", args));
+            when(to.getGameMode()).thenReturn(org.bukkit.GameMode.CREATIVE);
+            assertTrue(commands.suggest(from, "winter", args).isEmpty());
+            fight.challenge(from, to);
+            verify(lang).send(from, "snowball-target-mode", "player", "Sam");
+            when(to.hasPermission("winter.snowball")).thenReturn(false);
+            fight.challenge(from, to);
+            verify(lang).send(from, "snowball-target-permission", "player", "Sam");
+        }
+    }
+
+    @Test
     void givenHelp_whenGerman_thenLocalizedUsageAndDescriptions() throws Exception {
         registration(null).execute(player(Locale.GERMANY, "winter.snowball"), "winterzeit", new String[]{"hilfe"});
         String all = String.join("\n", chat);
         assertTrue(all.contains("/winterzeit duell SPIELER – Einen Spieler zum Schneeballduell herausfordern"), all);
-        assertTrue(all.contains("/winterzeit abholen – Das heutige Feiertagsgeschenk"), all);
+        assertFalse(all.contains("/winterzeit abholen – Das heutige Feiertagsgeschenk"), all);
         assertFalse(all.contains("neuladen"), all);
     }
 
     @Test
     void givenRootAliases_whenRead_thenGermanAndChinese() throws Exception {
         Lang lang = lang();
+        assertTrue(registration(null).fixedAliases().contains("vwinter"));
         assertEquals("winterzeit", lang.raw("de", "commands.winter.aliases"));
         assertEquals("凛冬将至", lang.raw("zh_cn", "commands.winter.aliases"));
     }

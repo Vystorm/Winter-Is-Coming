@@ -41,4 +41,19 @@ class WinterStateTest {
         assertThrows(IllegalStateException.class, () -> new WinterState(path, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT));
         assertEquals(future, Files.readString(path));
     }
+
+    @Test void forecastKeepsItsWorldAndDeadlineAcrossRestart() {
+        var path = tempDir.resolve("state.json");
+        var files = Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT;
+        var world = java.util.UUID.randomUUID();
+        var state = new WinterState(path, files);
+        var storm = new at.vystorm.winter.world.WinterStorms.Storm(
+                at.vystorm.winter.world.WinterStorms.Kind.BLIZZARD, 100, 200, 300);
+        state.forecast(world, storm);
+        var resumed = new WinterState(path, files);
+        assertEquals(storm, resumed.data().forecasts.get(world));
+        resumed.forecast(world, null);
+        assertTrue(new WinterState(path, files).data().forecasts.isEmpty());
+    }
+
 }

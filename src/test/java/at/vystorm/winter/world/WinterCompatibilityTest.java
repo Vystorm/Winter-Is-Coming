@@ -36,6 +36,8 @@ class WinterCompatibilityTest {
     }
     private void weather(boolean available,boolean enabled,boolean excluded){
         WinterPlugin plugin=mock(WinterPlugin.class);
+        var owner = mock(org.bukkit.plugin.Plugin.class);
+        when(plugin.owner()).thenReturn(owner);
         WinterSettings settings=mock(WinterSettings.class);
         Logger logger=mock(Logger.class);
         World world=mock(World.class);
@@ -61,11 +63,11 @@ class WinterCompatibilityTest {
             keys.when(()->BiomeKeys.key(any())).thenReturn("desert");
             bukkit.when(Bukkit::getOnlinePlayers).thenReturn(List.of(player));
             bukkit.when(Bukkit::getWorlds).thenReturn(List.of(world));
-            biomes.when(()->ClientBiomes.snow(plugin,player,Set.of())).thenReturn(available);
+            biomes.when(()->ClientBiomes.snow(owner,player,Set.of())).thenReturn(available);
             WinterWeather weather=new WinterWeather(plugin, Vystorm.vystorm_core.packet.ClientBiomesInterface.DEFAULT);
             weather.tick();weather.tick();
-            if(enabled)biomes.verify(()->ClientBiomes.snow(plugin,player,Set.of()),times(2));
-            else biomes.verify(()->ClientBiomes.clear(plugin,player),times(2));
+            if(enabled)biomes.verify(()->ClientBiomes.snow(owner,player,Set.of()),times(2));
+            else biomes.verify(()->ClientBiomes.clear(owner,player),times(2));
             verify(logger,times(enabled&&!available?1:0)).info(anyString());
             verify(player,times(excluded||enabled&&available?0:2)).spawnParticle(eq(Particle.SNOWFLAKE),any(Location.class),eq(24),eq(5.0),eq(3.0),eq(5.0),eq(0.025));
         }

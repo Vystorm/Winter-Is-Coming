@@ -20,11 +20,51 @@ import org.bukkit.*;
 import org.bukkit.command.*;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 
-public final class WinterPlugin extends JavaPlugin {
+public final class WinterPlugin implements WinterBootstrap.Mode {
+    private final WinterBootstrap owner;
+
+    WinterPlugin(WinterBootstrap owner) { this.owner = owner; }
+    public static WinterPlugin of(org.bukkit.plugin.Plugin plugin) {
+        return plugin instanceof WinterBootstrap bootstrap && bootstrap.fullPlugin() instanceof WinterPlugin full ? full : null;
+    }
+    public org.bukkit.plugin.Plugin owner() { return owner; }
+    public Server getServer() { return owner.getServer(); }
+    public String getName() { return owner.getName(); }
+    public boolean isEnabled() { return owner.isEnabled(); }
+    public java.util.logging.Logger getLogger() { return owner.getLogger(); }
+    public org.bukkit.configuration.file.FileConfiguration getConfig() { return owner.getConfig(); }
+    public java.io.File getDataFolder() { return owner.getDataFolder(); }
+    public void saveConfig() { owner.saveConfig(); }
+    private void saveDefaultConfig() { owner.saveDefaultConfig(); }
+    public void reloadConfig() {
+        var candidate = new org.bukkit.configuration.file.YamlConfiguration();
+        try {
+            candidate.load(new java.io.File(getDataFolder(), "config.yml"));
+            if (getConfig().getDefaults() != null) candidate.setDefaults(getConfig().getDefaults());
+            WinterSettings.read(candidate);
+            ColdModel.Settings.read(candidate);
+            WarmthReserve.Settings.read(candidate);
+            AdventCalendar.Settings.read(candidate);
+            SnowballDuels.Settings.read(candidate);
+            CommunityMissions.Settings.read(candidate);
+            WinterSwitches next = WinterSwitches.read(candidate);
+            BuildAreas.Settings.read(candidate, next.on(WinterSwitches.Feature.BUILD_HALO));
+            Snowfall.Settings.read(candidate);
+            getConfig().loadFromString(candidate.saveToString());
+        } catch (org.bukkit.configuration.InvalidConfigurationException | java.io.IOException invalid) {
+            throw new IllegalArgumentException("config.yml: " + invalid.getMessage(), invalid);
+        }
+    }
+
     private WinterSettings settings;
     private WinterSwitches switches;
+    private HubMode hubMode;
+    private org.bukkit.configuration.file.FileConfiguration runtimeConfig;
+
+    public org.bukkit.configuration.file.FileConfiguration runtimeConfig() {
+        return runtimeConfig == null ? getConfig() : runtimeConfig;
+    }
     private WinterState state;
     private TrackedBlocks journal;
     /** The journal of 1.24.1 and older while its positions move into the chunks (1.24.2); null when there is none. */
@@ -45,6 +85,8 @@ public final class WinterPlugin extends JavaPlugin {
     private WinterAdminMenu adminMenu;
     private CalendarMenu calendar;
     private WinterPlayerMenu playerMenu;
+    private WinterLists lists;
+    WinterLists lists() { return lists; }
     private SnowballDuels.Settings snowballSettings = SnowballDuels.Settings.DEFAULTS;
     private SnowballFight snowball;
     private at.vystorm.winter.storage.SledRuns sledRuns;
@@ -67,58 +109,80 @@ public final class WinterPlugin extends JavaPlugin {
         try {
             if (!CoreApi.atLeast("0.65.0")) throw new IllegalStateException("Vystorm Core 0.65.0 or newer is required");
             core = CoreApi.api().orElseThrow();
-            core.admin().updates().spigot(this, 140367);
+            core.admin().updates().spigot(owner, 140367);
             saveDefaultConfig();
             // The file is registered without Core's full merge (a deleted mission goal must stay deleted), so the new
             // switches are written into an existing config.yml here, with their comments.
-            if (WinterSwitches.addMissing(this) > 0) reloadConfig();
+            if (WinterSwitches.addMissing(owner) > 0) reloadConfig();
             try {
-                core.settings().config().registerAll(this, () -> commandReload(getServer().getConsoleSender()), false);
+                core.settings().config().registerAll(owner, () -> commandReload(getServer().getConsoleSender()), false);
             } catch (RuntimeException configMenuUnavailable) {
                 getLogger().fine("Config menu unavailable: " + configMenuUnavailable);
             }
-            settings = WinterSettings.read(getConfig());
-            cold = ColdModel.Settings.read(getConfig());
-            reserve = WarmthReserve.Settings.read(getConfig());
-            calendarSettings = AdventCalendar.Settings.read(getConfig());
-            snowballSettings = SnowballDuels.Settings.read(getConfig());
-            switches = WinterSwitches.read(getConfig());
+            hubMode = HubMode.read(getConfig());
+            runtimeConfig = hubMode.apply(getConfig());
+            settings = WinterSettings.read(runtimeConfig());
+            for (String name : settings.worlds()) {
+                World world = getServer().getWorld(name);
+                if (world == null || world.getEnvironment() != World.Environment.NORMAL)
+                    getLogger().warning("Configured winter world is not a loaded overworld: " + name);
+            }
+            cold = ColdModel.Settings.read(runtimeConfig());
+            reserve = WarmthReserve.Settings.read(runtimeConfig());
+            calendarSettings = AdventCalendar.Settings.read(runtimeConfig());
+            snowballSettings = SnowballDuels.Settings.read(runtimeConfig());
+            switches = WinterSwitches.read(runtimeConfig());
             try {
                 int fixed = LangMigration.migrateFolder(core.data().files(), getDataFolder().toPath().resolve("lang"));
                 if (fixed > 0) getLogger().info("Updated placeholders in " + fixed + " language file(s); backups end in .bak-1.2");
             } catch (java.io.IOException failure) {
                 getLogger().warning("Could not update language placeholders: " + failure);
             }
-            lang = core.lang().register(this);
+            lang = core.lang().register(owner);
             flags = WinterFlags.register(CoreApi.has(CoreApi.Capability.AREA_FLAGS), this, core);
             describeSwitches();
             try {
-                if (on(WinterSwitches.Feature.TUTORIAL)) core.registerTutorial(this);
+                if (on(WinterSwitches.Feature.TUTORIAL)) core.registerTutorial(owner);
             } catch (RuntimeException noTutorial) {
                 getLogger().fine("Tutorial not registered: " + noTutorial);
             }
-            gifts = core.loot().pouches().open(this, core, "winter");
+            gifts = core.loot().pouches().open(owner, core, "winter");
             state = new WinterState(getDataFolder().toPath().resolve("state.json"), core.data().files());
             legacyJournal = LegacyJournal.open(getDataFolder().toPath().resolve("blocks.jsonl"));
-            ChunkRecordStorage chunkData = WinterTerrain.chunkStorage(this);
+            ChunkRecordStorage chunkData = WinterTerrain.chunkStorage(owner);
             journal = new TrackedBlocks(chunkData, legacyJournal, session(), message -> getLogger().warning(message));
             if (legacyJournal != null) getLogger().info("Moving " + legacyJournal.size() + " positions of the old journal blocks.jsonl into their chunks as the chunks load; the original file is kept as blocks.jsonl" + LegacyJournal.BACKUP_SUFFIX);
-            zones = new at.vystorm.winter.world.SnowZones(getDataFolder().toPath().resolve("spots.yml"), core.data().files());
-            building = new WinterBuilding(this, core, new at.vystorm.winter.world.BuildAreas(System::currentTimeMillis));
-            zones.areas(building.areas());
+            if (hubMode.allows("season-spots") || hubMode.allows("build-mode"))
+                zones = new at.vystorm.winter.world.SnowZones(getDataFolder().toPath().resolve("spots.yml"), core.data().files());
+            if (hubMode.allows("build-mode")) {
+                building = new WinterBuilding(this, core, new at.vystorm.winter.world.BuildAreas(System::currentTimeMillis));
+                zones.areas(building.areas());
+            }
+            blizzards = new at.vystorm.winter.world.BlizzardZones(getDataFolder().toPath().resolve("blizzards.yml"), core.data().files());
+            if (zones != null) zones.extra((w, x, z) -> on(WinterSwitches.Feature.BLIZZARD_ZONES) && blizzards.coversColumn(w, x, z));
+            locals = new at.vystorm.winter.season.LocalSeasons(id -> { World w = Bukkit.getWorld(id); return w == null ? id.toString() : w.getName(); });
             configureZones();
-            snowfall = new at.vystorm.winter.world.Snowfall(this, new at.vystorm.winter.world.Snowfall.Host() {
+            syncBlizzardRegions();
+            snowfall = new at.vystorm.winter.world.Snowfall(owner, new at.vystorm.winter.world.Snowfall.Host() {
+                public boolean managed(World world) { return settings.includes(world); }
                 public boolean winterActive(World world) {
                     return controls(world);
                 }
                 public boolean insideSpots(UUID world, double x, double z) {
-                    return zones == null || zones.insideSpots(world, x, z);
+                    // 1.32.0: and it is winter at this place (a spot or world with another season gets no flakes)
+                    if (zones != null && !zones.insideSpots(world, x, z)) return false;
+                    World w = Bukkit.getWorld(world);
+                    return w == null || localColumn(w, x, z).winter();
                 }
             }, core.settings().prefs());
-            snowfall.configure(at.vystorm.winter.world.Snowfall.Settings.read(getConfig()));
+            snowfall.configure(at.vystorm.winter.world.Snowfall.Settings.read(runtimeConfig()));
             getServer().getPluginManager().registerEvents(new org.bukkit.event.Listener() {
                 @org.bukkit.event.EventHandler public void quit(org.bukkit.event.player.PlayerQuitEvent event) {
                     snowfall.forget(event.getPlayer().getUniqueId());
+                }
+            }, owner);
+            if (building != null) getServer().getPluginManager().registerEvents(new org.bukkit.event.Listener() {
+                @org.bukkit.event.EventHandler public void quit(org.bukkit.event.player.PlayerQuitEvent event) {
                     building.left(event.getPlayer());
                 }
                 /** Water a player pours keeps its halo, so no ice forms in it for a while (1.28.0). */
@@ -126,19 +190,26 @@ public final class WinterPlugin extends JavaPlugin {
                 public void bucket(org.bukkit.event.player.PlayerBucketEmptyEvent event) {
                     if (!failed) building.bucket(event.getPlayer(), event.getBlockClicked().getRelative(event.getBlockFace()));
                 }
-            }, this);
+            }, owner);
             terrain = new WinterTerrain(this, journal, chunkData, core.area());
-            weather = new WinterWeather(this, core.packages().clientBiomes());
-            storms = new at.vystorm.winter.world.WinterStorms(this);
+            if (hubMode.allows("weather")) weather = new WinterWeather(this, core.packages().clientBiomes());
+            if (hubMode.allows("storms")) storms = new at.vystorm.winter.world.WinterStorms(this);
+            blizzardEffects = new at.vystorm.winter.world.BlizzardEffects(this);
+            seasonMenus = new SeasonMenus(this, core);
             refresh();
-            events = new WinterEvents(this, core);
-            coldLoop = new WinterCold(this, core.compat().platform());
-            missions = new CommunityMissions(this, new MissionStore(getDataFolder().toPath().resolve("community-missions.json"), core.data().files()), CommunityMissions.Settings.read(getConfig()));
-            getServer().getPluginManager().registerEvents(missions, this);
+            if (hubMode.allows("world-events") || hubMode.allows("spawns")) events = new WinterEvents(this, core, hubMode.allows("world-events"));
+            if (hubMode.allows("cold")) coldLoop = new WinterCold(this, core.compat().platform());
+            if (hubMode.allows("community-missions")) {
+                missions = new CommunityMissions(this, new MissionStore(getDataFolder().toPath().resolve("community-missions.json"), core.data().files()), CommunityMissions.Settings.read(runtimeConfig()));
+                getServer().getPluginManager().registerEvents(missions, owner);
+            }
             calendarStore = new CalendarStore(getDataFolder().toPath().resolve("calendar.json"), core.data().files());
-            lamps = new at.vystorm.winter.world.WinterLamps(this, new at.vystorm.winter.storage.LampStore(getDataFolder().toPath().resolve("lamps.json"), core.data().files()));
-            getServer().getPluginManager().registerEvents(lamps, this);
-            lamps.handleBlockEvents(core.priority().stages());
+            if (hubMode.allows("lamps")) {
+                lamps = new at.vystorm.winter.world.WinterLamps(this, new at.vystorm.winter.storage.LampStore(getDataFolder().toPath().resolve("lamps.json"), core.data().files()));
+                getServer().getPluginManager().registerEvents(lamps, owner);
+                lamps.handleBlockEvents(core.priority().stages());
+            }
+            lists = new WinterLists(this, core);
             adminMenu = new WinterAdminMenu(this, core);
             calendar = new CalendarMenu(this, core);
             playerMenu = new WinterPlayerMenu(this, core);
@@ -149,72 +220,82 @@ public final class WinterPlugin extends JavaPlugin {
             }
             calendar.register();
             playerMenu.register();
-            snowball = new SnowballFight(this, new SnowballScores(getDataFolder().toPath().resolve("snowball.json"), core.data().files()), core);
-            snowball.registerPlayerMenu();
+            if (hubMode.allows("snowball-fight")) {
+                snowball = new SnowballFight(this, new SnowballScores(getDataFolder().toPath().resolve("snowball.json"), core.data().files()), core);
+                snowball.registerPlayerMenu();
+                getServer().getPluginManager().registerEvents(snowball, owner);
+                snowball.handleDamageEvents(core.priority().stages());
+            }
             at.vystorm.winter.world.WinterListeners blockAndWorldListeners = new WinterListeners(this, terrain);
-            getServer().getPluginManager().registerEvents(blockAndWorldListeners, this);
+            getServer().getPluginManager().registerEvents(blockAndWorldListeners, owner);
+            if (weather != null) getServer().getPluginManager().registerEvents(blockAndWorldListeners.weatherListener(), owner);
+            if (coldLoop != null || missions != null)
+                getServer().getPluginManager().registerEvents(blockAndWorldListeners.mealListener(), owner);
+            if (coldLoop != null) getServer().getPluginManager().registerEvents(blockAndWorldListeners.coldQuitListener(), owner);
             blockAndWorldListeners.handleBlockEvents(core.priority().stages());
             blockAndWorldListeners.handleTerrainEvents(core.priority().stages());
-            Throwable noEditEvents = editAware(CoreApi.has("blocks-edited-event"), () -> at.vystorm.winter.world.EditAware.register(this, core, terrain));
+            blockAndWorldListeners.handleChangeEvents(core.priority().stages());
+            Throwable noEditEvents = editAware(CoreApi.has("blocks-edited-event"), () -> at.vystorm.winter.world.EditAware.register(owner, core, terrain));
             if (noEditEvents != null) getLogger().warning("Bulk edits of other plugins are not followed: " + noEditEvents);
-            getServer().getPluginManager().registerEvents(snowball, this);
-            snowball.handleDamageEvents(core.priority().stages());
-            getServer().getPluginManager().registerEvents(calendar, this);
-            sledRuns = new at.vystorm.winter.storage.SledRuns(getDataFolder().toPath().resolve("sledruns.json"), core.data().files());
-            getServer().getPluginManager().registerEvents(new at.vystorm.winter.world.Sledding(this, new at.vystorm.winter.world.Sledding.Host() {
-                public WinterFlags flags() { return WinterPlugin.this.flags; }
-                public at.vystorm.winter.world.Sledding.Options sleddingOptions() {
-                    return WinterPlugin.this.sleddingOptions();
-                }
-                public at.vystorm.winter.storage.SledRuns sledRuns() {
-                    return sledRuns;
-                }
-                public void sledMessage(Player player, String key, Object... placeholders) {
-                    lang.send(player, key, placeholders);
-                }
-            }), this);
+            getServer().getPluginManager().registerEvents(calendar, owner);
+            if (hubMode.allows("sledding")) {
+                sledRuns = new at.vystorm.winter.storage.SledRuns(getDataFolder().toPath().resolve("sledruns.json"), core.data().files());
+                getServer().getPluginManager().registerEvents(new at.vystorm.winter.world.Sledding(owner, new at.vystorm.winter.world.Sledding.Host() {
+                    public WinterFlags flags() { return WinterPlugin.this.flags; }
+                    public at.vystorm.winter.world.Sledding.Options sleddingOptions() {
+                        return WinterPlugin.this.sleddingOptions();
+                    }
+                    public at.vystorm.winter.storage.SledRuns sledRuns() {
+                        return sledRuns;
+                    }
+                    public void sledMessage(Player player, String key, Object... placeholders) {
+                        lang.send(player, key, placeholders);
+                    }
+                }), owner);
+            }
             try {
-                WinterPlaceholders.register(core.placeholders(), this, lang, placeholderSource());
+                WinterPlaceholders.register(core.placeholders(), owner, lang, placeholderSource());
             } catch (RuntimeException unavailable) {
                 getLogger().warning("Placeholders not registered: " + unavailable);
             }
-            rankingsReady = true;
-            applyRankings();
-            core.command().register(this, lang, commandSpec(this));
+            rankingsReady = hubMode.allows("rankings");
+            if (rankingsReady) applyRankings();
+            core.command().register(owner, lang, commandSpec(this));
             for (World world : getServer().getWorlds()) for (Chunk chunk : world.getLoadedChunks()) terrain.load(chunk);
-            tasks = core.tasks().of(this, "WinterIsComing");
+            tasks = core.tasks().of(owner, "WinterIsComing");
             startTasks();
             getLogger().info("WinterIsComing ready: " + season.phase() + ", tracked positions in loaded chunks=" + journal.size()
                     + (legacyJournal == null ? "" : ", waiting in the old journal=" + journal.legacyPending()));
         } catch (Exception | LinkageError failure) {
             getLogger().log(Level.SEVERE, "WinterIsComing could not start safely", failure);
-            getServer().getPluginManager().disablePlugin(this);
+            getServer().getPluginManager().disablePlugin(owner);
         }
     }
     private void startTasks() {
         tasks.timer(1, 1, () -> {
             if (!failed) terrain.cycle();
+            // Permanent blizzard zones (1.32.0) on the same timer, every PERIOD_TICKS ticks
+            if (!failed && blizzardEffects != null && ++blizzardTicks % at.vystorm.winter.world.BlizzardEffects.PERIOD_TICKS == 0
+                    && on(WinterSwitches.Feature.BLIZZARD_ZONES)) blizzardEffects.tick();
         });
-        tasks.timer(5, 10, () -> coldLoop.tick());
-        tasks.timer(3, 20, this::tickBuilding);
+        if (coldLoop != null) tasks.timer(5, 10, () -> coldLoop.tick());
+        if (building != null) tasks.timer(3, 20, this::tickBuilding);
         tasks.timer(1, 20, () -> {
             if (!failed) {
                 refresh();
-                storms.tick();
-                weather.tick();
-                if (seconds++%30 == 0) events.tick();
+                if (storms != null) storms.tick();
+                if (weather != null) weather.tick();
+                if (events != null && hubMode.allows("world-events") && seconds++%30 == 0) events.tick();
                 celebration();
-                snowball.tick();
+                if (snowball != null) snowball.tick();
             }
         });
         tasks.timer(9, at.vystorm.winter.world.Snowfall.PERIOD_TICKS, () -> {
             if (!failed) snowfall.tick(Bukkit.getOnlinePlayers());
         });
-        tasks.timer(600, 600, () -> snowball.save());
-        tasks.timer(1200, 1200, () -> {
-            if (legacyJournal != null) legacyJournal.saveLater();
-        });
-        tasks.timer(7, lamps.periodTicks(), () -> {
+        if (snowball != null) tasks.timer(600, 600, () -> snowball.save());
+        if (legacyJournal != null) tasks.timer(1200, 1200, legacyJournal::saveLater);
+        if (lamps != null) tasks.timer(7, lamps.periodTicks(), () -> {
             if (!failed) lamps.tick();
         });
     }
@@ -271,10 +352,12 @@ public final class WinterPlugin extends JavaPlugin {
             for (String path : WinterSwitches.allPaths()) {
                 String label = lang.ref(WinterSwitches.labelKey(path));
                 String description = lang.ref(WinterSwitches.descriptionKey(path));
-                if (WinterSwitches.DECLARED.contains(path)) config.feature(this, path, label, description);
-                else config.label(this, path, label, description);
+                if (WinterSwitches.DECLARED.contains(path)) config.feature(owner, path, label, description);
+                else config.label(owner, path, label, description);
             }
-            config.activation(this, "tutorial.enabled", Vystorm.vystorm_core._uiMethods.settings.SettingPolicy.Activation.RESTART);
+            for (String path : List.of("hub-mode.enabled", "hub-mode.keep"))
+                config.activation(owner, path, Vystorm.vystorm_core._uiMethods.settings.SettingPolicy.Activation.RESTART);
+            config.activation(owner, "tutorial.enabled", Vystorm.vystorm_core._uiMethods.settings.SettingPolicy.Activation.RELOAD);
         } catch (RuntimeException | LinkageError unavailable) {
             getLogger().fine("Feature switch descriptions unavailable: " + unavailable);
         }
@@ -318,10 +401,11 @@ public final class WinterPlugin extends JavaPlugin {
         return zones;
     }
     void configureZones() {
-        if (zones != null) zones.configure(on(WinterSwitches.Feature.SPOTS) && getConfig().getBoolean("season-spots.only-inside", true));
+        if (zones != null) zones.configure(on(WinterSwitches.Feature.SPOTS) && runtimeConfig().getBoolean("season-spots.only-inside", true));
+        configureLocals();
         if (building != null) {
             var areas = building.areas();
-            areas.configure(at.vystorm.winter.world.BuildAreas.Settings.read(getConfig(), switches().on(WinterSwitches.Feature.BUILD_HALO)));
+            areas.configure(at.vystorm.winter.world.BuildAreas.Settings.read(runtimeConfig(), switches().on(WinterSwitches.Feature.BUILD_HALO)));
             if (!building.enabled()) {
                 areas.clear();
                 if (terrain != null) terrain.sweep().clear();
@@ -366,12 +450,12 @@ public final class WinterPlugin extends JavaPlugin {
         lang.send(player, snowfall.toggle(player) ? "snowfall-on" : "snowfall-off");
     }
     void commandSpot(org.bukkit.command.CommandSender sender, String action, String name, Integer radius) {
-        if (off(sender, on(WinterSwitches.Feature.SPOTS))) return;
+        if (!admin(sender) || off(sender, on(WinterSwitches.Feature.SPOTS))) return;
         try {
             switch (action) {
                 case "add" -> {
                     if (!(sender instanceof Player player)) {
-                        lang.send(sender, "player-only");
+                        lang.send(sender, "sled.players-only");
                         return;
                     }
                     String key = name.toLowerCase(java.util.Locale.ROOT);
@@ -380,23 +464,68 @@ public final class WinterPlugin extends JavaPlugin {
                         return;
                     }
                     int r = Math.max(8, Math.min(2000, radius == null ? 64 : radius));
-                    zones.add(key, new at.vystorm.winter.world.SnowZones.Spot(player.getWorld().getUID(), player.getLocation().getBlockX(), player.getLocation().getBlockZ(), r));
-                    lang.send(sender, "spot-added", "name", key, "radius", r);
-                    if (terrain != null) terrain.prioritize(player.getWorld().getUID(), 0, 0, -1);
+                    var spot = new SnowZones.Spot(player.getWorld().getUID(), player.getLocation().getBlockX(), player.getLocation().getBlockZ(), r);
+                    editSpot(sender, key, spot);
                 }
-                case "remove" -> lang.send(sender, zones.remove(name.toLowerCase(java.util.Locale.ROOT)) ? "spot-removed" : "spot-missing", "name", name);
+                case "remove" -> editSpot(sender, name.toLowerCase(Locale.ROOT), null);
                 default -> {
                     if (zones.spots().isEmpty()) {
                         lang.send(sender, "spot-none");
                         return;
                     }
-                    lang.send(sender, "spot-list", "spots", String.join(", ", zones.spots().entrySet().stream().map(e -> e.getKey() + " (" + e.getValue().x() + ", " + e.getValue().z() + ", r" + e.getValue().radius() + ")").toList()));
+                    lang.send(sender, "spot-list", "spots", String.join(", ", zones.spots().entrySet().stream().map(e -> e.getKey() + " (" + spotLocation(e.getValue()) + ")").toList()));
                 }
             }
-        } catch (java.io.IOException failure) {
+        } catch (RuntimeException failure) {
             storageFailure(failure);
         }
     }
+
+    private static String worldName(UUID id) { World w = Bukkit.getWorld(id); return w == null ? id.toString() : w.getName(); }
+
+    static String spotLocation(SnowZones.Spot spot) {
+        World world = Bukkit.getWorld(spot.world());
+        return (world == null ? spot.world().toString() : world.getName()) + " " + spot.x() + ", " + spot.z() + ", r" + spot.radius();
+    }
+
+    private void editSpot(CommandSender sender, String key, SnowZones.Spot replacement) {
+        var previous = zones.spots().get(key);
+        if (previous == null && replacement == null) {
+            lang.send(sender, "spot-missing", "name", key);
+            return;
+        }
+        var snapshot = Map.copyOf(zones.spots());
+        Runnable apply = () -> {
+            if (!admin(sender) || off(sender, on(WinterSwitches.Feature.SPOTS))) return;
+            if (!snapshot.equals(zones.spots())) { lang.send(sender, "panel-unavailable"); return; }
+            try {
+                if (replacement == null) {
+                    zones.remove(key);
+                    lang.send(sender, "spot-removed", "name", key);
+                } else {
+                    zones.add(key, replacement);
+                    lang.send(sender, "spot-added", "name", key, "radius", replacement.radius());
+                }
+                if (terrain != null) {
+                    if (previous != null) terrain.prioritize(previous.world(), 0, 0, -1);
+                    if (replacement != null) terrain.prioritize(replacement.world(), 0, 0, -1);
+                }
+            } catch (java.io.IOException failure) { storageFailure(failure); }
+        };
+        List<String> details = new ArrayList<>();
+        if (previous != null) details.add(lang.plain(sender, replacement == null ? "spot-confirm-remove" : "spot-confirm-replace",
+                "spot", key, "old", spotLocation(previous), "new", replacement == null ? "" : spotLocation(replacement)));
+        if (sender instanceof Player && settings != null && getConfig().getBoolean("season-spots.only-inside", true)) {
+            if (previous != null && settings.worlds().contains(worldName(previous.world())) && (replacement == null || !previous.world().equals(replacement.world()))
+                    && snapshot.values().stream().filter(s -> s.world().equals(previous.world())).count() == 1)
+                details.add(lang.plain(sender, "spot-last", "world", worldName(previous.world())));
+            if (replacement != null && settings.worlds().contains(worldName(replacement.world())) && snapshot.values().stream().noneMatch(s -> s.world().equals(replacement.world())))
+                details.add(lang.plain(sender, "spot-first", "world", worldName(replacement.world())));
+        }
+        if (details.isEmpty()) apply.run();
+        else confirmAdmin(sender, String.join(" ", details), apply);
+    }
+
     public WinterState state() {
         return state;
     }
@@ -431,8 +560,8 @@ public final class WinterPlugin extends JavaPlugin {
     private SeasonClock clockCache;
     private String clockKey;
     public SeasonClock clock() {
-        boolean enabled = getConfig().getBoolean("seasons.enabled", false);
-        String mode = getConfig().getString("seasons.mode", "real"), start = getConfig().getString("seasons.start", "2026-01-05");
+        boolean enabled = runtimeConfig().getBoolean("seasons.enabled", false);
+        String mode = runtimeConfig().getString("seasons.mode", "real"), start = runtimeConfig().getString("seasons.start", "2026-01-05");
         String key = enabled + "|" + mode + "|" + start;
         if (clockCache == null || !key.equals(clockKey)) {
             clockCache = new SeasonClock(enabled, SeasonClock.Mode.parse(mode), SeasonClock.anchor(start));
@@ -446,7 +575,8 @@ public final class WinterPlugin extends JavaPlugin {
     /** Admin menu: jumps to the first day of the following season. */
     void nextSeason(Player player) {
         LocalDate today = date();
-        commandSetDate(player, clock().next(today, season.intensity() > 0, settings.calendar().nextStart(today)).toString());
+        LocalDate next = clock().next(today, season.intensity() > 0, settings.calendar().nextStart(today));
+        if (!setDate(player, next.toString())) return;
         lang.send(player, "season-now", "season", lang.text(player, "season-name-" + seasonNow().season().name().toLowerCase(java.util.Locale.ROOT)));
     }
     String phaseName() {
@@ -458,8 +588,9 @@ public final class WinterPlugin extends JavaPlugin {
     long strengthPercent() {
         return Math.round(season.intensity() * 100);
     }
+    boolean hasOverride() { return state != null && (state.data().manualDate != null || state.data().thaw); }
     boolean manualDate() {
-        return state.data().manualDate != null;
+        return state != null && state.data().manualDate != null;
     }
     public SnowballDuels.Settings snowballSettings() {
         return snowballSettings;
@@ -503,7 +634,9 @@ public final class WinterPlugin extends JavaPlugin {
         return generation;
     }
     public boolean controls(World world) {
-        return !failed && settings.includes(world) && season.intensity() > 0 && !state.data().thaw;
+        if (failed || !settings.includes(world) || state.data().thaw) return false;
+        // 1.32.0: winter anywhere in the world (its own season, a spot with own settings, a blizzard zone)
+        return locals == null ? season.intensity() > 0 : locals.winterSomewhere(world.getUID());
     }
     /** True while the plugin lets it snow where this player is (the cold counts it as snowfall). */
     public boolean snowingAt(Player player) {
@@ -512,7 +645,127 @@ public final class WinterPlugin extends JavaPlugin {
     /** The visible winter at a player (weather, snow colours, storms, cold): {@link #controls} and inside the spots, if they limit the world. */
     public boolean winterAt(Player player) {
         Location where = player.getLocation();
-        return SnowZones.winterAt(controls(player.getWorld()), zones, player.getWorld().getUID(), where.getX(), where.getZ());
+        return SnowZones.winterAt(controls(player.getWorld()), zones, player.getWorld().getUID(), where.getX(), where.getZ())
+                && localAt(where).winter();
+    }
+
+    // ---- season per world and spot, permanent blizzard zones (1.32.0) -----------------------------------------------
+
+    private at.vystorm.winter.season.LocalSeasons locals;
+    private at.vystorm.winter.world.BlizzardZones blizzards;
+    private at.vystorm.winter.world.BlizzardEffects blizzardEffects;
+    private SeasonMenus seasonMenus;
+    private int blizzardTicks;
+
+    /** The seasons of all places; null before the start. */
+    public at.vystorm.winter.season.LocalSeasons locals() { return locals; }
+    /** Permanent blizzard zones while their switch is on, else null. */
+    public at.vystorm.winter.world.BlizzardZones blizzards() { return on(WinterSwitches.Feature.BLIZZARD_ZONES) ? blizzards : null; }
+    /** The zones also while their switch is off (menus and commands answer the off message themselves). */
+    at.vystorm.winter.world.BlizzardZones blizzardStore() { return blizzards; }
+    SeasonMenus seasonMenus() { return seasonMenus; }
+
+    /** Reads the season settings of the worlds and hands the places to the season lookup (start and reload). */
+    void configureLocals() {
+        if (locals == null) return;
+        var clock = clock();
+        Map<String, at.vystorm.winter.season.SeasonRules.Rule> worlds = new HashMap<>();
+        var section = runtimeConfig().getConfigurationSection("seasons.worlds");
+        if (section != null) for (String name : section.getKeys(false)) {
+            var own = section.getConfigurationSection(name);
+            if (own == null) continue;
+            var rule = at.vystorm.winter.season.SeasonRules.Rule.read(own.getValues(false));
+            if (!rule.isEmpty()) worlds.put(name, rule);
+        }
+        locals.configure(at.vystorm.winter.season.SeasonRules.global(clock.enabled(), clock.mode()), worlds, settings.calendar(), clock.anchor());
+        locals.places(on(WinterSwitches.Feature.SPOTS) ? zones : null, blizzards());
+        if (state != null) locals.day(date());
+    }
+
+    /** Changes whenever a place's season may have changed (for the terrain's done chunks). */
+    public long localsRevision() { return locals == null ? 0 : locals.revision(); }
+
+    private at.vystorm.winter.season.SeasonRules.Local fromGlobal() {
+        double intensity = season == null ? 0 : season.intensity();
+        var now = season == null || state == null ? new SeasonClock.Now(SeasonClock.Season.WINTER, 0.5) : seasonNow();
+        return new at.vystorm.winter.season.SeasonRules.Local(now.season(), now.progress(), intensity, season == null ? "OFF" : season.phase(),
+                clock().enabled(), intensity, true, 1);
+    }
+    private static final at.vystorm.winter.season.SeasonRules.Local THAWING =
+            new at.vystorm.winter.season.SeasonRules.Local(SeasonClock.Season.WINTER, 1, 0, "THAW", false, 0, false, 0);
+
+    /** The season of a ground column (blizzard zones at any height); a forced thaw is no winter anywhere. */
+    public at.vystorm.winter.season.SeasonRules.Local localColumn(World world, double x, double z) {
+        if (state != null && state.data().thaw) return THAWING;
+        return locals == null ? fromGlobal() : locals.column(world.getUID(), x, z);
+    }
+
+    /** The season at a position. */
+    public at.vystorm.winter.season.SeasonRules.Local localAt(Location where) {
+        if (state != null && state.data().thaw) return THAWING;
+        if (locals == null || where.getWorld() == null) return fromGlobal();
+        return locals.at(where.getWorld().getUID(), where.getX(), where.getY(), where.getZ());
+    }
+
+    /** A place without winter (a spot or world with another season) although its world's winter is active (1.32.0). */
+    public boolean noWinterAt(Player player) {
+        return locals != null && !localAt(player.getLocation()).winter();
+    }
+
+    /** The blizzard zone a player stands in, if any (switch on, no forced thaw). */
+    public Optional<at.vystorm.winter.world.BlizzardZones.Zone> blizzardAt(Player player) {
+        var zones = blizzards();
+        if (zones == null || state != null && state.data().thaw) return Optional.empty();
+        Location at = player.getLocation();
+        return zones.at(player.getWorld().getUID(), at.getX(), at.getY(), at.getZ()).map(Map.Entry::getValue);
+    }
+
+    /** Winter somewhere in the world (terrain frost and snow passes). */
+    public boolean winterSomewhere(World world) {
+        return world != null && (locals == null ? season.intensity() > 0 : locals.winterSomewhere(world.getUID()));
+    }
+    /** Snow or plants have work somewhere in the world. */
+    public boolean workSomewhere(World world) {
+        return world != null && (locals == null ? season.intensity() > 0 || clock().enabled() : locals.workSomewhere(world.getUID()));
+    }
+    /** The year-round plants grow somewhere in the world. */
+    public boolean plantsSomewhere(World world) {
+        return world != null && (locals == null ? clock().enabled() && season.intensity() <= 0 : locals.plantsSomewhere(world.getUID()));
+    }
+    /** Winter strength of the world itself and its spots: drives its weather and storms. */
+    public double worldIntensity(World world) {
+        return locals == null ? season.intensity() : locals.worldIntensity(world.getUID());
+    }
+    /** The phase of the world's own season (OFF, FROST, WINTER, THAW). */
+    public String worldPhase(World world) {
+        return locals == null ? season.phase() : locals.world(world.getUID()).phase();
+    }
+    /** True when only some spots or blizzard zones of the world have winter, not the world itself (weather view). */
+    public boolean islandsOnly(World world) {
+        return locals != null && locals.islandsOnly(world.getUID());
+    }
+
+    /**
+     * A blizzard zone as a Core region: a cylinder of kind {@code winter-blizzard}. It opts in to Winter's own snow with
+     * the region flag ({@code protection.region-flag}), or Winter would treat it like any protected Core region and keep
+     * it snow-free.
+     */
+    static Vystorm.vystorm_core.region.Region blizzardRegion(String name, at.vystorm.winter.world.BlizzardZones.Zone z, String owner, String flag) {
+        return Vystorm.vystorm_core.region.Region.of(at.vystorm.winter.world.BlizzardZones.REGION_KIND, name,
+                        new Vystorm.vystorm_core.region.RegionShape.Cylinder(z.world(), z.x(), z.z(), z.radius(), z.minY(), z.maxY()))
+                .withOwner(owner).withAttributes(Map.of("name", name)).withFlags(Map.of(flag, true));
+    }
+
+    /** Announces the blizzard zones to Core's region service (kind winter-blizzard) so other plugins and /vregion see them. */
+    void syncBlizzardRegions() {
+        if (core == null || blizzards == null) return;
+        try {
+            List<Vystorm.vystorm_core.region.Region> regions = new ArrayList<>();
+            if (on(WinterSwitches.Feature.BLIZZARD_ZONES)) blizzards.zones().forEach((name, z) -> regions.add(blizzardRegion(name, z, getName(), settings.regionFlag())));
+            core.area().regions().sync(owner, at.vystorm.winter.world.BlizzardZones.REGION_KIND, regions);
+        } catch (RuntimeException | LinkageError unavailable) {
+            getLogger().fine("Blizzard zones not announced to Core regions: " + unavailable);
+        }
     }
     public LocalDate date() {
         return state.data().manualDate == null ? LocalDate.now(settings.zone()) : LocalDate.parse(state.data().manualDate);
@@ -529,6 +782,7 @@ public final class WinterPlugin extends JavaPlugin {
         if (state.data().thaw) next = new SeasonCalendar.State(0, "THAW", next.seasonYear(), next.holiday(), next.adventWeek());
         season = next;
         holiday = holidayFor(date, next);
+        if (locals != null) locals.day(date);
         revision++;
         Set<UUID> ids = new HashSet<>();
         for (World world : Bukkit.getWorlds()) if (controls(world)) ids.add(world.getUID());
@@ -567,7 +821,7 @@ public final class WinterPlugin extends JavaPlugin {
     }
     /** The chat countdown runs in the last ten seconds of December, unless {@code holidays.countdown.enabled} is false. */
     static boolean countdownShown(long remaining, int month, boolean switchOn) {
-        return switchOn && remaining >= 0 && remaining <= 10 && month == 12;
+        return switchOn && remaining >= 1 && remaining <= 10 && month == 12;
     }
     private void celebration() {
         ZonedDateTime now = ZonedDateTime.now(settings.zone());
@@ -575,9 +829,9 @@ public final class WinterPlugin extends JavaPlugin {
         previousClock = now;
         if (previous == null || state.data().manualDate != null || !settings.newYear()) return;
         ZonedDateTime midnight = LocalDate.of(now.getYear() + (now.getMonthValue() == 12 ? 1 : 0), 1, 1).atStartOfDay(settings.zone());
-        long remaining = Duration.between(now, midnight).getSeconds();
+        long remaining = Duration.between(now.withNano(0), midnight).getSeconds();
         if (countdownShown(remaining, now.getMonthValue(), on(WinterSwitches.Feature.COUNTDOWN)))
-            for (Player player : Bukkit.getOnlinePlayers()) if (settings.includes(player.getWorld())) lang.send(player, "countdown", "seconds", remaining + 1);
+            for (Player player : Bukkit.getOnlinePlayers()) if (settings.includes(player.getWorld())) lang.actionBar(player, "countdown", "seconds", remaining);
         boolean celebrate = false;
         if (HolidayRules.crossedNewYear(previous, now)) {
             try {
@@ -611,44 +865,77 @@ public final class WinterPlugin extends JavaPlugin {
         // completion, so a switch changed with /winter reload applies at once; the command still answers the off message.
         // Each node is gated on its OWN switch only: Core does not run a hidden node at all, so duel, surrender and sled
         // stay listed when only snowball fights or sledding are off, and then answer which switch they need.
-        return Vystorm.vystorm_core.commands.CommandSpec.command("winter")
+        return Vystorm.vystorm_core.commands.CommandSpec.command("winter").aliases("vwinter")
                 .executes(ctx -> p.commandRoot(ctx.sender()))
-                .sub("status", s -> s.executes(ctx -> p.commandStatus(ctx.sender())))
-                .sub("missions", s -> hide(p, s, sw -> sw.on("community-missions.enabled")).permission("winter.missions").playerOnly().executes(ctx -> p.guarded(ctx.sender(), () -> p.missions.show(ctx.player()))))
+                .sub("status", s -> s.executes(ctx -> p.commandStatus(ctx.sender()))
+                        .sub("damaged", l -> l.permission("winter.admin").executes(ctx -> p.damagedChunks(ctx.sender()))))
+                .sub("missions", s -> hide(p, s, sw -> sw.on("community-missions.enabled")).permission("winter.missions").playerOnly().executes(ctx -> p.commandMissions(ctx.player())))
                 .sub("warmth", s -> hide(p, s, sw -> sw.on("cold.enabled")).playerOnly().executes(ctx -> p.commandWarmth(ctx.player())))
                 .sub("preview", s -> hide(p, s, sw -> sw.on(WinterSwitches.Feature.DATE_TOOLS)).permission("winter.admin").arg(dateArg(p)).executes(ctx -> p.commandPreview(ctx.sender(), ctx.get("date"))))
                 .sub("setdate", s -> hide(p, s, sw -> sw.on(WinterSwitches.Feature.DATE_TOOLS)).permission("winter.admin").arg(dateArg(p)).executes(ctx -> p.commandSetDate(ctx.sender(), ctx.get("date"))))
-                .sub("resume", s -> hide(p, s, sw -> sw.on(WinterSwitches.Feature.DATE_TOOLS)).permission("winter.admin").executes(ctx -> p.commandResume(ctx.sender())))
+                .sub("resume", s -> hide(p, s, sw -> sw.on(WinterSwitches.Feature.DATE_TOOLS) || p.hasOverride()).permission("winter.admin").executes(ctx -> p.commandResume(ctx.sender())))
                 .sub("thaw", s -> s.permission("winter.admin").executes(ctx -> p.commandThaw(ctx.sender())))
                 .sub("admin", s -> hide(p, s, sw -> sw.on(WinterSwitches.Feature.ADMIN_MENU)).permission("winter.admin").playerOnly().executes(ctx -> p.commandAdmin(ctx.player())))
-                .sub("lamp", s -> hide(p, s, sw -> sw.on("lamps.enabled")).permission("winter.admin").playerOnly().executes(ctx -> p.guarded(ctx.sender(), () -> p.lamps.toggle(ctx.player()))))
+                .sub("lamp", s -> hide(p, s, sw -> sw.on("lamps.enabled")).permission("winter.admin").playerOnly().executes(ctx -> p.guarded(ctx.sender(), () -> p.lamps.toggle(ctx.player())))
+                        .sub("add", l -> l.executes(ctx -> p.guarded(ctx.sender(), () -> p.lamps.select(ctx.player(), true))))
+                        .sub("remove", l -> l.executes(ctx -> p.guarded(ctx.sender(), () -> p.lamps.select(ctx.player(), false)))))
                 .sub("reload", s -> s.permission("winter.admin").executes(ctx -> p.commandReload(ctx.sender())))
-                .sub("claim", s -> s.executes(ctx -> p.claim(ctx.sender())))
-                .sub("claims", s -> s.executes(ctx -> p.commandClaims(ctx.sender())))
+                .sub("claim", s -> s.playerOnly().visibleWhen(sender -> sender.hasPermission("winter.claim")).executes(ctx -> p.claim(ctx.sender())))
+                .sub("claims", s -> s.visibleWhen(sender -> sender.hasPermission(sender instanceof Player ? "winter.claim" : "winter.admin")).executes(ctx -> p.commandClaims(ctx.sender())))
                 .sub("calendar", s -> hide(p, s, sw -> sw.on("advent-calendar.enabled")).permission(CalendarMenu.PERMISSION).playerOnly().executes(ctx -> p.commandCalendar(ctx.player())))
-                .sub("snowball", s -> hide(p, s, sw -> sw.on("snowball-fight.enabled")).permission(SnowballFight.PERMISSION).playerOnly().executes(ctx -> p.commandSnowball(ctx.player())))
+                .sub("snowball", s -> hide(p, s, sw -> sw.on("snowball-fight.enabled")).permission(SnowballFight.PERMISSION).playerOnly().executes(ctx -> p.commandSnowball(ctx.player()))
+                        .sub("invites", l -> l.executes(ctx -> p.snowball.invitations(ctx.player()))))
                 .sub("duel", s -> hide(p, s, sw -> sw.on(WinterSwitches.Feature.DUELS)).permission(SnowballFight.PERMISSION).playerOnly()
                         .arg(Vystorm.vystorm_core.commands.Arg.word("player").suggests((ctx, prefix) -> {
                             Player player = ctx.player();
-                            return Bukkit.getOnlinePlayers().stream().filter(o -> o != player && player.canSee(o)).map(Player::getName).sorted().toList();
+                            if (p == null || p.snowball == null || player == null || !p.snowball.active(player)) return List.of();
+                            return Bukkit.getOnlinePlayers().stream().filter(o -> o != player && player.canSee(o) && p.snowball.active(o))
+                                    .map(Player::getName).sorted().toList();
                         }))
                         .executes(ctx -> p.commandDuel(ctx.player(), ctx.get("player"))))
                 .sub("surrender", s -> hide(p, s, sw -> sw.on(WinterSwitches.Feature.DUELS)).permission(SnowballFight.PERMISSION).playerOnly().executes(ctx -> p.commandSurrender(ctx.player())))
                 .sub("storm", s -> hide(p, s, sw -> sw.on("storms.enabled")).executes(ctx -> p.commandStorm(ctx.sender(), null))
-                        .sub("snowstorm", l -> l.permission("winter.admin").executes(ctx -> p.commandStorm(ctx.sender(), "snowstorm")))
-                        .sub("blizzard", l -> l.permission("winter.admin").executes(ctx -> p.commandStorm(ctx.sender(), "blizzard")))
-                        .sub("stop", l -> l.permission("winter.admin").executes(ctx -> p.commandStorm(ctx.sender(), "stop"))))
+                        .sub("effects", l -> l.playerOnly().permission("winter.snowfall").executes(ctx ->
+                                p.lang.send(ctx.player(), p.snowfall.toggle(ctx.player()) ? "storm-effects-full" : "storm-effects-reduced")))
+                        .sub("pause", l -> l.permission("winter.admin").arg(Vystorm.vystorm_core.commands.Arg.integer("minutes", 1, 1440))
+                                .arg(Vystorm.vystorm_core.commands.Arg.word("world").optional())
+                                .executes(ctx -> p.pauseWeather(ctx.sender(), ctx.get("minutes"), ctx.getOr("world", null))))
+                        .sub("snowstorm", l -> l.permission("winter.admin").arg(Vystorm.vystorm_core.commands.Arg.word("world").optional())
+                                .executes(ctx -> p.commandStorm(ctx.sender(), "snowstorm", ctx.getOr("world", null))))
+                        .sub("blizzard", l -> l.permission("winter.admin").arg(Vystorm.vystorm_core.commands.Arg.word("world").optional())
+                                .executes(ctx -> p.commandStorm(ctx.sender(), "blizzard", ctx.getOr("world", null))))
+                        .sub("stop", l -> l.permission("winter.admin").arg(Vystorm.vystorm_core.commands.Arg.word("world").optional())
+                                .executes(ctx -> p.commandStorm(ctx.sender(), "stop", ctx.getOr("world", null)))))
                 .sub("build", s -> hide(p, s, sw -> sw.on("build-mode.enabled")).permission("winter.build").playerOnly().executes(ctx -> p.commandBuild(ctx.player())))
                 .sub("snowfall", s -> hide(p, s, sw -> sw.on("snowfall.enabled")).permission("winter.snowfall").playerOnly().executes(ctx -> p.commandSnowfall(ctx.player())))
                 .sub("spot", s -> hide(p, s, sw -> sw.on(WinterSwitches.Feature.SPOTS)).permission("winter.admin").executes(ctx -> p.commandSpot(ctx.sender(), "list", null, null))
                         .sub("list", l -> l.executes(ctx -> p.commandSpot(ctx.sender(), "list", null, null)))
-                        .sub("add", l -> l.playerOnly().arg(Vystorm.vystorm_core.commands.Arg.word("spot")).arg(Vystorm.vystorm_core.commands.Arg.integer("radius", 8, 2000).optional())
+                        .sub("add", l -> l.playerOnly().arg(spotArg(p)).arg(Vystorm.vystorm_core.commands.Arg.integer("radius", 8, 2000).suggests((ctx, prefix) -> List.of("8", "64", "2000")).optional())
                                 .executes(ctx -> p.commandSpot(ctx.sender(), "add", ctx.get("spot"), ctx.<Integer>getOr("radius", null))))
-                        .sub("remove", l -> l.arg(Vystorm.vystorm_core.commands.Arg.word("spot").suggests((ctx, prefix) -> p.zones == null ? List.of() : List.copyOf(p.zones.spots().keySet()))).executes(ctx -> p.commandSpot(ctx.sender(), "remove", ctx.get("spot"), null))))
+                        .sub("remove", l -> l.arg(spotArg(p)).executes(ctx -> p.commandSpot(ctx.sender(), "remove", ctx.get("spot"), null))))
+                .sub("season", s -> s.permission("winter.admin").executes(ctx -> p.commandSeason(ctx.sender(), null, null, null, null))
+                        .sub("menu", l -> l.playerOnly().executes(ctx -> p.commandSeason(ctx.sender(), "menu", null, null, null)))
+                        .sub("world", l -> l.arg(worldArg()).arg(seasonKeyArg()).arg(seasonValueArg())
+                                .executes(ctx -> p.commandSeason(ctx.sender(), "world", ctx.get("world"), ctx.get("key"), ctx.get("value"))))
+                        .sub("spot", l -> l.arg(spotArg(p)).arg(seasonKeyArg()).arg(seasonValueArg())
+                                .executes(ctx -> p.commandSeason(ctx.sender(), "spot", ctx.get("spot"), ctx.get("key"), ctx.get("value")))))
+                .sub("blizzard", s -> hide(p, s, sw -> sw.on(WinterSwitches.Feature.BLIZZARD_ZONES)).permission("winter.admin")
+                        .executes(ctx -> p.commandBlizzard(ctx.sender(), "list", null, null, null))
+                        .sub("list", l -> l.executes(ctx -> p.commandBlizzard(ctx.sender(), "list", null, null, null)))
+                        .sub("menu", l -> l.playerOnly().executes(ctx -> p.commandBlizzard(ctx.sender(), "menu", null, null, null)))
+                        .sub("add", l -> l.playerOnly().arg(blizzardArg(p)).arg(Vystorm.vystorm_core.commands.Arg.integer("radius", 4, 500).suggests((ctx, prefix) -> List.of("16", "32", "64")).optional())
+                                .executes(ctx -> p.commandBlizzard(ctx.sender(), "add", ctx.get("zone"), ctx.<Integer>getOr("radius", null) == null ? null : String.valueOf(ctx.<Integer>getOr("radius", null)), null)))
+                        .sub("remove", l -> l.arg(blizzardArg(p)).executes(ctx -> p.commandBlizzard(ctx.sender(), "remove", ctx.get("zone"), null, null)))
+                        .sub("set", l -> l.arg(blizzardArg(p)).arg(Vystorm.vystorm_core.commands.Arg.word("key").suggests((ctx, prefix) ->
+                                        Arrays.stream(at.vystorm.winter.world.BlizzardZones.Key.values()).map(at.vystorm.winter.world.BlizzardZones.Key::path).toList()))
+                                .arg(Vystorm.vystorm_core.commands.Arg.word("value").suggests((ctx, prefix) -> List.of("0", "0.5", "1", "100", "true", "false")))
+                                .executes(ctx -> p.commandBlizzard(ctx.sender(), "set", ctx.get("zone"), ctx.get("key"), ctx.get("value"))))
+                        .sub("preset", l -> l.arg(blizzardArg(p)).arg(Vystorm.vystorm_core.commands.Arg.word("preset").suggests((ctx, prefix) -> List.of("light", "strong", "extreme")))
+                                .executes(ctx -> p.commandBlizzard(ctx.sender(), "preset", ctx.get("zone"), ctx.get("preset"), null))))
                 .sub("sled", s -> hide(p, s, sw -> sw.on(WinterSwitches.Feature.SLED_RUNS)).permission("winter.sled").executes(ctx -> p.commandSled(ctx.sender(), "list", null))
                         .sub("list", l -> l.executes(ctx -> p.commandSled(ctx.sender(), "list", null)))
                         .sub("top", l -> l.arg(sledArg(p)).executes(ctx -> p.commandSled(ctx.sender(), "top", ctx.get("run"))))
-                        .sub("create", l -> l.permission("winter.admin").arg(Vystorm.vystorm_core.commands.Arg.word("run")).executes(ctx -> p.commandSled(ctx.sender(), "create", ctx.get("run"))))
+                        .sub("create", l -> l.permission("winter.admin").arg(sledArg(p)).executes(ctx -> p.commandSled(ctx.sender(), "create", ctx.get("run"))))
                         .sub("finish", l -> l.permission("winter.admin").arg(sledArg(p)).executes(ctx -> p.commandSled(ctx.sender(), "finish", ctx.get("run"))))
                         .sub("delete", l -> l.permission("winter.admin").arg(sledArg(p)).executes(ctx -> p.commandSled(ctx.sender(), "delete", ctx.get("run")))))
                 .build();
@@ -689,7 +976,7 @@ public final class WinterPlugin extends JavaPlugin {
     /** Offers or removes the rankings after the switches were read; nothing at all on a Core older than 0.67.0. */
     void applyRankings() {
         if (core == null) return;
-        Throwable refused = rankings(CoreApi.has("placeholder-rankings"), this, core::placeholders, hitsRanked(), winsRanked(),
+        Throwable refused = rankings(CoreApi.has("placeholder-rankings"), owner, core::placeholders, hitsRanked(), winsRanked(),
                 () -> snowball == null || season == null ? List.of() : snowball.scores().rows(snowball.season()),
                 key -> lang == null ? key : lang.ref(key));
         if (refused != null && !rankingsRefused) {
@@ -732,6 +1019,43 @@ public final class WinterPlugin extends JavaPlugin {
         if (off(player, on(WinterSwitches.Feature.ADMIN_MENU))) return;
         guarded(player, () -> adminMenu.open(player));
     }
+    private static Vystorm.vystorm_core.commands.Arg<String> spotArg(WinterPlugin p) {
+        return Vystorm.vystorm_core.commands.Arg.word("spot").suggests((ctx, prefix) ->
+                p == null || p.zones == null ? List.of() : List.copyOf(p.zones.spots().keySet()));
+    }
+    private static Vystorm.vystorm_core.commands.Arg<String> blizzardArg(WinterPlugin p) {
+        return Vystorm.vystorm_core.commands.Arg.word("zone").suggests((ctx, prefix) ->
+                p == null || p.blizzards == null ? List.of() : List.copyOf(p.blizzards.zones().keySet()));
+    }
+    private static Vystorm.vystorm_core.commands.Arg<String> worldArg() {
+        return Vystorm.vystorm_core.commands.Arg.word("world").suggests((ctx, prefix) -> Bukkit.getWorlds().stream()
+                .filter(w -> w.getEnvironment() == World.Environment.NORMAL).map(World::getName).toList());
+    }
+    private static Vystorm.vystorm_core.commands.Arg<String> seasonKeyArg() {
+        return Vystorm.vystorm_core.commands.Arg.word("key").suggests((ctx, prefix) ->
+                Arrays.stream(at.vystorm.winter.season.SeasonRules.Key.values()).map(at.vystorm.winter.season.SeasonRules.Key::path).toList());
+    }
+    private static Vystorm.vystorm_core.commands.Arg<String> seasonValueArg() {
+        return Vystorm.vystorm_core.commands.Arg.word("value").suggests((ctx, prefix) -> List.of("inherit", "true", "false", "cycle", "spring",
+                "summer", "autumn", "winter", "real", "monthly", "weekly", "0", "1", "7", "0.5"));
+    }
+    /** {@code /winter season [menu | world W KEY VALUE | spot S KEY VALUE]} (1.32.0). */
+    void commandSeason(CommandSender sender, String kind, String name, String key, String value) {
+        if (!admin(sender) || seasonMenus == null) return;
+        guarded(sender, () -> {
+            if (kind == null) seasonMenus.here(sender);
+            else if (kind.equals("menu")) { if (sender instanceof Player player) seasonMenus.worlds(player); }
+            else seasonMenus.set(sender, kind, name, key, value);
+        });
+    }
+    /** {@code /winter blizzard [list | menu | add | remove | set | preset]} (1.32.0). */
+    void commandBlizzard(CommandSender sender, String action, String name, String a, String b) {
+        if (!admin(sender) || seasonMenus == null) return;
+        guarded(sender, () -> {
+            if (action.equals("menu")) { if (sender instanceof Player player) seasonMenus.zones(player, 0); }
+            else seasonMenus.blizzard(sender, action, name, a, b);
+        });
+    }
     private static Vystorm.vystorm_core.commands.Arg<String> sledArg(WinterPlugin p) {
         return Vystorm.vystorm_core.commands.Arg.word("run").suggests((ctx, prefix) -> p == null || p.sledRuns == null ? List.of() : List.copyOf(p.sledRuns.names()));
     }
@@ -754,13 +1078,40 @@ public final class WinterPlugin extends JavaPlugin {
             lang.send(sender, "faulted");
         }
     }
+    private String label(CommandSender sender, String prefix, String value) {
+        return sender instanceof Player ? lang.plain(sender, prefix + value.toLowerCase(Locale.ROOT)) : value;
+    }
+    private void damagedChunks(CommandSender sender) {
+        if (!admin(sender)) return;
+        var ids = journal.damagedChunks().stream().map(c -> worldName(c.world()) + " (" + c.x() + ", " + c.z() + ")").sorted().toList();
+        lang.send(sender, "damaged-list", "chunks", ids.isEmpty() ? "0" : String.join(", ", ids));
+    }
     void commandStatus(CommandSender sender) {
         guarded(sender, () -> {
-            lang.send(sender, "status", "date", date(), "phase", season.phase(), "strength", Math.round(season.intensity() * 100), "holiday", holiday, "blocks", journal.size(), "mode", failed ? "FAULTED" : state.data().thaw ? "THAW" : state.data().manualDate == null ? "CALENDAR" : "MANUAL");
-            if (zones != null && zones.limiting()) lang.send(sender, "status-spots", "count", zones.spots().size());
+            lang.send(sender, "status", "date", date(), "phase", label(sender, "panel-phase-", season.phase()), "strength", Math.round(season.intensity() * 100), "holiday", label(sender, "state-", holiday), "blocks", journal.size(), "mode", label(sender, "panel-mode-", modeName()));
+            if (hubMode != null && hubMode.enabled()) {
+                if (hubMode.keep().isEmpty()) lang.send(sender, "status-hub-mode");
+                else lang.send(sender, "status-hub-mode-keep", "features", String.join(", ", hubMode.keep()));
+            }
+            if (zones != null && sender instanceof Player player) {
+                UUID world = player.getWorld().getUID();
+                if (zones.limiting(world)) lang.send(sender, "status-spots", "count",
+                        zones.spots().values().stream().filter(spot -> world.equals(spot.world())).count());
+            } else if (zones != null && zones.limiting()) lang.send(sender, "status-spots", "count", zones.spots().size());
             if (building != null && building.enabled()) lang.send(sender, "status-build", "areas", building.areas().counted(),
                     "max", building.areas().settings().maxAreas(), "halos", building.areas().halos(), "cleared", building.cleared());
             if (terrain != null && terrain.limitHit() > 0) lang.send(sender, "status-tracking-limit", "limit", terrain.limitHit());
+            if (terrain != null) {
+                // 1.30.0: how far the terrain is, and what the work of the last second cost.
+                if (terrain.timed()) {
+                    long left = terrain.secondsLeft();
+                    lang.send(sender, "status-terrain", "settled", terrain.settledChunks(), "loaded", terrain.loadedChunks(),
+                            "left", left > 0 ? lang.plain(sender, "status-terrain-left", "seconds", left) : "");
+                }
+                double[] w = terrain.work();
+                lang.send(sender, "status-terrain-work", "visits", Math.round(w[0]), "changes", Math.round(w[1]),
+                        "millis", String.format(java.util.Locale.ROOT, "%.2f", w[2]), "apply", Math.round(w[3]), "write", Math.round(w[4]));
+            }
             if (journal.legacyPending() > 0) lang.send(sender, "status-old-journal", "count", journal.legacyPending());
             if (snowfall != null) {
                 var sf = snowfall.settings();
@@ -775,12 +1126,12 @@ public final class WinterPlugin extends JavaPlugin {
                 lang.send(sender, "status-snow-cover", "mode", settings.terrain().cover() == at.vystorm.winter.world.SnowCover.Mode.SMOOTH ? "smooth" : "classic");
             }
             if (!failed && !state.data().thaw && season.phase().equals("OFF")) {
-                LocalDate today = date(), next = settings.calendar().nextStart(today);
+                LocalDate today = date(), next = sender instanceof Player ? nextWinter(today) : settings.calendar().nextStart(today);
                 lang.send(sender, "next-season", "date", next, "days", java.time.temporal.ChronoUnit.DAYS.between(today, next));
             }
             if (!failed && !state.data().thaw) {
                 LocalDate today = date();
-                settings.calendar().nextMilestone(today).ifPresent(m -> lang.send(sender, "milestone-" + m.name(), "date", m.date(),
+                (sender instanceof Player ? milestone(today) : settings.calendar().nextMilestone(today)).ifPresent(m -> lang.send(sender, "milestone-" + m.name(), "date", m.date(),
                         "days", java.time.temporal.ChronoUnit.DAYS.between(today, m.date())));
             }
             if (sender instanceof Player player && coldLoop != null && cold.enabled() && coldLoop.level(player.getUniqueId()) > 0)
@@ -793,13 +1144,15 @@ public final class WinterPlugin extends JavaPlugin {
     static String plainNumber(double value) {
         return value == Math.rint(value) ? Long.toString((long)value) : Double.toString(value);
     }
+    void commandMissions(Player player) { guarded(player, () -> missions.show(player)); }
+
     void commandWarmth(Player player) {
         guarded(player, () -> {
-            if (failed || coldLoop == null) {
+            if (failed) {
                 lang.send(player, "faulted");
                 return;
             }
-            if (off(player, cold.enabled())) return;
+            if (off(player, coldLoop != null && cold.enabled())) return;
             lang.send(player, "warmth-overview", "cold", Math.round(coldLoop.level(player.getUniqueId()) * 100),
                     "seconds", (int)Math.ceil(coldLoop.reserve(player.getUniqueId())), "protection", coldLoop.protection(player) * 25);
             lang.send(player, "warmth-tip");
@@ -809,21 +1162,37 @@ public final class WinterPlugin extends JavaPlugin {
         guarded(player, () -> calendar.open(player));
     }
     void commandSnowball(Player player) {
-        guarded(player, () -> snowball.stats(player));
+        if (!off(player, snowball != null)) guarded(player, () -> snowball.stats(player));
     }
 
     // ---- winter storms ---------------------------------------------------------------------------------------------
     /** {@code /winter storm}: the storm in your world (running or next); admins start one or stop it. */
+    private void pauseWeather(CommandSender sender, int minutes, String name) {
+        if (!admin(sender) || needs(sender, weather != null, "weather.enabled")) return;
+        World world = name != null ? getServer().getWorld(name) : sender instanceof Player player ? player.getWorld() : null;
+        if (world == null || !settings.includes(world)) { lang.send(sender, "storm.not-here"); return; }
+        weather.pause(world, minutes, sender instanceof Player player ? player.getUniqueId() : null);
+        lang.send(sender, "weather-pause", "world", world.getName(), "minutes", minutes);
+    }
+    void commandStorm(CommandSender sender, String action, String world) {
+        if (world == null) { commandStorm(sender, action); return; }
+        if (storms == null || failed) { lang.send(sender, "faulted"); return; }
+        if (!off(sender, storms.options().enabled())) runStorm(sender, action, getServer().getWorld(world));
+    }
     void commandStorm(CommandSender sender, String action) {
-        if (storms == null || failed) {
+        if (failed) {
             lang.send(sender, "faulted");
             return;
         }
-        if (off(sender, storms.options().enabled())) return;
-        World world = sender instanceof Player player ? player.getWorld() : getServer().getWorlds().getFirst();
+        if (off(sender, storms != null && storms.options().enabled())) return;
+        World world = sender instanceof Player player ? player.getWorld() : getServer().getWorlds().stream().findFirst().orElse(null);
+        runStorm(sender, action, world);
+    }
+    private void runStorm(CommandSender sender, String action, World world) {
+        if (world == null) { lang.send(sender, "storm.not-here"); return; }
         if (action != null) {
             if (!admin(sender)) return;
-            if (!controls(world) || !storms.options().enabled()) {
+            if (world == null || !controls(world) || season.phase().equals("THAW") || !storms.options().enabled()) {
                 lang.send(sender, "storm.not-here");
                 return;
             }
@@ -831,23 +1200,31 @@ public final class WinterPlugin extends JavaPlugin {
                 lang.send(sender, storms.stop(world) ? "storm.admin-stopped" : "storm.none-active");
                 return;
             }
+            storms.active(world).ifPresent(old -> storms.announceEnd(world, old));
             storms.start(world, action.equals("blizzard") ? at.vystorm.winter.world.WinterStorms.Kind.BLIZZARD : at.vystorm.winter.world.WinterStorms.Kind.SNOWSTORM);
+            if (failed) { lang.send(sender, "faulted"); return; }
             lang.send(sender, "storm.admin-started", "kind", lang.plain(sender, "storm.kind." + action));
             return;
         }
+        var outlook = stormOutlook(sender, world);
+        lang.send(sender, outlook.key(), outlook.args());
+    }
+
+    record Outlook(String key, Object... args) {}
+    Outlook stormOutlook(CommandSender sender, World world) {
         var kind = storms.active(world);
         long now = System.currentTimeMillis();
         var planned = storms.planned(world);
-        if (kind.isPresent() && planned.isPresent()) lang.send(sender, "storm.status-active", "kind", lang.plain(sender, "storm.kind." + kind.get().key()), "minutes", Math.max(1, (planned.get().end() - now + 59_999) / 60_000));
-        else if (planned.isPresent()) lang.send(sender, "storm.status-next", "minutes", Math.max(1, (planned.get().start() - now + 59_999) / 60_000));
-        else lang.send(sender, "storm.status-none");
+        if (kind.isPresent() && planned.isPresent()) return new Outlook("storm.status-active", "kind", lang.plain(sender, "storm.kind." + kind.get().key()), "minutes", Math.max(1, (planned.get().end() - now + 59_999) / 60_000));
+        if (planned.isPresent()) return new Outlook("storm.status-next", "minutes", Math.max(1, (planned.get().start() - now + 59_999) / 60_000));
+        return new Outlook("storm.status-none");
     }
 
     // ---- sledding ----------------------------------------------------------------------------------------------------
 
     at.vystorm.winter.world.Sledding.Options sleddingOptions() {
-        return new at.vystorm.winter.world.Sledding.Options(getConfig().getBoolean("sledding.enabled", true),
-                Math.clamp(getConfig().getDouble("sledding.speed-multiplier", 1.6), 1.0, 4.0), Math.clamp(getConfig().getDouble("sledding.max-speed", 0.7), 0.1, 2.0),
+        return new at.vystorm.winter.world.Sledding.Options(runtimeConfig().getBoolean("sledding.enabled", true),
+                Math.clamp(runtimeConfig().getDouble("sledding.speed-multiplier", 1.6), 1.0, 4.0), Math.clamp(runtimeConfig().getDouble("sledding.max-speed", 0.7), 0.1, 2.0),
                 on(WinterSwitches.Feature.SLED_RUNS));
     }
     /** {@code /winter sled [list|top|create|finish|delete] [run]}. */
@@ -861,6 +1238,7 @@ public final class WinterPlugin extends JavaPlugin {
         String name = at.vystorm.winter.storage.SledRuns.name(rawName);
         switch (act) {
             case "list" -> {
+                if (sender instanceof Player player) { lists.sleds(player, 0); return; }
                 if (sledRuns.names().isEmpty()) {
                     lang.send(sender, "sled.none");
                     return;
@@ -895,24 +1273,47 @@ public final class WinterPlugin extends JavaPlugin {
                 }
                 Location at = player.getLocation();
                 if (!flags.allowed(WinterFlags.Key.SLEDDING, player, at, true)) return;
-                boolean ok = act.equals("create") ? sledRuns.start(name, at.getWorld().getName(), at.getX(), at.getY(), at.getZ())
-                        : sledRuns.finish(name, at.getWorld().getName(), at.getX(), at.getY(), at.getZ());
-                if (!ok) {
-                    lang.send(sender, act.equals("create") ? "sled.limit" : "sled.finish-first", "run", name);
+                var run = sledRuns.run(name).orElse(null);
+                if (act.equals("finish") && (run == null || !at.getWorld().getName().equals(run.world))) {
+                    lang.send(sender, "sled.finish-first", "run", name);
                     return;
                 }
-                lang.send(sender, act.equals("create") ? "sled.start-set" : "sled.finish-set", "run", name);
+                editRun(sender, act, name, () -> {
+                    if (!flags.allowed(WinterFlags.Key.SLEDDING, player, at, true)) return;
+                    boolean ok = act.equals("create") ? sledRuns.start(name, at.getWorld().getName(), at.getX(), at.getY(), at.getZ())
+                            : sledRuns.finish(name, at.getWorld().getName(), at.getX(), at.getY(), at.getZ());
+                    if (!ok) {
+                        lang.send(sender, act.equals("create") ? "sled.limit" : "sled.finish-first", "run", name);
+                        return;
+                    }
+                    lang.send(sender, act.equals("create") ? "sled.start-set" : "sled.finish-set", "run", name);
+                });
             }
             case "delete" -> {
                 if (!sender.hasPermission("winter.admin")) {
                     lang.send(sender, "sled.no-permission");
                     return;
                 }
-                lang.send(sender, name != null && sledRuns.delete(name) ? "sled.deleted" : "sled.unknown", "run", rawName == null ? "?" : rawName);
+                if (name == null || sledRuns.run(name).isEmpty()) lang.send(sender, "sled.unknown", "run", rawName == null ? "?" : rawName);
+                else editRun(sender, act, name, () -> lang.send(sender, sledRuns.delete(name) ? "sled.deleted" : "sled.unknown", "run", name));
             }
             default -> lang.send(sender, "sled.usage");
         }
     }
+    private void editRun(CommandSender sender, String action, String name, Runnable apply) {
+        var run = sledRuns.run(name).orElse(null);
+        if (run == null || (!action.equals("delete") && run.best.isEmpty())) { guarded(sender, apply); return; }
+        var times = List.copyOf(run.best);
+        var personalBests = Map.copyOf(run.personalBests);
+        confirmAdmin(sender, lang.plain(sender, action.equals("delete") ? "sled-confirm-delete" : "sled-confirm-reset",
+                "run", name, "count", Math.max(personalBests.size(), times.size())), () -> {
+            if (!sender.hasPermission("winter.sled") || off(sender, on(WinterSwitches.Feature.SLED_RUNS)) || needs(sender, "sledding.enabled")) return;
+            if (sledRuns.run(name).orElse(null) != run || !times.equals(run.best) || !personalBests.equals(run.personalBests)) lang.send(sender, "panel-unavailable");
+            else apply.run();
+        });
+    }
+
+    SledRuns runs() { return sledRuns; }
     void commandSurrender(Player player) {
         if (duelsRefused(player)) return;
         guarded(player, () -> snowball.surrender(player));
@@ -928,8 +1329,9 @@ public final class WinterPlugin extends JavaPlugin {
     /** Pending gifts are a player's own data: winter.claim is enough, admins only get the console hint. */
     void commandClaims(CommandSender sender) {
         guarded(sender, () -> {
-            if (sender instanceof Player player && sender.hasPermission("winter.claim")) {
-                if (failed) lang.send(sender, "faulted");
+            if (sender instanceof Player player) {
+                if (!sender.hasPermission("winter.claim")) lang.send(sender, "player-only");
+                else if (failed) lang.send(sender, "faulted");
                 else lang.send(sender, "claims", "pending", gifts.pending(player.getUniqueId()));
                 return;
             }
@@ -937,7 +1339,7 @@ public final class WinterPlugin extends JavaPlugin {
         });
     }
     /** The old admin gate: permission (also checked by the command tree) and no storage fault. */
-    private boolean admin(CommandSender sender) {
+    boolean admin(CommandSender sender) {
         if (!sender.hasPermission("winter.admin")) {
             lang.send(sender, "denied");
             return false;
@@ -957,34 +1359,61 @@ public final class WinterPlugin extends JavaPlugin {
                 return;
             }
             var preview = settings.calendar().at(day);
-            lang.send(sender, "preview", "date", day, "phase", preview.phase(), "strength", Math.round(preview.intensity() * 100), "holiday", holidayFor(day, preview));
+            lang.send(sender, "preview", "date", day, "phase", label(sender, "panel-phase-", preview.phase()), "strength", Math.round(preview.intensity() * 100), "holiday", label(sender, "state-", holidayFor(day, preview)));
         });
     }
-    void commandSetDate(CommandSender sender, String input) {
-        guarded(sender, () -> {
-            if (!admin(sender) || off(sender, on(WinterSwitches.Feature.DATE_TOOLS))) return;
-            LocalDate day = parseDate(input);
-            if (day == null) {
-                lang.send(sender, "invalid-date", "input", input);
-                return;
-            }
+    void commandSetDate(CommandSender sender, String input) { setDate(sender, input); }
+    private boolean setDate(CommandSender sender, String input) {
+        if (!admin(sender) || off(sender, on(WinterSwitches.Feature.DATE_TOOLS))) return false;
+        LocalDate day = parseDate(input);
+        if (day == null) {
+            lang.send(sender, "invalid-date", "input", input);
+            return false;
+        }
+        try {
             state.mode(day.toString(), false);
             modeChanged(sender);
-        });
+            return !failed;
+        } catch (RuntimeException failure) {
+            storageFailure(failure);
+            lang.send(sender, "faulted");
+            return false;
+        }
     }
     void commandResume(CommandSender sender) {
         guarded(sender, () -> {
-            if (admin(sender) && !off(sender, on(WinterSwitches.Feature.DATE_TOOLS))) {
+            if (admin(sender) && !off(sender, on(WinterSwitches.Feature.DATE_TOOLS) || hasOverride())) {
                 state.mode(null, false);
                 modeChanged(sender);
                 if (season.phase().equals("OFF")) {
-                    LocalDate today = date(), next = settings.calendar().nextStart(today);
+                    LocalDate today = date(), next = sender instanceof Player ? nextWinter(today) : settings.calendar().nextStart(today);
                     lang.send(sender, "resume-off-season", "date", next, "days", java.time.temporal.ChronoUnit.DAYS.between(today, next));
                 }
             }
         });
     }
+    void confirmAdmin(CommandSender sender, String description, Runnable apply) {
+        if (!admin(sender)) return;
+        if (sender instanceof Player player) {
+            core.dialogs().confirm(owner, player, lang.plain(player, "admin-confirm"), description,
+                    () -> { if (isEnabled() && player.isOnline() && admin(player)) guarded(player, apply); },
+                    () -> {}, p -> p.isOnline() && p.hasPermission("winter.admin"));
+        } else {
+            guarded(sender, apply);
+        }
+    }
+
+    String thawWorlds() { return String.join(", ", new TreeSet<>(settings.worlds())); }
+
     void commandThaw(CommandSender sender) {
+        String worlds = thawWorlds();
+        confirmAdmin(sender, lang.plain(sender, "admin-thaw-confirm", "worlds", worlds), () -> {
+            if (worlds.equals(thawWorlds())) applyThaw(sender);
+            else commandThaw(sender);
+        });
+    }
+
+    void applyThaw(CommandSender sender) {
         guarded(sender, () -> {
             if (admin(sender)) {
                 state.mode(null, true);
@@ -997,25 +1426,27 @@ public final class WinterPlugin extends JavaPlugin {
         guarded(sender, () -> {
             if (!admin(sender)) return;
             reloadConfig();
-            configureZones();
-            if (snowfall != null) snowfall.configure(at.vystorm.winter.world.Snowfall.Settings.read(getConfig()));
-            WinterSettings proposed = WinterSettings.read(getConfig());
-            ColdModel.Settings proposedCold = ColdModel.Settings.read(getConfig());
-            WarmthReserve.Settings proposedReserve = WarmthReserve.Settings.read(getConfig());
-            AdventCalendar.Settings proposedCalendar = AdventCalendar.Settings.read(getConfig());
-            SnowballDuels.Settings proposedSnowball = SnowballDuels.Settings.read(getConfig());
-            CommunityMissions.Settings proposedMissions = CommunityMissions.Settings.read(getConfig());
-            WinterSwitches proposedSwitches = WinterSwitches.read(getConfig());
-            snowball.save();
+            var proposedConfig = hubMode == null ? getConfig() : hubMode.apply(getConfig());
+            var proposedSnowfall = at.vystorm.winter.world.Snowfall.Settings.read(proposedConfig);
+            WinterSettings proposed = WinterSettings.read(proposedConfig);
+            ColdModel.Settings proposedCold = ColdModel.Settings.read(proposedConfig);
+            WarmthReserve.Settings proposedReserve = WarmthReserve.Settings.read(proposedConfig);
+            AdventCalendar.Settings proposedCalendar = AdventCalendar.Settings.read(proposedConfig);
+            SnowballDuels.Settings proposedSnowball = SnowballDuels.Settings.read(proposedConfig);
+            var proposedMissions = missions == null ? null : CommunityMissions.Settings.read(proposedConfig);
+            WinterSwitches proposedSwitches = WinterSwitches.read(proposedConfig);
+            if (snowball != null) snowball.save();
             if (failed) {
                 lang.send(sender, "faulted");
                 return;
             }
             generation++;
-            weather.close();
+            if (weather != null) weather.close();
             tasks.cancel();
-            coldLoop.close();
-            missions.configure(proposedMissions);
+            if (coldLoop != null && (!proposedCold.equals(cold) || !proposedReserve.equals(reserve))) coldLoop.close();
+            if (missions != null) missions.configure(proposedMissions);
+            if (snowfall != null) snowfall.configure(proposedSnowfall);
+            runtimeConfig = proposedConfig;
             reserve = proposedReserve;
             settings = proposed;
             cold = proposedCold;
@@ -1023,12 +1454,21 @@ public final class WinterPlugin extends JavaPlugin {
             snowballSettings = proposedSnowball;
             WinterSwitches previousSwitches = switches;
             switches = proposedSwitches;
+            if (previousSwitches.on(WinterSwitches.Feature.TUTORIAL) != switches.on(WinterSwitches.Feature.TUTORIAL)) {
+                try {
+                    if (switches.on(WinterSwitches.Feature.TUTORIAL)) core.registerTutorial(owner);
+                    else core.gui().unregisterMenu(owner, "tutorial");
+                } catch (RuntimeException | LinkageError unavailable) {
+                    getLogger().warning("Could not update the Winter tutorial entry: " + unavailable);
+                }
+            }
             switchesReloaded(core == null ? null : core.command(), previousSwitches, proposedSwitches);
-            if (!duelsOn()) snowball.duels().clear();
+            if (snowball != null && !duelsOn()) snowball.disableDuels();
             if (rankingsReady) applyRankings();   // rankings.enabled, snowball fights and duels apply without a restart
             configureZones();
+            syncBlizzardRegions();
             refresh();
-            events.tick();
+            if (events != null) events.tick();
             startTasks();
             lang.send(sender, "reloaded");
         });
@@ -1048,41 +1488,81 @@ public final class WinterPlugin extends JavaPlugin {
         dates.addAll(calendar.boundaries(today));
         return dates.stream().distinct().sorted().map(LocalDate::toString).filter(s -> s.startsWith(prefix)).toList();
     }
+    LocalDate nextWinter(LocalDate day) {
+        var clock = clock();
+        if (!clock.enabled() || clock.mode() == SeasonClock.Mode.REAL) return settings.calendar().nextStart(day);
+        do { day = clock.next(day, false, day); } while (clock.at(day, false).season() != SeasonClock.Season.WINTER);
+        return day;
+    }
+
+    Optional<SeasonCalendar.Milestone> milestone(LocalDate day) {
+        var clock = clock();
+        var calendar = settings.calendar();
+        if (!clock.enabled() || clock.mode() == SeasonClock.Mode.REAL) return calendar.nextMilestone(day);
+        var now = clock.at(day, false);
+        if (now.season() != SeasonClock.Season.WINTER) return Optional.empty();
+        var end = clock.next(day, false, day);
+        var simulated = calendar.winterDate(now.progress());
+        var target = calendar.nextMilestone(simulated);
+        if (target.isEmpty()) return Optional.of(new SeasonCalendar.Milestone("end", end));
+        LocalDate date = day.plusDays(1);
+        while (date.isBefore(end) && calendar.winterDate(clock.at(date, false).progress()).isBefore(target.get().date())) date = date.plusDays(1);
+        return Optional.of(new SeasonCalendar.Milestone(target.get().name(), date));
+    }
     private void modeChanged(CommandSender sender) {
-        calendar.clearPreview();
+        if (snowball != null) snowball.disableDuels();
         generation++;
-        coldLoop.close();
+        if (coldLoop != null) coldLoop.close();
         refresh();
-        weather.close();
-        events.tick();
+        if (weather != null) weather.close();
+        if (events != null) events.tick();
         lang.send(sender, "changed");
     }
-    void claim(CommandSender sender) {
-        if (!(sender instanceof Player player) || !sender.hasPermission("winter.claim")) {
-            lang.send(sender, "player-only");
-            return;
-        }
-        if (failed) {
-            lang.send(sender, "faulted");
-            return;
-        }
+    String claim(CommandSender sender) {
+        String feedback = claimOutcome(sender);
+        lang.send(sender, feedback);
+        return feedback;
+    }
+
+    public void harvestHint(Player player) {
+        var prefs = core.settings().prefs();
+        if (prefs.bool(owner, player, "harvest-hint-shown", false)) return;
+        prefs.setBool(owner, player, "harvest-hint-shown", true);
+        lang.actionBar(player, "seasonal-harvest");
+    }
+    public void holidayVisit(Player player) {
+        if (failed || !settings.includes(player.getWorld()) || !player.hasPermission("winter.claim")) return;
         try {
-            missions.credit(player);
-            // Administrative date previews never mint real calendar rewards.
-            if (state.data().manualDate == null && settings.includes(player.getWorld()) && !holiday.equals("NONE")) {
-                String key = HolidayRules.giftId(date(), holiday, season.adventWeek(), settings.christmasStart(), settings.christmasEnd());
-                gifts.credit(player.getUniqueId(), key, new ItemStack(settings.reward(), settings.rewardAmount()));
-            }
-            switch (gifts.claim(player)) {
-                case DELIVERED -> lang.send(sender, "gift");
-                case EMPTY -> lang.send(sender, "no-gift");
-                case FULL -> lang.send(sender, "full");
-                case BUSY -> lang.send(sender, "gift-busy");
-                case RECOVERY_REQUIRED -> lang.send(sender, "gift-recovery");
-            }
+            if (creditHoliday(player, true)) lang.send(player, "holiday-credit");
+        } catch (RuntimeException failure) { storageFailure(failure); }
+    }
+
+    private boolean creditHoliday(Player player, boolean visit) {
+        LocalDate real = LocalDate.now(settings.zone());
+        var realSeason = settings.calendar().at(real);
+        String holiday = holidayFor(real, realSeason);
+        if (holiday.equals("NONE") || (visit && holiday.equals("NEW_YEAR"))) return false;
+        String key = HolidayRules.giftId(real, holiday, realSeason.adventWeek(), settings.christmasStart(), settings.christmasEnd());
+        return gifts.credit(player.getUniqueId(), key, new ItemStack(settings.reward(), settings.rewardAmount()));
+    }
+
+    private String claimOutcome(CommandSender sender) {
+        if (!(sender instanceof Player player) || !sender.hasPermission("winter.claim")) return "player-only";
+        if (failed) return "faulted";
+        try {
+            if (missions != null) missions.credit(player);
+            // Holiday gifts follow the real date in every world: a fixed admin date only changes the look of the winter.
+            creditHoliday(player, false);
+            return switch (gifts.claim(player)) {
+                case DELIVERED -> "gift";
+                case EMPTY -> "no-gift";
+                case FULL -> "full";
+                case BUSY -> "gift-busy";
+                case RECOVERY_REQUIRED -> "gift-recovery";
+            };
         } catch (RuntimeException failure) {
             storageFailure(failure);
-            lang.send(player, "faulted");
+            return "faulted";
         }
     }
     @Override public void onDisable() {

@@ -39,6 +39,31 @@ class RewardFailureRegressionTest {
         when(player.isOnline()).thenReturn(true);when(player.getUniqueId()).thenReturn(UUID.randomUUID());
     }
 
+    @Test void hubRewardsWorkWithNoMissionService() throws Exception {
+        set("missions", null);
+        var menu = calendar();
+        var settings = plugin.settings();
+        when(settings.zone()).thenReturn(java.time.ZoneOffset.UTC);
+        // A year-round Christmas range keeps the real-date claim deterministic.
+        when(settings.christmasStart()).thenReturn(MonthDay.of(1, 1));
+        when(settings.christmasEnd()).thenReturn(MonthDay.of(12, 31));
+        when(settings.christmas()).thenReturn(true);
+        var seasons = mock(SeasonCalendar.class);
+        when(settings.calendar()).thenReturn(seasons);
+        when(seasons.at(any())).thenReturn(new SeasonCalendar.State(1, "WINTER", 2026, "CHRISTMAS", 0));
+        when(settings.reward()).thenReturn(Material.COOKIE);
+        when(settings.rewardAmount()).thenReturn(1);
+        when(gifts.claim(player)).thenReturn(RewardPouch.ClaimResult.FULL);
+        try (var items = mockConstruction(ItemStack.class)) {
+            menu.openDoor(player, 1);
+            plugin.claim(player);
+        }
+        assertFalse(plugin.faulted());
+        verify(gifts).credit(eq(player.getUniqueId()), eq("2026/CALENDAR/1"), any(ItemStack.class));
+        verify(gifts).credit(eq(player.getUniqueId()), endsWith("/CHRISTMAS"), any(ItemStack.class));
+        verify(gifts, times(2)).claim(player);
+    }
+
     @Test void holidayCreditFailureFaultsPluginWithoutDelivery() throws Exception {
         set("holiday","CHRISTMAS");set("season",new SeasonCalendar.State(1,"WINTER",2026,"CHRISTMAS",0));
         doReturn(LocalDate.of(2026,12,24)).when(plugin).date();
@@ -95,4 +120,25 @@ class RewardFailureRegressionTest {
     private void set(String name,Object value) throws Exception {
         var field=WinterPlugin.class.getDeclaredField(name);field.setAccessible(true);field.set(plugin,value);
     }
+
+    @Test void batchKeepsOneReceiptPerDoorAndStopsAtFullInventory() throws Exception {
+        CalendarMenu menu = calendar();
+        doReturn(LocalDate.of(2026,12,3)).when(menu).today(player);
+        when(gifts.claim(player)).thenReturn(RewardPouch.ClaimResult.DELIVERED, RewardPouch.ClaimResult.FULL);
+        try (var items = mockConstruction(ItemStack.class)) { menu.openAll(player); menu.openAll(player); }
+        assertEquals(Set.of(1,2,3), plugin.calendarStore().opened(player.getUniqueId(),2026));
+        for (int day = 1; day <= 3; day++)
+            verify(gifts).credit(eq(player.getUniqueId()),eq(AdventCalendar.giftId(2026,day)),any(ItemStack.class));
+        verify(gifts,times(2)).claim(player);
+        verify(lang).send(player,"calendar-batch","count",3);
+    }
+
+    @Test void temporaryInventoryGetsTheBusyHint() throws Exception {
+        CalendarMenu menu = calendar();
+        when(gifts.claim(player)).thenReturn(RewardPouch.ClaimResult.BUSY);
+        try (var items = mockConstruction(ItemStack.class)) { menu.openDoor(player,1); }
+        verify(lang).send(player, "gift-busy");
+        verify(lang,never()).send(player, "calendar-kept", "day", 1);
+    }
+
 }

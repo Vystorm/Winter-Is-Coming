@@ -14,7 +14,7 @@ class WinterAdminPanelTest {
         Player player = mock(Player.class);
         var overview = new WinterAdminPanel.Overview(LocalDate.of(2026, 12, 9), "FROST", "MANUAL", 40, 16, seasons, 60);
         return PanelTesting.render("winteriscoming:winter-admin", WinterAdminPanel.panel(
-                PanelTestSupport.context(player, code), overview, mock(WinterAdminPanel.Actions.class)), player);
+                PanelTestSupport.context(player, code), overview, mock(WinterAdminPanel.Actions.class), true, "world", null), player);
     }
 
     @Test void givenAdminOverview_whenRendered_thenStatusAndControlsAreShown() throws Exception {
@@ -39,6 +39,18 @@ class WinterAdminPanelTest {
 
     @Test void givenSeasonsDisabled_whenRendered_thenNextSeasonIsAbsent() throws Exception {
         assertNull(PanelTesting.find(render(false, "en"), "next"));
+    }
+
+    @Test void dateToolsOffHidesEveryDateActionButKeepsThawAndSpots() throws Exception {
+        Player player = mock(Player.class);
+        var overview = new WinterAdminPanel.Overview(LocalDate.of(2026, 12, 9), "FROST", "MANUAL", 40, 16, true, 60);
+        var doc = PanelTesting.render("winteriscoming:winter-admin", WinterAdminPanel.panel(
+                PanelTestSupport.context(player, "en"), overview, mock(WinterAdminPanel.Actions.class),
+                false, "world, alpine", p -> {}), player);
+        for (String id : List.of("next", "auto", "winter", "set-date")) assertNull(PanelTesting.find(doc, id));
+        assertNotNull(PanelTesting.find(doc, "spots"));
+        String confirm = PanelTesting.find(doc, "thaw").getAsJsonObject("confirm").toString();
+        assertTrue(confirm.contains("world, alpine") && confirm.contains("/winter resume"));
     }
 
     @Test void givenEachLanguage_whenRendered_thenPhaseAndModeAreTranslated() throws Exception {

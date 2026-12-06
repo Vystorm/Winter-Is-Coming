@@ -64,7 +64,7 @@ public final class CommunityMissions implements Listener {
                 boolean completed = store.advance(plugin.season().seasonYear(), definition);
                 if (completed) {
                     for (Player online : Bukkit.getOnlinePlayers()) {
-                        if (online.hasPermission("winter.missions")) plugin.lang().send(online, "missions-complete", "mission", definition.id());
+                        if (online.hasPermission("winter.missions")) plugin.lang().send(online, "missions-complete", "mission", displayName(online, definition.id()));
                         credit(online);
                     }
                 }
@@ -81,6 +81,14 @@ public final class CommunityMissions implements Listener {
             plugin.gifts().credit(player.getUniqueId(), progress.rewardId(), new ItemStack(material, progress.definition().amount()));
         }
     }
+    private String displayName(Player player, String id) {
+        String custom = plugin.getConfig().getString("community-missions.goals." + id + ".display-name", "");
+        if (!custom.isBlank()) return custom;
+        return switch (id) {
+            case "warm_supper", "advent_together", "snowball_festival" -> plugin.lang().plain(player, "goal-" + id);
+            default -> id;
+        };
+    }
     void show(Player player) {
         if (!player.hasPermission("winter.missions")) { plugin.lang().send(player,"missions-denied"); return; }
         if (!settings.enabled()) { plugin.lang().send(player,at.vystorm.winter.WinterSwitches.OFF_MESSAGE); return; }
@@ -88,7 +96,7 @@ public final class CommunityMissions implements Listener {
         for (Definition definition : settings.goals()) {
             MissionStore.Progress progress=store.progress(plugin.season().seasonYear(),definition);
             Definition fixed=progress.definition();
-            plugin.lang().send(player,"missions-row","mission",fixed.id(),"objective",plugin.lang().plain(plugin.lang().language(player),"missions-objective-"+fixed.objective().name().toLowerCase(Locale.ROOT)),"progress",progress.count(),"goal",fixed.goal());
+            plugin.lang().send(player,"missions-row","mission",displayName(player, fixed.id()),"objective",plugin.lang().plain(plugin.lang().language(player),"missions-objective-"+fixed.objective().name().toLowerCase(Locale.ROOT)),"progress",progress.count(),"goal",fixed.goal());
         }
         if (!active(player)) plugin.lang().send(player,"missions-paused");
         credit(player);
@@ -101,13 +109,13 @@ public final class CommunityMissions implements Listener {
         for (Definition definition : settings.goals()) {
             MissionStore.Progress progress = store.progress(plugin.season().seasonYear(), definition);
             Definition fixed = progress.definition();
-            rows.add(new WinterPlayerPanel.Mission(fixed.id(), plugin.lang().plain(plugin.lang().language(player),
+            rows.add(new WinterPlayerPanel.Mission(displayName(player, fixed.id()), plugin.lang().plain(plugin.lang().language(player),
                     "missions-objective-" + fixed.objective().name().toLowerCase(Locale.ROOT)), progress.count(), fixed.goal()));
         }
         return rows;
     }
     @EventHandler public void join(PlayerJoinEvent event) {
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        Bukkit.getScheduler().runTask(plugin.owner(), () -> {
             if (!event.getPlayer().isOnline()) return;
             try { credit(event.getPlayer()); } catch (RuntimeException failure) { plugin.storageFailure(failure); }
         });

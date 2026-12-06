@@ -91,7 +91,7 @@ calendar-open-hover: '打开降临节日历'
 snowball-disabled: '<yellow>本服务器已关闭雪球大战。</yellow>'
 snowball-denied: '<red>你需要 winter.snowball 权限。</red>'
 snowball-offline: '<yellow>该玩家不在线。</yellow>'
-snowball-hit: '<aqua>命中！本冬季已命中 {hits} 次雪球</aqua>'
+snowball-hit: '<aqua>命中！本冬季已命中 {hits} 次雪球 · 1 秒后可再次得分</aqua>'
 snowball-stats: '<aqua>你本冬季的雪球大战：命中 {hits} 次，决斗胜利 {wins} 次，排名第 {rank}</aqua>'
 snowball-top-header: '<gold>{season} 冬季最佳雪球投手：</gold>'
 snowball-top-line: '<gray>{rank}. <white>{name}</white> 命中 {hits} 次，胜利 {wins} 次</gray>'
@@ -101,12 +101,13 @@ snowball-duel-self: '<yellow>你不能和自己决斗。</yellow>'
 snowball-duel-busy: '<yellow>你们中有人已经在雪球决斗中了。</yellow>'
 snowball-duel-pending: '<yellow>你已经向 {player} 发起了挑战。请等待回应。</yellow>'
 snowball-duel-sent: '<aqua>已向 {player} 发送雪球决斗挑战，{seconds} 秒后过期。</aqua>'
-snowball-duel-invite: '<aqua>{player} 向你发起雪球决斗（先命中 {hits} 次者胜）！</aqua>'
+snowball-duel-invite: '<aqua>{player} 向你发起雪球决斗（先命中 {hits} 次者胜）！ 退出服务器视为弃权。</aqua>'
 snowball-accept-button: '<green>[接受]</green>'
 snowball-accept-hover: '开始雪球决斗'
 snowball-accept-command: '<gray>/winter duel {player}</gray>'
 snowball-duel-start: '<gold>与 {player} 的雪球决斗开始！先命中 {hits} 次者胜，限时 {seconds} 秒。</gold>'
 snowball-duel-score: '<aqua>你 {you} : {them} {player}</aqua>'
+snowball-duel-point: '<aqua>你 {you} : {them} {player} · 1 秒后可再次得分</aqua>'
 snowball-duel-running: '<gray>与 {player} 的决斗进行中：{you}:{them}，剩余 {seconds} 秒。</gray>'
 snowball-duel-won: '<green>你赢得了与 {player} 的雪球决斗（{score}）！</green>'
 snowball-duel-lost: '<yellow>{player} 赢得了雪球决斗（{score}）。再来一局？</yellow>'
@@ -132,6 +133,10 @@ commands:
         aliases: []
         description: "共同冬季目标和奖励"
       status:
+        sub:
+          damaged:
+            name: damaged
+            description: "列出损坏的冬季区块"
         name: 状态
         aliases: []
         description: "日期、季节阶段、积雪强度、节日和你的寒冷程度"
@@ -158,12 +163,19 @@ commands:
       thaw:
         name: 解冻
         aliases: []
-        description: "立即融化所有冬季积雪和冰"
+        description: "确认融化所有受管世界的冰雪"
       admin:
         name: 管理
         aliases: []
         description: "打开冬季管理菜单"
       lamp:
+        sub:
+          add:
+            name: add
+            description: "已记录第一个角。瞄准对角并重复命令。"
+          remove:
+            name: remove
+            description: "已记录第一个角。瞄准对角并重复命令。"
         name: 彩灯
         aliases: []
         description: "将你看向的玻璃方块变成圣诞彩灯"
@@ -184,6 +196,10 @@ commands:
         aliases: [降临节日历]
         description: "打开降临节日历"
       snowball:
+        sub:
+          invites:
+            name: invites
+            description: "开启或关闭对决邀请"
         name: 雪球
         aliases: []
         description: "你的雪球命中数、决斗胜场、排名和前五名"
@@ -192,6 +208,12 @@ commands:
         aliases: []
         description: "你所在世界的下一场暴风雪或冰风暴"
         sub:
+          effects:
+            name: effects
+            description: "切换风暴粒子和黑暗效果"
+          pause:
+            name: pause
+            description: "暂停季节天气"
           snowstorm:
             name: 暴风雪
             aliases: []
@@ -220,7 +242,7 @@ commands:
           list:
             name: list
             aliases: []
-            description: '所有季节区域'
+            description: "列出区域的世界、中心和半径"
           add:
             name: add
             aliases: []
@@ -234,6 +256,72 @@ commands:
             description: '移除季节区域'
             args:
               spot: '区域'
+      season:
+        name: 季节
+        aliases: []
+        description: "按世界和区域设置季节；无参数：显示你所在处的季节"
+        sub:
+          menu:
+            name: menu
+            aliases: []
+            description: "打开世界季节设置"
+          world:
+            name: world
+            aliases: []
+            description: "设置世界的季节（值 inherit 表示移除）"
+            args:
+              world: 'WORLD'
+              key: 'KEY'
+              value: 'VALUE'
+          spot:
+            name: spot
+            aliases: []
+            description: "设置区域的季节（值 inherit 表示移除）"
+            args:
+              spot: 'SPOT'
+              key: 'KEY'
+              value: 'VALUE'
+      blizzard:
+        name: 暴风雪区
+        aliases: []
+        description: "永久暴风雪区"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "列出暴风雪区"
+          menu:
+            name: menu
+            aliases: []
+            description: "打开暴风雪区菜单"
+          add:
+            name: add
+            aliases: []
+            description: "在你所在处添加暴风雪区"
+            args:
+              zone: 'ZONE'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: "删除暴风雪区"
+            args:
+              zone: 'ZONE'
+          set:
+            name: set
+            aliases: []
+            description: "更改区域的一项强度设置"
+            args:
+              zone: 'ZONE'
+              key: 'KEY'
+              value: 'VALUE'
+          preset:
+            name: preset
+            aliases: []
+            description: "设置预设强度：light、strong 或 extreme"
+            args:
+              zone: 'ZONE'
+              preset: 'PRESET'
       sled:
         name: sled
         aliases: []
@@ -242,7 +330,7 @@ commands:
           list:
             name: list
             aliases: []
-            description: "所有赛道"
+            description: "浏览雪橇赛道及最佳成绩"
           top:
             name: top
             aliases: []
@@ -264,7 +352,7 @@ commands:
           delete:
             name: delete
             aliases: []
-            description: "删除赛道"
+            description: "确认删除赛道及其成绩"
             args:
               run: "RUN"
       surrender:
@@ -314,6 +402,8 @@ storm:
 sled:
   started: "<aqua>🛷 赛道 {run}——出发！"
   finished: "<aqua>🛷 {run}：{time}（第 {rank} 名）。"
+  outside: "<gold>{run} · {time} · 未进前十名"
+  outside-best: "<gold>{run} · {time} · 个人最佳 · 未进前十名"
   finished-best: "<gold>🛷 {run}：{time}——个人最佳！第 {rank} 名。"
   cancelled: "<gray>🛷 已取消——你离开了雪橇。"
   timeout: "<gray>🛷 在 {run} 上用时过长，已取消。"
@@ -362,6 +452,9 @@ spot-none: '<gray>没有季节区域：冬季世界到处下雪。/winter spot a
 spot-list: '<aqua>季节区域：<white>{spots}'
 status-spots: '<gray>季节区域：只在 {count} 个区域内下雪。/winter spot list 可查看。'
 status-tracking-limit: '<red>冬季已停止铺雪：已达到 {limit} 个跟踪位置的上限；请提高 performance.max-tracked-blocks</red>'
+status-terrain: '<gray>地形：{loaded} 个已加载区块中 {settled} 个已完成{left}</gray>'
+status-terrain-left: '，约剩 {seconds} 秒'
+status-terrain-work: '<gray>工作量：每秒 {visits} 次检查，每秒 {changes} 次更改，每刻 {millis} 毫秒（每次更改应用 {apply} 微秒，记录 {write} 微秒）</gray>'
 status-old-journal: '<gray>旧日志 (blocks.jsonl) 中的 {count} 个位置会在其区块加载时移入区块。'
 snowfall-on: '<aqua>❄ 你周围正在飘雪。/winter 降雪 可关闭。'
 snowfall-off: '<gray>你的飘雪已关闭。/winter 降雪 可重新开启。'
@@ -380,6 +473,7 @@ spot-invalid: '<red>名称请使用 1–32 个小写字母、数字、下划线�
 feature-off: "<yellow>此功能已在本服务器上关闭。"
 feature-needs: "<yellow>这需要“{name}”（{switch}），但它在本服务器上已关闭。"
 features:
+  hub-mode: "在大厅中启用积雪、节日活动和降临节日历。更改后需要重启服务器。"
   snow: "插件的雪和冰。关闭：不再形成新的，已有的保留到 /winter thaw。"
   snow-spring-thaw: "从 calendar.thaw 起春季融雪。关闭：雪保留到 /winter thaw 或下一个冬天。"
   snow-drifts: "深浅不一的雪堆。关闭：深度均匀。"
@@ -387,7 +481,7 @@ features:
   snow-wind-blown: "雪也会落在迎风敞开的屋檐和树冠下。封闭的房间里永远不会有雪。"
   season-spots: "季节地点：只在 /winter spot 设置的圆内下雪。"
   holidays: "节日：礼物、新年倒计时和烟花。"
-  holidays-countdown: "聊天中的新年倒计时。"
+  holidays-countdown: "在动作栏显示新年倒计时。"
   cold-hot-meals: "炖菜和汤能驱走寒冷。"
   cold-warm-hands: "手持灯笼可以抵挡寒冷。"
   snowball-fight-duels: "雪球决斗（/winter duel 和玩家菜单）。"
@@ -396,7 +490,7 @@ features:
   admin-menu: "冬季管理菜单（/winter admin）。"
   date-tools: "日期工具：/winter preview、setdate 和 resume。"
   world-events: "Core 事件目录中的冬季事件和状态。"
-  tutorial: "Core 菜单中的冬季教程。需要重启。"
+  tutorial: "Core 菜单中的冬季教程。使用 /winter reload 生效。"
   rankings: "排行榜 winter:snowball-hits 和 winter:snowball-wins，用于看板和占位符（需要 Vystorm Core 0.67.0）。"
   frost: "海岸霜冻：水从岸边开始结冰。"
   weather: "冬季天气和下雪的天空。"
@@ -432,7 +526,9 @@ features:
   advent-calendar-catch-up: "错过的门可以在十二月稍后打开。"
   advent-calendar-join-reminder: "有门等待时，进入服务器会在聊天中提示。"
   storms-darkness: "雪暴会让室外视线变暗。"
+  blizzard-zones: "永久暴风雪区：始终是深冬，暴风雪强度可调（/winter blizzard）。"
 switch-names:
+  hub-mode: "大厅模式"
   snow: "雪和冰"
   snow-spring-thaw: "春季融雪"
   snow-drifts: "雪堆"
@@ -485,6 +581,7 @@ switch-names:
   advent-calendar-catch-up: "补开错过的门"
   advent-calendar-join-reminder: "进入时提醒开门"
   storms-darkness: "更暗的雪暴"
+  blizzard-zones: "暴风雪区"
 placeholder:
   phase: "季节阶段：OFF、FROST、WINTER 或 THAW"
   strength: "雪的强度百分比，0 到 100"
@@ -554,3 +651,171 @@ area-flag:
   build-halo-desc: "在此区域进行地表施工不会创建或延长周围的无雪区。"
   lamps: "冬季彩灯"
   lamps-desc: "此区域的冬季彩灯会保留玻璃原有的颜色。"
+admin-confirm: "确认更改"
+admin-thaw-confirm: "{worlds} 中的冬季冰雪将融化。使用 /winter resume 恢复日历。"
+snowball-target-permission: "{player} 需要 winter.snowball 权限才能决斗。"
+snowball-target-mode: "{player} 必须处于生存或冒险模式。"
+snowball-paused: "雪球战已暂停。"
+spot-confirm-remove: "移除位于 {old} 的 {spot} 吗？"
+spot-confirm-replace: "将 {spot} 从 {old} 移到 {new} 吗？"
+sled-confirm-delete: "删除 {run} 及其 {count} 条成绩吗？"
+sled-confirm-reset: "更改 {run} 并清空其 {count} 条成绩吗？"
+menu-season-spots: "季节区域"
+menu-sled-runs: "雪橇赛道"
+menu-spot-row: "{spot} · {location} · 移除"
+menu-run-row: "赛道 {run}"
+menu-previous: "上一页"
+menu-next: "下一页"
+menu-add-spot: "在此添加区域"
+menu-set-start: "在此设置起点"
+menu-set-finish: "在此设置终点"
+menu-name: "名称"
+menu-radius: "半径"
+menu-warmth: "保暖"
+menu-storm: "风暴预报"
+menu-scores: "赛季成绩"
+menu-surrender: "认输"
+menu-surrender-confirm: "要认输吗？对手将获得一次胜利。"
+menu-hub: "返回中心"
+menu-close: "关闭"
+menu-activities: "活动"
+player-panel-status-tab: "概览"
+
+duel-expired: "邀请已过期。"
+
+duel-cancelled: "对决已取消，不计成绩。"
+
+duel-space: "请为对决雪球腾出 {slots} 个物品栏空位。"
+
+duel-decline: "拒绝"
+
+duel-mute: "屏蔽邀请"
+
+duel-muted: "已屏蔽邀请。输入 /winter snowball invites 可恢复。"
+
+duel-unmuted: "邀请已开启。"
+
+duel-unavailable: "该玩家暂时不接收邀请。"
+
+recovery-complete: "你已经暖和起来了。"
+
+seasonal-harvest: "季节性覆盖物不会掉落物品。天然冰雪仍可正常采集。"
+
+holiday-credit: "节日礼物已存入奖励袋，使用 /winter claim 领取。"
+
+calendar-dismiss: "本季不再提醒"
+
+calendar-all: "开启全部可用日历门"
+
+calendar-batch: "已开启 {count} 扇门。剩余礼物已存入奖励袋。"
+
+spot-first: "{world} 中该区域外的积雪将融化。"
+
+spot-last: "积雪将重新覆盖整个 {world}。"
+
+state-none: "无节日"
+
+state-advent: "降临节"
+
+state-christmas: "圣诞节"
+
+state-new_year: "新年"
+
+goal-warm_supper: "暖心晚餐"
+
+goal-advent_together: "共度降临节"
+
+goal-snowball_festival: "雪球节"
+
+lamp-first: "已记录第一个角。瞄准对角并重复命令。"
+
+lamp-bounds: "请在同一世界已加载的区块内选择最多 256 格。"
+
+lamp-changed: "已更改 {count} 个彩灯登记项。"
+
+weather-pause: "{world} 的季节天气已暂停 {minutes} 分钟。"
+
+weather-resumed: "{world} 已恢复季节天气控制。"
+
+storm-effects-full: "已启用完整风暴视觉效果。"
+
+storm-effects-reduced: "已启用简化风暴视觉效果。"
+
+damaged-list: "损坏的区块记录：{chunks}"
+
+
+status-hub-mode: "大厅模式已开启：仅保留雪景、节日活动和降临节日历"
+status-hub-mode-keep: "大厅模式已开启：保留雪景、节日活动和降临节日历，另启用 {features}"
+hub-snowfall-required: "大厅模式会启用飘雪。玩家可以使用 /winter snowfall 隐藏自己看到的雪花。"
+
+# 1.32.0: season settings per world and spot, permanent blizzard zones
+season-here: "<aqua>此处季节：<white>{season}</white>，冬季强度 {strength}%，积雪 {snow}% <gray>（{source}）"
+season-source-global: "全局设置"
+season-source-world: "世界 {name}"
+season-source-spot: "区域 {name}"
+season-source-blizzard: "暴风雪区 {name}"
+season-set: "<green>{target}：{key} 设为 {value}"
+season-unset: "<gray>{target}：{key} 恢复继承（{value}）。"
+season-bad-key: "<red>未知设置 {key}。可用：{keys}"
+season-bad-value: "<red>{value} 不适用于 {key}。"
+season-no-world: "<red>没有名为 {name} 的已加载世界。"
+season-target-world: "世界 {name}"
+season-target-spot: "区域 {name}"
+season-key-active: "季节启用"
+season-key-season: "季节"
+season-key-mode: "循环"
+season-key-length-days: "每季天数"
+season-key-offset-days: "日历偏移天数"
+season-key-plants: "四季植物"
+season-key-snow: "冰雪"
+season-key-snow-strength: "积雪深度"
+season-key-cold: "寒冷"
+season-key-cold-strength: "寒冷强度"
+season-value-true: "开"
+season-value-false: "关"
+season-value-cycle: "按日历"
+season-value-spring: "始终春季"
+season-value-summer: "始终夏季"
+season-value-autumn: "始终秋季"
+season-value-winter: "始终冬季"
+season-value-real: "真实年份"
+season-value-monthly: "每月一季"
+season-value-weekly: "每周一季"
+menu-world-seasons: "世界季节"
+menu-world-row: "{world} · {season} · 冬季 {strength}%"
+menu-world-row-lore: "<gray>点击：{world} 的季节设置"
+menu-season-title: "季节：{target}"
+menu-rule-row: "{name}：当前 {value}"
+menu-rule-own: "{value}（此处设置）"
+menu-rule-inherited: "{value}（继承）"
+menu-rule-lore: "<gray>左键：下一个 · 右键：上一个 · Shift：继承"
+menu-zone-lore: "<gray>左键：增加 · 右键：减少 · Shift：关闭"
+menu-season-now: "此处现在：{season}，冬季 {strength}%，积雪 {snow}%"
+menu-spot-row-edit: "区域 {spot} · {location}"
+menu-spot-remove: "删除区域"
+admin-places: "地点"
+admin-places-text: "按世界和区域设置季节，以及永久暴风雪区。"
+blizzard-added: "<green>暴风雪区 {name} 已设在此处：半径 {radius}。"
+blizzard-removed: "<gray>暴风雪区 {name} 已删除。"
+blizzard-missing: "<red>没有名为 {name} 的暴风雪区。"
+blizzard-none: "<gray>还没有暴风雪区。/winter blizzard add NAME RADIUS"
+blizzard-list: "<aqua>暴风雪区：<white>{zones}"
+blizzard-set: "<green>{name}：{key} 设为 {value}"
+blizzard-preset: "<green>{name}：已设为{preset}。"
+blizzard-bad-key: "<red>未知设置 {key}。可用：{keys}"
+blizzard-bad-value: "<red>{value} 不适用于 {key}。"
+blizzard-confirm-remove: "删除暴风雪区 {zone}？"
+blizzard-key-density: "降雪密度"
+blizzard-key-wind: "风力"
+blizzard-key-fog: "能见度低"
+blizzard-key-damage: "冻伤伤害"
+blizzard-key-buildup: "积雪速度"
+blizzard-key-sound: "风声"
+menu-blizzard-zones: "暴风雪区"
+menu-blizzard-row: "暴风雪区 {zone} · {location}"
+menu-blizzard-title: "暴风雪区 {zone}"
+menu-add-blizzard: "在此添加区域"
+menu-blizzard-remove: "删除区域"
+menu-preset-light: "轻度暴风雪"
+menu-preset-strong: "强烈暴风雪"
+menu-preset-extreme: "极端暴风雪"

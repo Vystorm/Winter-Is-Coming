@@ -47,14 +47,21 @@ final class SnowballFight implements Listener, AutoCloseable {
 
     /** Whether snowball fights count for this player right now. */
     boolean active(Player player) {
-        return plugin.snowballSettings().enabled() && !plugin.faulted() && player.isOnline()
-                && (player.getGameMode() == GameMode.SURVIVAL || player.getGameMode() == GameMode.ADVENTURE)
-                && player.hasPermission(PERMISSION) && plugin.controls(player.getWorld()) && !plugin.season().phase().equals("THAW");
+        return blocker(player) == null;
+    }
+
+    private String blocker(Player player) {
+        if (!player.isOnline()) return "snowball-offline";
+        if (!player.hasPermission(PERMISSION)) return "snowball-target-permission";
+        if (player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.ADVENTURE) return "snowball-target-mode";
+        if (plugin.faulted()) return "faulted";
+        if (!plugin.snowballSettings().enabled() || plugin.season().phase().equals("THAW")) return "snowball-paused";
+        return plugin.controls(player.getWorld()) ? null : "snowball-duel-world";
     }
 
     /** Hits are counted through Core's stages in OBSERVE: only a hit that no plugin cancelled counts. */
     void handleDamageEvents(Vystorm.vystorm_core._coreMethods.eventRegulator.EventStages stages) {
-        stages.handle(plugin, EntityDamageByEntityEvent.class, Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage.OBSERVE, this::hit);
+        stages.handle(plugin.owner(), EntityDamageByEntityEvent.class, Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage.OBSERVE, this::hit);
     }
 
     /** Stage OBSERVE, registered in {@link #handleDamageEvents}. */
@@ -66,7 +73,7 @@ final class SnowballFight implements Listener, AutoCloseable {
                 || !plugin.flags().allowed(SNOWBALL_FIGHT, target, target.getLocation(), false)) return;
         tick(); // Resolve the deadline before a hit can change the timed result.
         if (!duels.countHit(thrower.getUniqueId(), target.getUniqueId(), System.currentTimeMillis())) return;
-        scores.hit(thrower.getUniqueId(), thrower.getName(), season());
+        if (!plugin.manualDate()) scores.hit(thrower.getUniqueId(), thrower.getName(), season());
         if (plugin.missions() != null) plugin.missions().contribute(thrower, CommunityMissions.Objective.SNOWBALL_HIT);
         if (plugin.coldLoop() != null) plugin.coldLoop().chill(target, plugin.snowballSettings().chill());
         var lang = plugin.lang();
@@ -77,7 +84,7 @@ final class SnowballFight implements Listener, AutoCloseable {
         }
         Duel d = duel.get();
         if (d.end() == null) {
-            lang.actionBar(thrower, "snowball-duel-score", "you", d.score(thrower.getUniqueId()), "them", d.score(target.getUniqueId()), "player", target.getName());
+            lang.actionBar(thrower, "snowball-duel-point", "you", d.score(thrower.getUniqueId()), "them", d.score(target.getUniqueId()), "player", target.getName());
             lang.actionBar(target, "snowball-duel-score", "you", d.score(target.getUniqueId()), "them", d.score(thrower.getUniqueId()), "player", thrower.getName());
             thrower.playSound(thrower.getLocation(), Sound.ENTITY_ARROW_HIT_PLAYER, 0.5f, 1.6f);
         }
@@ -91,7 +98,26 @@ final class SnowballFight implements Listener, AutoCloseable {
 
     /** Runs every second: ends duels whose time is up. */
     void tick() {
-        for (Duel duel : duels.expire(System.currentTimeMillis())) finish(duel);
+        long now = System.currentTimeMillis();
+        nextInvite.values().removeIf(until -> now >= until);
+        for (Duel duel : duels.expire(now)) finish(duel);
+    }
+
+    @EventHandler public void changedWorld(org.bukkit.event.player.PlayerChangedWorldEvent event) {
+        duels.duelOf(event.getPlayer().getUniqueId()).ifPresent(this::cancel);
+    }
+
+    private void cancel(Duel duel) {
+        duels.cancel(duel);
+        for (UUID id : List.of(duel.first(), duel.second())) {
+            Player player = Bukkit.getPlayer(id);
+            if (player != null) plugin.lang().send(player, "duel-cancelled");
+        }
+    }
+
+    void disableDuels() {
+        for (Duel duel : duels.activeDuels()) cancel(duel);
+        duels.clear();
     }
 
     /** Announces the result to both duelists and counts the win. */
@@ -103,7 +129,7 @@ final class SnowballFight implements Listener, AutoCloseable {
         var lang = plugin.lang();
         UUID winner = duel.winner();
         String first = name(duel.first()), second = name(duel.second());
-        if (winner != null) scores.win(winner, name(winner), season());
+        if (winner != null && !plugin.manualDate()) scores.win(winner, name(winner), season());
         for (UUID id : List.of(duel.first(), duel.second())) {
             Player player = Bukkit.getPlayer(id);
             if (player == null) continue;
@@ -121,7 +147,16 @@ final class SnowballFight implements Listener, AutoCloseable {
     }
 
     /** Challenge (or accept the challenge of) another player; used by /winter duel, the chat button and the player menu. */
-    void challenge(Player from, Player to) {
+    void challenge(Player from, Player to) { challenge(from, to, null); }
+
+    void invitations(Player player) {
+        var prefs = core.settings().prefs();
+        boolean mute = !prefs.bool(plugin.owner(), player, "mute-duels", false);
+        prefs.setBool(plugin.owner(), player, "mute-duels", mute);
+        plugin.lang().send(player, mute ? "duel-muted" : "duel-unmuted");
+    }
+
+    private void challenge(Player from, Player to, Long invitation) {
         var lang = plugin.lang();
         var s = plugin.snowballSettings();
         if (plugin.duelsRefused(from)) return;
@@ -133,13 +168,41 @@ final class SnowballFight implements Listener, AutoCloseable {
             lang.send(from, "snowball-offline");
             return;
         }
-        if (!active(from) || !active(to)) {
-            lang.send(from, "snowball-duel-world", "player", to.getName());
+        Player blocked = from;
+        String reason = blocker(from);
+        if (reason == null) {
+            blocked = to;
+            reason = blocker(to);
+        }
+        if (reason != null) {
+            lang.send(from, reason, "player", blocked.getName());
             return;
         }
         if (!plugin.flags().allowed(SNOWBALL_FIGHT, from, from.getLocation(), true)
                 || !plugin.flags().allowed(SNOWBALL_FIGHT, to, to.getLocation(), false)) return;
-        Challenge result = duels.challenge(from.getUniqueId(), to.getUniqueId(), System.currentTimeMillis(), s.duelHits(), s.duelSeconds() * 1000L);
+        long now = System.currentTimeMillis();
+        UUID sender = from.getUniqueId(), recipient = to.getUniqueId();
+        if (invitation != null && !duels.current(recipient, sender, invitation, now)) {
+            lang.send(from, "duel-expired");
+            return;
+        }
+        if (!Objects.equals(from.getWorld(), to.getWorld())) {
+            lang.send(from, "snowball-duel-world", "player", to.getName());
+            return;
+        }
+        if (duels.waiting(recipient, sender, now)) {
+            boolean ready = true;
+            for (Player p : List.of(from, to)) {
+                int slots = missingSlots(p, s.duelSnowballs());
+                if (slots > 0) { lang.send(p, "duel-space", "slots", slots); ready = false; }
+            }
+            if (!ready) return;
+        } else if (!duels.waiting(sender, recipient, now) && (core.settings().prefs().bool(plugin.owner(), to, "mute-duels", false)
+                || now < nextInvite.getOrDefault(recipient, 0L))) {
+            lang.send(from, "duel-unavailable");
+            return;
+        }
+        Challenge result = duels.challenge(sender, recipient, now, s.duelHits(), s.duelSeconds() * 1000L);
         switch (result) {
             case SELF -> lang.send(from, "snowball-duel-self");
             case BUSY -> lang.send(from, "snowball-duel-busy");
@@ -148,10 +211,19 @@ final class SnowballFight implements Listener, AutoCloseable {
                 lang.send(from, "snowball-duel-sent", "player", to.getName(), "seconds", SnowballDuels.CHALLENGE_MILLIS / 1000);
                 Component invite = lang.component(to, "snowball-duel-invite", "player", from.getName(), "hits", s.duelHits());
                 UUID challenger = from.getUniqueId();
+                long expires = now + SnowballDuels.CHALLENGE_MILLIS;
+                nextInvite.put(recipient, expires);
                 invite = invite.append(Component.space()).append(core.message().chat().button(lang.ref("snowball-accept-button"), lang.ref("snowball-accept-hover"), PERMISSION, p -> {
                     Player back = Bukkit.getPlayer(challenger);
                     if (back == null) lang.send(p, "snowball-offline");
-                    else challenge(p, back);
+                    else challenge(p, back, expires);
+                }));
+                invite = invite.append(Component.space()).append(core.message().chat().button(lang.ref("duel-decline"), lang.ref("duel-decline"), PERMISSION,
+                        p -> duels.decline(challenger, p.getUniqueId(), expires)));
+                invite = invite.append(Component.space()).append(core.message().chat().button(lang.ref("duel-mute"), lang.ref("duel-mute"), PERMISSION, p -> {
+                    duels.decline(challenger, p.getUniqueId(), expires);
+                    core.settings().prefs().setBool(plugin.owner(), p, "mute-duels", true);
+                    lang.send(p, "duel-muted");
                 }));
                 core.compat().platform().sendMessage(to, invite);
                 to.playSound(to.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.7f, 1.2f);
@@ -177,6 +249,19 @@ final class SnowballFight implements Listener, AutoCloseable {
     }
 
     /** Fills the inventory up to the configured number of snowballs; never drops anything. */
+    private final Map<UUID, Long> nextInvite = new HashMap<>();
+
+    private static int missingSlots(Player player, int wanted) {
+        if (wanted == 0) return 0;
+        int capacity = 0, stack = Material.SNOWBALL.getMaxStackSize();
+        for (ItemStack item : player.getInventory().getStorageContents()) {
+            if (item == null || item.getType().isAir()) capacity += stack;
+            else if (item.getType() == Material.SNOWBALL)
+                capacity += item.hasItemMeta() ? item.getAmount() : Math.max(item.getAmount(), stack);
+        }
+        return Math.ceilDiv(Math.max(0, wanted - capacity), stack);
+    }
+
     private static void topUp(Player player, int wanted) {
         if (wanted <= 0) return;
         int have = 0;

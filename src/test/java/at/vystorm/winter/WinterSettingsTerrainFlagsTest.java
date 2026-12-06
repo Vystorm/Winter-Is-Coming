@@ -45,4 +45,20 @@ class WinterSettingsTerrainFlagsTest {
         assertTrue(settings.coverStairsAndSlabs());
         assertTrue(settings.removeTallPlants());
     }
+
+    @Test void clockTyposIdentifyTheBadFieldBeforeReadingTerrain() {
+        for (String key : java.util.List.of("seasons.mode", "seasons.start")) {
+            var config = defaults();
+            config.set(key, "typo");
+            var error = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> WinterSettings.read(config));
+            assertTrue(error.getMessage().contains(key));
+            assertTrue(error.getMessage().contains("typo"));
+        }
+    }
+
+    @Test void biomeExclusionsAcceptBareAndFullKeysWithoutMixingNamespaces() {
+        org.junit.jupiter.api.Assertions.assertEquals("desert", WinterSettings.biomeKey(" Minecraft:DESERT "));
+        org.junit.jupiter.api.Assertions.assertEquals("alpine:desert", WinterSettings.biomeKey("Alpine:Desert"));
+    }
+
 }

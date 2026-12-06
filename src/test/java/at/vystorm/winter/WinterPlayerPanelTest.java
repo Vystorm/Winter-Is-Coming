@@ -22,7 +22,7 @@ class WinterPlayerPanelTest {
     private static JsonObject render(WinterPlayerPanel.Overview o, String code) throws Exception {
         Player player = mock(Player.class);
         return PanelTesting.render("winteriscoming:winter", WinterPlayerPanel.panel(
-                PanelTestSupport.context(player, code), o, mock(WinterPlayerPanel.Actions.class)), player);
+                PanelTestSupport.context(player, code), o, mock(WinterPlayerPanel.Actions.class), mock(WinterPlayerMenu.class)), player);
     }
 
     @Test void givenEverythingOn_whenRendered_thenStatusSnowfallMissionsClaimAndDuelAreShown() throws Exception {

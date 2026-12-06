@@ -39,12 +39,66 @@ public final class WinterLamps implements Listener {
     }
     public static boolean lampMaterial(Material material){return material==Material.GLASS||material.name().endsWith("_STAINED_GLASS");}
     private static String key(Block b){return LampStore.key(b.getWorld().getUID(),b.getX(),b.getY(),b.getZ());}
-    private double range(){return Math.clamp(plugin.getConfig().getDouble("lamps.range",48),8,128);}
-    public int periodTicks(){return Math.clamp(plugin.getConfig().getInt("lamps.period-ticks",20),5,200);}
+    private double range(){return Math.clamp(plugin.runtimeConfig().getDouble("lamps.range",48),8,128);}
+    public int periodTicks(){return Math.clamp(plugin.runtimeConfig().getInt("lamps.period-ticks",20),5,200);}
+
+    private record Corner(java.util.UUID world, int x, int y, int z, boolean add) {}
+    private final java.util.Map<java.util.UUID, Corner> corners = new java.util.HashMap<>();
+
+    @EventHandler public void quit(org.bukkit.event.player.PlayerQuitEvent event) { corners.remove(event.getPlayer().getUniqueId()); }
+
+    public void select(Player player, boolean add) {
+        if (!plugin.runtimeConfig().getBoolean("lamps.enabled", true) || !player.hasPermission("winter.admin")) return;
+        Block target = player.getTargetBlockExact(16);
+        if (target == null) { plugin.lang().send(player, "lamp-not-glass"); return; }
+        World world = target.getWorld();
+        Corner first = corners.remove(player.getUniqueId());
+        int x = target.getX(), y = target.getY(), z = target.getZ();
+        if (first == null || first.add != add || !first.world.equals(world.getUID())) {
+            corners.put(player.getUniqueId(), new Corner(world.getUID(), x, y, z, add));
+            plugin.lang().send(player, "lamp-first");
+            return;
+        }
+        long width = 1L + Math.abs(first.x - x), height = 1L + Math.abs(first.y - y), depth = 1L + Math.abs(first.z - z);
+        if (width > 256 || height > 256 || depth > 256 || width * height * depth > 256) { plugin.lang().send(player, "lamp-bounds"); return; }
+        Set<String> keys = new HashSet<>();
+        List<Block> blocks = new ArrayList<>();
+        for (int bx = Math.min(first.x, x); bx <= Math.max(first.x, x); bx++)
+            for (int bz = Math.min(first.z, z); bz <= Math.max(first.z, z); bz++) {
+                if (!world.isChunkLoaded(bx >> 4, bz >> 4)) { plugin.lang().send(player, "lamp-bounds"); return; }
+                for (int by = Math.min(first.y, y); by <= Math.max(first.y, y); by++) {
+                    Block block = world.getBlockAt(bx, by, bz);
+                    String key = key(block);
+                    if (add ? !store.has(key) && lampMaterial(block.getType()) : store.has(key)) {
+                        keys.add(key);
+                        blocks.add(block);
+                    }
+                }
+            }
+        if (add && store.size() + keys.size() > MAX_LAMPS) { plugin.lang().send(player, "lamp-full", "max", MAX_LAMPS); return; }
+        int changed = store.change(keys, add);
+        if (!add) blocks.forEach(this::restore);
+        plugin.lang().send(player, "lamp-changed", "count", changed);
+    }
+
+    @EventHandler public void loaded(org.bukkit.event.world.ChunkLoadEvent event) {
+        if (plugin.faulted()) return;
+        var chunk = event.getChunk();
+        Set<String> stale = new HashSet<>();
+        for (String key : store.keys()) {
+            var p = LampStore.parse(key);
+            if (p != null && p.world().equals(event.getWorld().getUID()) && p.x() >> 4 == chunk.getX() && p.z() >> 4 == chunk.getZ()
+                    && (p.y() < event.getWorld().getMinHeight() || p.y() >= event.getWorld().getMaxHeight()
+                    || !lampMaterial(chunk.getBlock(p.x() & 15, p.y(), p.z() & 15).getType()))) stale.add(key);
+        }
+        if (stale.isEmpty()) return;
+        try { plugin.getLogger().info("Removed " + store.change(stale, false) + " missing lamps in " + event.getWorld().getName()); }
+        catch (RuntimeException failure) { plugin.storageFailure(failure); }
+    }
 
     public void toggle(Player player){
         var lang=plugin.lang();
-        if(!plugin.getConfig().getBoolean("lamps.enabled",true)){lang.send(player,at.vystorm.winter.WinterSwitches.OFF_MESSAGE);return;}
+        if(!plugin.runtimeConfig().getBoolean("lamps.enabled",true)){lang.send(player,at.vystorm.winter.WinterSwitches.OFF_MESSAGE);return;}
         Block block=player.getTargetBlockExact(16);
         if(block==null||!lampMaterial(block.getType())){lang.send(player,"lamp-not-glass");return;}
         try{
@@ -76,7 +130,7 @@ public final class WinterLamps implements Listener {
         return out;
     }
     public void tick(){
-        boolean active=plugin.getConfig().getBoolean("lamps.enabled",true)&&plugin.season().intensity()>0;
+        boolean active=plugin.runtimeConfig().getBoolean("lamps.enabled",true)&&plugin.season().intensity()>0;
         if (!active) {
             if (!coloured.isEmpty()) loaded(false).forEach(l -> restore(l.location().getBlock()));
             coloured.clear();
@@ -106,7 +160,7 @@ public final class WinterLamps implements Listener {
      * only forgotten: OBSERVE, the final outcome, never a cancelled event.
      */
     public void handleBlockEvents(Vystorm.vystorm_core._coreMethods.eventRegulator.EventStages stages){
-        stages.handle(plugin,BlockBreakEvent.class,Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage.OBSERVE,this::broken);
+        stages.handle(plugin.owner(),BlockBreakEvent.class,Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage.OBSERVE,this::broken);
     }
     /** Stage OBSERVE, registered in {@link #handleBlockEvents}. */
     public void broken(BlockBreakEvent event){

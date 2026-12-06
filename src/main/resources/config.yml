@@ -1,3 +1,11 @@
+hub-mode:
+  # Lightweight lobby preset. Restart after changing either hub-mode setting.
+  enabled: false
+  # Optional features to turn back on, for example [snowball-fight]. Valid keys:
+  # build-mode, cold, community-missions, frost, lamps, rankings, season-spots, seasons,
+  # sledding, snowball-fight, spawns, storms, tutorial, weather, world-events.
+  keep: []
+
 # Calendar dates use MM-DD. Only explicitly listed overworlds are changed.
 worlds: [world]
 timezone: Europe/Vienna
@@ -115,6 +123,12 @@ protection:
   protect-core-regions: true
   region-flag: winter
 performance:
+  # Time the snow and ice work may take per server tick, in milliseconds (0..50, default 1.0). The work goes to the
+  # chunks that still need it, nearest to players first; a chunk where a full round changed nothing is done and costs
+  # nothing until the snow strength or the day changes, a setting changes, or a block in or next to it changes. The
+  # counts below stay upper bounds; the shipped values (96 columns and 16 changes per 20 ticks) then set no bound.
+  # 0 = no time limit and no done chunks: the fixed counts below only, exactly as up to 1.29.
+  max-millis-per-tick: 1.0
   period-ticks: 20
   # Columns checked per cycle (1..8192); the admin menu sets it to six times the changes.
   columns-per-cycle: 96
@@ -280,6 +294,23 @@ seasons:
   mode: real
   # monthly and weekly count from this date, so a restart never shifts the season.
   start: '2026-01-05'
+  # Own season settings per world (1.32.0). Every key is optional; a key that is not set comes from the settings
+  # above. Season spots can have their own settings too (/winter season spot NAME KEY VALUE or the spot menu); a spot's
+  # settings win over its world's. Easiest to edit in /winter admin > World seasons. Keys:
+  #   active: false = no season at all in this world (no snow, cold or plants)
+  #   season: cycle (the calendar decides) or always spring, summer, autumn or winter
+  #   mode: real, monthly or weekly (how the cycle runs); length-days: days per season (0 = as mode says)
+  #   offset-days: the calendar of this world runs that many days ahead (negative: behind)
+  #   plants: year-round plants; snow: the plugin's snow and ice; snow-strength: share of the snow depth (0..1)
+  #   cold: players get cold; cold-strength: how fast (0..3, 1 = normal)
+  # Example:
+  #   worlds:
+  #     world_nether_hub:
+  #       season: winter
+  #     summer_island:
+  #       season: summer
+  #       cold: false
+  worlds: {}
 
 storms:
   # Winter weather events: now and then a winter world gets a snowstorm or a blizzard. Players get a warning a few
@@ -324,6 +355,17 @@ season-spots:
   enabled: true
   # Older setting, still read: false also ignores the spots, but /winter spot keeps working.
   only-inside: true
+
+# Permanent blizzard zones (1.32.0): circles where it is always full winter with a blizzard of its own strength, whatever
+# the season of the world says: dense snow, wind that pushes players outside, poor sight, the howling wind, faster cold
+# and (if set) freeze damage, and extra snow build-up. Admins create them where they stand: /winter blizzard add NAME
+# [RADIUS], change them in /winter admin > Blizzard zones or with /winter blizzard set NAME KEY VALUE (keys: density,
+# wind, fog, damage, buildup, sound) or /winter blizzard preset NAME light|strong|extreme. Saved in blizzards.yml.
+blizzard-zones:
+  # false: no zone has any effect; the zones are kept.
+  enabled: true
+  # Admins (winter.admin) near a zone see its edge as light blue particles.
+  show-edges: true
 
 # Snow-free building (build mode, 1.20.0; reworked in 1.28.0). A player switches it on in the Winter menu (/winter) or
 # with /winter build (permission winter.build): the plugin's snow and ice within the radius around the spot where he
@@ -389,7 +431,7 @@ date-tools:
 world-events:
   enabled: true
 
-# Winter tutorial in the Vystorm Core main menu. A change needs a server restart.
+# Winter tutorial in the Vystorm Core main menu. Apply changes with /winter reload, without a restart.
 tutorial:
   enabled: true
 

@@ -63,7 +63,7 @@ final class WinterPlayerPanel {
 
     private WinterPlayerPanel() {}
 
-    static Panel panel(PanelContext ctx, Overview o, Actions actions) {
+    static Panel panel(PanelContext ctx, Overview o, Actions actions, WinterPlayerMenu menu) {
         Ui.Box status = Ui.col().gap(6).children(
                 Ui.kv().id("season")
                         .row(ctx.text("panel-phase"), ctx.text("panel-phase-" + o.phase().toLowerCase(Locale.ROOT)))
@@ -84,7 +84,8 @@ final class WinterPlayerPanel {
                 }));
 
         Panel panel = Panel.page(ctx.text("player-panel-title")).subtitle(ctx.text("player-panel-subtitle"))
-                .icon(Ui.item(Material.SNOWBALL)).size(Panel.Size.MEDIUM).child(status);
+                .icon(Ui.item(Material.SNOWBALL)).size(Panel.Size.LARGE);
+        var tabs = Ui.tabs("winter-tabs").tab("overview", ctx.text("player-panel-status-tab"), status);
 
         if (o.missions() != null) {
             Ui.Box missions = Ui.col().id("missions").gap(4).child(Ui.heading(ctx.text("player-panel-missions")).level(2));
@@ -93,21 +94,32 @@ final class WinterPlayerPanel {
                         .label(ctx.text("missions-row", "mission", m.id(), "objective", m.objective(),
                                 "progress", m.progress(), "goal", m.goal())));
             if (o.missionsPaused()) missions.child(Ui.text(ctx.text("missions-paused")).id("missions-paused").style(Ui.TextStyle.MUTED));
-            panel.child(missions);
+            tabs.tab("mission-progress", ctx.text("player-panel-missions"), missions);
         }
 
-        Ui.Box buttons = Ui.row().wrap().gap(4);
-        if (o.claim()) buttons.child(Ui.button("claim").label(ctx.text("player-panel-claim", "pending", o.pending()))
+        var buttons = new java.util.ArrayList<Ui.Button>();
+        if (o.claim()) buttons.add(Ui.button("claim").label(ctx.text("player-panel-claim", "pending", o.pending()))
                 .tooltip(ctx.text("player-panel-claim-text")).icon(Ui.item(o.pending() > 0 ? Material.CHEST_MINECART : Material.MINECART)).primary()
                 .onClick(a -> {
                     a.closeAndThen(actions::claim);
                     return Result.ok();
                 }));
-        if (o.duel() && o.picker()) buttons.child(Ui.button("duel").label(ctx.text("player-panel-duel"))
+        if (o.duel() && o.picker()) buttons.add(Ui.button("duel").label(ctx.text("player-panel-duel"))
                 .tooltip(ctx.text("player-panel-duel-text")).icon(Ui.item(Material.SNOWBALL)).onClick(actions::pickDuel));
-        panel.child(buttons);
-        if (o.duel() && !o.picker()) panel.child(Ui.input("duel-name", ctx.text("player-panel-duel-name")).maxLength(16).submitOnEnter()
+        panel.footer(buttons.toArray(Ui.Button[]::new));
+        Ui.Box activities = Ui.col().gap(4);
+        if (o.duel() && !o.picker()) activities.child(Ui.input("duel-name", ctx.text("player-panel-duel-name")).maxLength(16).submitOnEnter()
                 .placeholder(ctx.text("player-panel-duel-text")).onChange((a, name) -> actions.duel(a.player(), name == null ? "" : name.trim())));
-        return panel;
+        Ui.Box links = Ui.row().wrap().gap(4);
+        for (var link : WinterPlayerMenu.Link.values()) {
+            if (!menu.available(ctx.player(), link)) continue;
+            if (link == WinterPlayerMenu.Link.STORM) activities.child(Ui.text(menu.outlook(ctx.player())));
+            links.child(Ui.button(link.name().toLowerCase(Locale.ROOT) + "-action")
+                    .label(ctx.text(link.key)).icon(Ui.item(link.icon)).onClick(a -> {
+                        a.closeAndThen(p -> menu.follow(p, link));
+                        return Result.ok();
+                    }));
+        }
+        return panel.child(tabs.tab("activities", ctx.text("menu-activities"), activities.child(links)));
     }
 }

@@ -20,6 +20,38 @@ public final class SeasonPlants {
         for (String name : TALL) if (data.startsWith("minecraft:" + name.toLowerCase(java.util.Locale.ROOT))) return true;
         return false;
     }
+    // Per-block keys live in their own chunk and survive unloads and restarts.
+    private static org.bukkit.NamespacedKey marker(org.bukkit.block.Block b) {
+        return new org.bukkit.NamespacedKey("winteriscoming", "plant/" + (b.getX() & 15) + "/" + b.getY() + "/" + (b.getZ() & 15));
+    }
+    static void mark(org.bukkit.block.Block b, boolean tall) {
+        b.getChunk().getPersistentDataContainer().set(marker(b), org.bukkit.persistence.PersistentDataType.BYTE, (byte)(tall ? 1 : 2));
+    }
+    static boolean marked(org.bukkit.block.Block b, boolean tall) {
+        Byte value = b.getChunk().getPersistentDataContainer().get(marker(b), org.bukkit.persistence.PersistentDataType.BYTE);
+        return value != null && value == (tall ? 1 : 2);
+    }
+    static void unmark(org.bukkit.block.Block b) {
+        var chunk = b.getChunk();
+        if (chunk != null) chunk.getPersistentDataContainer().remove(marker(b));
+    }
+    static boolean removeOwned(Season season, org.bukkit.block.Block first, org.bukkit.block.Block upper) {
+        if (season == Season.AUTUMN && first.getType() == Material.TALL_GRASS && upper.getType() == Material.TALL_GRASS
+                && marked(first, true) && marked(upper, true)) {
+            unmark(first);
+            unmark(upper);
+            upper.setType(Material.AIR, false);
+            first.setType(Material.AIR, false);
+            return true;
+        }
+        if (season != Season.AUTUMN && first.getType() == Material.SWEET_BERRY_BUSH && marked(first, false)) {
+            unmark(first);
+            first.setType(Material.AIR, false);
+            return true;
+        }
+        return false;
+    }
+
     /** Stable per column and world, so a plant stays where it grew and nothing has to be stored. */
     static int roll(long seed, int x, int z) {
         long h = seed ^ (x * 341873128712L) ^ (z * 132897987541L);
