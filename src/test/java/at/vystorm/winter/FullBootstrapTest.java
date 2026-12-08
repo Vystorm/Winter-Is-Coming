@@ -1,8 +1,6 @@
 package at.vystorm.winter;
 
 import org.bukkit.Server;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.PluginDescriptionFile;
 import org.bukkit.plugin.PluginManager;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -13,26 +11,19 @@ class FullBootstrapTest {
         var host = mock(WinterBootstrap.class, CALLS_REAL_METHODS);
         var server = mock(Server.class);
         var plugins = mock(PluginManager.class);
-        var core = mock(Plugin.class);
         doReturn(folder.toFile()).when(host).getDataFolder();
         doReturn(java.util.logging.Logger.getAnonymousLogger()).when(host).getLogger();
         doReturn("Fixture").when(host).getName();
         doReturn(server).when(host).getServer();
         when(server.getPluginManager()).thenReturn(plugins);
-        when(plugins.getPlugin("vystorm_core")).thenReturn(core);
-        when(core.isEnabled()).thenReturn(true);
-        when(core.getDescription()).thenReturn(new PluginDescriptionFile("vystorm_core", "0.79.1", "test.Core"));
         try (var full = mockConstruction(WinterPlugin.class)) {
             host.onEnable();
-            assertSame(full.constructed().getFirst(), host.fullPlugin());
+            var started = full.constructed().getFirst();
+            assertSame(started, host.fullPlugin());
+            verify(started).onEnable();
             host.onDisable();
+            verify(started).onDisable();
             assertNull(host.fullPlugin());
-        }
-        when(plugins.getPlugin("vystorm_core")).thenReturn(null);
-        try (var lite = mockConstruction(LiteMode.class)) {
-            host.onEnable();
-            assertNull(host.fullPlugin());
-            host.onDisable();
         }
     }
 

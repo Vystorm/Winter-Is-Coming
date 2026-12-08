@@ -527,6 +527,7 @@ features:
   advent-calendar-join-reminder: "Подсказка в чате при входе, пока дверца ждёт."
   storms-darkness: "Бураны затемняют обзор снаружи."
   blizzard-zones: "Постоянные зоны бурана: всегда суровая зима с бураном своей силы (/winter blizzard)."
+  event-chat: "События (бури, общие задания, Новый год) также строкой в чате; иначе они видны в мире и на панели действий."
 switch-names:
   hub-mode: "Режим лобби"
   snow: "Снег и лёд"
@@ -582,6 +583,7 @@ switch-names:
   advent-calendar-join-reminder: "Напоминание о дверце при входе"
   storms-darkness: "Тёмные бураны"
   blizzard-zones: "Зоны бурана"
+  event-chat: "События в чате"
 placeholder:
   phase: "Фаза сезона: OFF, FROST, WINTER или THAW"
   strength: "Сила снега в процентах, от 0 до 100"

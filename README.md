@@ -1,9 +1,5 @@
 # Winter Is Coming
 
-## Lite mode (1.31.0)
-
-Without Vystorm Core 0.65.0 or newer, a single layer of snow gradually spreads across exposed ground in the overworld named `world`. It follows the winter calendar from November 15 to March 1 (Vienna time). Lite stores snow ownership in the same chunk records as full mode. Install Core and restart for deeper snow, coastal ice, commands, menus, settings and holiday activities.
-
 ## Lobby / hub servers
 
 For a lobby with snow cover, falling snow, holiday gifts, the New Year countdown and fireworks, and the Advent calendar, enable Hub mode in `config.yml` or `/vadmin features`. Winter still follows your configured worlds and dates. The preset turns on falling snow in those worlds. Players can use `/winter snowfall` to hide or show their own flakes. Admin date tools remain available.

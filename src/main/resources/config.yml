@@ -367,6 +367,11 @@ blizzard-zones:
   # Admins (winter.admin) near a zone see its edge as light blue particles.
   show-edges: true
 
+# Events show themselves in the world: storms bring wind, snow and darkness, a finished community mission and New Year
+# play a sound, and a short action bar line names them. true: they also write their old chat line.
+event-chat:
+  enabled: false
+
 # Snow-free building (build mode, 1.20.0; reworked in 1.28.0). A player switches it on in the Winter menu (/winter) or
 # with /winter build (permission winter.build): the plugin's snow and ice within the radius around the spot where he
 # switched it on go back to the original blocks within a few seconds, nearest first, and no plugin snow or ice forms

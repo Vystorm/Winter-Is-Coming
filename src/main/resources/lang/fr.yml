@@ -529,6 +529,7 @@ features:
   advent-calendar-join-reminder: "Rappel dans le chat à la connexion tant qu'une porte attend."
   storms-darkness: "Les blizzards assombrissent la vue dehors."
   blizzard-zones: "Zones de blizzard permanentes : toujours l'hiver avec un blizzard de force réglable (/winter blizzard)."
+  event-chat: "Les événements (tempêtes, missions communautaires, Nouvel An) aussi en ligne de chat ; sinon ils se montrent dans le monde et la barre d'action."
 switch-names:
   hub-mode: "Mode lobby"
   snow: "Neige et glace"
@@ -584,6 +585,7 @@ switch-names:
   advent-calendar-join-reminder: "Rappel de porte à la connexion"
   storms-darkness: "Blizzards plus sombres"
   blizzard-zones: "Zones de blizzard"
+  event-chat: "Lignes de chat des événements"
 placeholder:
   phase: "Phase de la saison : OFF, FROST, WINTER ou THAW"
   strength: "Force de la neige en pour cent, de 0 à 100"

@@ -54,7 +54,9 @@ public final class WinterSwitches {
         /** 1.28.0: the plugin's snow under a block a player placed stays through the thaw. */
         UNDER_BLOCKS("build-mode.under-blocks.enabled"),
         /** 1.32.0: permanent blizzard zones (/winter blizzard). Off: no zone has an effect; the zones are kept. */
-        BLIZZARD_ZONES("blizzard-zones.enabled");
+        BLIZZARD_ZONES("blizzard-zones.enabled"),
+        /** Owner rule: events show themselves in the world. On: storms, community missions and New Year also write the old chat line. */
+        EVENT_CHAT("event-chat.enabled", false);
 
         private final String path;
         private final boolean byDefault;

@@ -528,6 +528,7 @@ features:
   advent-calendar-join-reminder: "Avviso in chat all'ingresso finché una porticina aspetta."
   storms-darkness: "Le bufere oscurano la vista all'aperto."
   blizzard-zones: "Zone di bufera permanenti: sempre pieno inverno con una bufera di forza regolabile (/winter blizzard)."
+  event-chat: "Eventi (bufere, missioni comunitarie, Capodanno) anche come riga in chat; altrimenti si mostrano nel mondo e nella barra azioni."
 switch-names:
   hub-mode: "Modalità lobby"
   snow: "Neve e ghiaccio"
@@ -583,6 +584,7 @@ switch-names:
   advent-calendar-join-reminder: "Promemoria delle porticine all'ingresso"
   storms-darkness: "Bufere più scure"
   blizzard-zones: "Zone di bufera"
+  event-chat: "Righe chat degli eventi"
 placeholder:
   phase: "Fase della stagione: OFF, FROST, WINTER o THAW"
   strength: "Intensità della neve in percentuale, da 0 a 100"

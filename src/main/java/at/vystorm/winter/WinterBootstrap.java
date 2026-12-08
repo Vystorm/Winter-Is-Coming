@@ -15,9 +15,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.World;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
+/** Bukkit entry point. Starts the Core-backed implementation, which checks the Core version itself (0.65.0). */
 public final class WinterBootstrap extends JavaPlugin {
     interface Mode {
         void onEnable();
@@ -26,9 +26,9 @@ public final class WinterBootstrap extends JavaPlugin {
 
     private Mode mode;
 
-    /** Returns the Core-backed implementation, or null in Lite mode or after shutdown. */
+    /** Returns the Core-backed implementation, or null before it started or after shutdown. */
     public Object fullPlugin() {
-        return mode instanceof LiteMode ? null : mode;
+        return mode;
     }
 
     @Override public InputStream getResource(String name) {
@@ -86,20 +86,9 @@ public final class WinterBootstrap extends JavaPlugin {
     }
 
     @Override public void onEnable() {
-        Plugin core = getServer().getPluginManager().getPlugin("vystorm_core");
-        mode = core != null && core.isEnabled() && supported(core.getDescription().getVersion())
-                ? new WinterPlugin(this) : new LiteMode(this);
+        // WinterPlugin.onEnable refuses a Core older than 0.65.0 and disables the plugin, as before the Lite mode.
+        mode = new WinterPlugin(this);
         mode.onEnable();
-    }
-
-    static boolean supported(String version) {
-        var match = java.util.regex.Pattern.compile("(\\d+)\\.(\\d+)(?:\\.\\d+)*(?:[-+][\\w.-]+)?").matcher(version);
-        if (!match.matches()) return false;
-        try {
-            return Integer.parseInt(match.group(1)) > 0 || Integer.parseInt(match.group(2)) >= 65;
-        } catch (IllegalArgumentException ex) {
-            return false;
-        }
     }
 
     @Override public void onDisable() {

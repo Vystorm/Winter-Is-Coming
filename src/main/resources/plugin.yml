@@ -3,9 +3,10 @@ version: '${version}'
 main: at.vystorm.winter.WinterBootstrap
 api-version: '1.20.6'
 author: Vystorm
-website: https://www.spigotmc.org/resources/vystorm-core.139848/
+website: https://vystorm.net
 description: Gradual seasonal snow, coastal frost and calendar celebrations powered by Vystorm Core.
-softdepend: [vystorm_core, SpawnDirector, WorldDirector]
+depend: [vystorm_core]
+softdepend: [SpawnDirector, WorldDirector]
 permissions:
   winter.snowfall:
     description: Turn the falling snow around you on or off (/winter snowfall)

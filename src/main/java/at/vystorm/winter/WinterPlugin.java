@@ -306,6 +306,9 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
     public WinterSwitches switches() {
         return switches == null ? WinterSwitches.DEFAULTS : switches;
     }
+    /** Events (storms, missions, New Year) also as chat lines; off by default, they show in the world and the action bar. */
+    public boolean eventChat() { return on(WinterSwitches.Feature.EVENT_CHAT); }
+
     boolean on(WinterSwitches.Feature feature) {
         return switches().on(feature);
     }
@@ -842,7 +845,11 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
             }
         }
         if (celebrate) {
-            for (Player player : Bukkit.getOnlinePlayers()) if (settings.includes(player.getWorld())) lang.send(player, "new-year");
+            for (Player player : Bukkit.getOnlinePlayers()) if (settings.includes(player.getWorld())) {
+                // Fireworks and a sound are the cue; the chat line only with event-chat.enabled.
+                if (eventChat()) lang.send(player, "new-year"); else lang.actionBar(player, "new-year");
+                try { player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_FIREWORK_ROCKET_TWINKLE, 0.8F, 1.0F); } catch (RuntimeException | LinkageError noSound) { /* optional cue */ }
+            }
             if (settings.fireworks()) for (World world : Bukkit.getWorlds()) if (settings.includes(world)) {
                 Location at = world.getSpawnLocation().add(0, 12, 0);
                 if (world.isChunkLoaded(at.getBlockX()>>4, at.getBlockZ()>>4)) {

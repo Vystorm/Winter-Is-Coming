@@ -528,6 +528,7 @@ features:
   advent-calendar-join-reminder: "Aviso no chat ao entrar enquanto uma porta espera."
   storms-darkness: "Nevascas escurecem a visão do lado de fora."
   blizzard-zones: "Zonas de nevasca permanentes: sempre inverno pleno com nevasca de força ajustável (/winter blizzard)."
+  event-chat: "Eventos (tempestades, missões comunitárias, Ano Novo) também como linha no chat; senão aparecem no mundo e na barra de ação."
 switch-names:
   hub-mode: "Modo lobby"
   snow: "Neve e gelo"
@@ -583,6 +584,7 @@ switch-names:
   advent-calendar-join-reminder: "Lembrete de porta ao entrar"
   storms-darkness: "Nevascas mais escuras"
   blizzard-zones: "Zonas de nevasca"
+  event-chat: "Linhas de chat de eventos"
 placeholder:
   phase: "Fase da estação: OFF, FROST, WINTER ou THAW"
   strength: "Força da neve em porcentagem, de 0 a 100"

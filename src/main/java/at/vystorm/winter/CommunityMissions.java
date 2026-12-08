@@ -64,7 +64,11 @@ public final class CommunityMissions implements Listener {
                 boolean completed = store.advance(plugin.season().seasonYear(), definition);
                 if (completed) {
                     for (Player online : Bukkit.getOnlinePlayers()) {
-                        if (online.hasPermission("winter.missions")) plugin.lang().send(online, "missions-complete", "mission", displayName(online, definition.id()));
+                        if (online.hasPermission("winter.missions")) {
+                            if (plugin.eventChat()) plugin.lang().send(online, "missions-complete", "mission", displayName(online, definition.id()));
+                            else plugin.lang().actionBar(online, "missions-complete", "mission", displayName(online, definition.id()));
+                            try { online.playSound(online.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8F, 1.0F); } catch (RuntimeException | LinkageError noSound) { /* optional cue */ }
+                        }
                         credit(online);
                     }
                 }

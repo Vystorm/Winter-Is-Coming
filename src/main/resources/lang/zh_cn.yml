@@ -527,6 +527,7 @@ features:
   advent-calendar-join-reminder: "有门等待时，进入服务器会在聊天中提示。"
   storms-darkness: "雪暴会让室外视线变暗。"
   blizzard-zones: "永久暴风雪区：始终是深冬，暴风雪强度可调（/winter blizzard）。"
+  event-chat: "事件（风暴、社区任务、新年）同时发送聊天消息；否则只在世界和动作栏中显示。"
 switch-names:
   hub-mode: "大厅模式"
   snow: "雪和冰"
@@ -582,6 +583,7 @@ switch-names:
   advent-calendar-join-reminder: "进入时提醒开门"
   storms-darkness: "更暗的雪暴"
   blizzard-zones: "暴风雪区"
+  event-chat: "事件聊天消息"
 placeholder:
   phase: "季节阶段：OFF、FROST、WINTER 或 THAW"
   strength: "雪的强度百分比，0 到 100"

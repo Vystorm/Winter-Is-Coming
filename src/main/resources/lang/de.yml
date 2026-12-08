@@ -527,6 +527,7 @@ features:
   advent-calendar-join-reminder: "Chat-Hinweis beim Betreten, solange ein Türchen wartet."
   storms-darkness: "Blizzards verdunkeln draußen die Sicht."
   blizzard-zones: "Dauerhafte Blizzard-Zonen: dort ist immer tiefster Winter mit einem Blizzard eigener Stärke (/winter blizzard)."
+  event-chat: "Events (Stürme, Gemeinschaftsmissionen, Neujahr) zusätzlich als Chatzeile; sonst zeigen sie sich in der Welt und in der Aktionsleiste."
 switch-names:
   hub-mode: "Lobby-Modus"
   snow: "Schnee und Eis"
@@ -582,6 +583,7 @@ switch-names:
   advent-calendar-join-reminder: "Türchen-Erinnerung beim Betreten"
   storms-darkness: "Dunklere Blizzards"
   blizzard-zones: "Blizzard-Zonen"
+  event-chat: "Event-Chatzeilen"
 placeholder:
   phase: "Phase der Saison: OFF, FROST, WINTER oder THAW"
   strength: "Schneestärke in Prozent, 0 bis 100"

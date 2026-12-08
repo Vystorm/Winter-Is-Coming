@@ -156,7 +156,9 @@ public final class WinterStorms {
             present.add(id);
             if (!previous.contains(id)) {
                 long millis = storms.get(world.getUID()).end() - System.currentTimeMillis();
-                plugin.lang().send(player, "storm.started", "kind", plugin.lang().plain(player, "storm.kind." + kind.key()),
+                // The storm shows itself (snow, wind, darkness); a gust and an action bar line instead of chat.
+                cue(player, "minecraft:item.elytra.flying", 0.5f, 0.4f);
+                notice(player, "storm.started", "kind", plugin.lang().plain(player, "storm.kind." + kind.key()),
                         "minutes", Math.max(1, (millis + 59_999) / 60_000));
             }
             if ((player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.ADVENTURE)
@@ -190,9 +192,21 @@ public final class WinterStorms {
             Object[] args = new Object[more.length + 2];
             args[0] = "kind"; args[1] = plugin.lang().plain(player, "storm.kind." + kind.key());
             System.arraycopy(more, 0, args, 2, more.length);
-            plugin.lang().send(player, key, args);
-            if (key.equals("storm.warning")) player.playSound(player.getLocation(), "minecraft:item.elytra.flying", 0.25f, 0.5f);
+            notice(player, key, args);
+            if (key.equals("storm.warning")) cue(player, "minecraft:item.elytra.flying", 0.25f, 0.5f);
+            else cue(player, "minecraft:weather.rain.above", 0.3f, 1.2f);
         }
+    }
+
+    /** Action bar line; the old chat line only with {@code event-chat.enabled: true}. */
+    private void notice(Player player, String key, Object... args) {
+        if (plugin.eventChat()) plugin.lang().send(player, key, args);
+        else plugin.lang().actionBar(player, key, args);
+    }
+
+    private static void cue(Player player, String sound, float volume, float pitch) {
+        try { player.playSound(player.getLocation(), sound, volume, pitch); }
+        catch (RuntimeException | LinkageError noSound) { /* cue is optional */ }
     }
 
     private void forgetVisitors(UUID world) {

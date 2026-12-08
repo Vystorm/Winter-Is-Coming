@@ -1,3 +1,8 @@
+## 1.32.1 — 2026-12-07
+
+- Requires Vystorm Core again (the no-Core Lite mode was removed).
+- Storms, finished community missions and New Year no longer write chat lines. They show in the world (wind, snow and darkness for storms, fireworks for New Year) with a sound and a short action bar line. Set `event-chat.enabled: true` to get the old chat lines back.
+
 ## 1.32.0 — 2026-12-06
 
 - Every world and every season spot can have its own season: always spring, summer, autumn or winter, its own cycle (real year, monthly, weekly or a number of days per season), a calendar that runs ahead or behind, and its own switches for snow, snow depth, year-round plants, cold and cold strength. Anything a place does not set comes from the world, then from the global settings, so existing servers change nothing. Set it in `/winter admin` > World seasons, in the spot list (click a spot), with `/winter season world|spot NAME KEY VALUE`, or under `seasons.worlds` in `config.yml`. `/winter season` shows the season where you stand and where it comes from.
