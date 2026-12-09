@@ -1,3 +1,20 @@
+## 1.34.0 — 2026-12-09
+
+Minecraft 26.4 "Deep Freeze" content. Everything below only works on a 26.4 (or newer) server; on 26.3, 26.2 and 1.20.6 the plugin behaves exactly as 1.33.0. Each part has its own switch, and on servers that already run Winter the new switches start off: turn them on in `/vadmin features` or `/vadmin setup WinterIsComing`.
+
+- Frostbites: a zombie that stays outside under the open sky in deep winter or in a blizzard zone turns into the vanilla frostbite after a while, like a zombie in powder snow. Leather armour keeps it a zombie. Set how many turn, how long it takes and how many frostbites may be close together under `frostbites` (`frostbites.enabled`).
+- Freezing: where the plugin freezes players for damage (`cold.damage`, or a blizzard zone with damage), fully frozen players now get the vanilla Freezing effect: they shiver, then take damage over time and walk slower. A fire or campfire nearby, a roof or full leather ends it, as they end the cold (`cold.freezing-effect.enabled`).
+- Brittle ice: ponds and lakes freeze to brittle ice first and harden to ice later, so the outer edge of the frozen area stays brittle (`frost.brittle-ice.edge-blocks`, default 3 blocks). Brittle ice cracks under players and mobs like in vanilla and breaks into the water below. The thaw goes back the same way: ice, brittle ice, water. Protected regions stay ice-free as before (`frost.brittle-ice.enabled`).
+- Icicles: icicles hang from roof edges where wind-blown snow lies below them. They grow longer in deep winter, never form inside closed rooms or next to a light, always leave room to walk under them, drip during the thaw and melt away. Breaking them or the roof gives no items (`snow.icicles`, needs `snow.wind-blown.enabled`).
+- Advent calendar: doors 8, 11, 17 and 20 now hold snow bricks, ice crystals, packed ice bricks and the music disc "Flurry". Change the doors under `advent-calendar.deep-freeze.doors`; on older servers these doors keep their old gifts (`advent-calendar.deep-freeze.enabled`).
+- No chat messages: frostbites, brittle ice and icicles show themselves in the world with vanilla sounds.
+
+## 1.33.0 — not released on its own, included in 1.34.0
+
+- New installs start with all gameplay features off. They switch on when you run the setup wizard: Vystorm Core shows admins a "Click to set it up" line when they join, or type `/vadmin setup WinterIsComing` (from the console `/vadmin setup WinterIsComing all`). Existing servers keep their current settings.
+- Needs Vystorm Core 0.84.0 or newer.
+- Fixed: on a server with a single overworld the setup was not shown and its gameplay features could not be switched on (the world question had only one answer). With one overworld that is already in `worlds` the setup no longer asks for the world.
+
 ## 1.32.1 — 2026-12-07
 
 - Requires Vystorm Core again (the no-Core Lite mode was removed).

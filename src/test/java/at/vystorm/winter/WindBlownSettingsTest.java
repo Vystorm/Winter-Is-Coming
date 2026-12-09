@@ -80,9 +80,12 @@ class WindBlownSettingsTest {
         // 1.28.0 keys of snow-free building: a 1.24.3 file has only build-mode.enabled and build-mode.radius
         for (String key : java.util.List.of("max-radius", "after-minutes", "max-areas", "cooldown-seconds", "clear-per-tick", "halo", "under-blocks"))
             old.set("build-mode." + key, null);
+        // 1.34.0 (Minecraft 26.4) sections: five more switches
+        for (String key : java.util.List.of("frost.brittle-ice", "snow.icicles", "cold.freezing-effect", "frostbites", "advent-calendar.deep-freeze"))
+            old.set(key, null);
         File file = folder.resolve("config.yml").toFile();
         old.save(file);
-        assertEquals(WinterSwitches.ADDED_KEYS.size() + 4, WinterSwitches.addMissing(file, defaults()), "wind, halo, under-blocks and hub switches plus the added settings");
+        assertEquals(WinterSwitches.ADDED_KEYS.size() + 9, WinterSwitches.addMissing(file, defaults()), "wind, halo, under-blocks, hub and the five 1.34.0 switches plus the added settings");
         YamlConfiguration merged = YamlConfiguration.loadConfiguration(file);
         assertTrue(merged.getBoolean("snow.wind-blown.enabled"));
         assertEquals(20, merged.getInt("snow.wind-blown.angle"));

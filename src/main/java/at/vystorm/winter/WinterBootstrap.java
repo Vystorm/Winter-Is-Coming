@@ -17,7 +17,7 @@ import java.util.List;
 import org.bukkit.World;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** Bukkit entry point. Starts the Core-backed implementation, which checks the Core version itself (0.65.0). */
+/** Bukkit entry point. Starts the Core-backed implementation, which checks the Core version itself (0.84.0). */
 public final class WinterBootstrap extends JavaPlugin {
     interface Mode {
         void onEnable();
@@ -38,12 +38,28 @@ public final class WinterBootstrap extends JavaPlugin {
             var json = JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8)).getAsJsonObject();
             var worlds = getServer().getWorlds().stream().filter(w -> w.getEnvironment() == World.Environment.NORMAL)
                     .map(World::getName).sorted().toList();
-            var configured = getConfig().getStringList("worlds");
-            String zone = getConfig().getString("timezone", "Europe/Vienna");
+            // Core asks for setup.yml in its own onEnable, before it writes a fresh config.yml with the gameplay
+            // features off: getConfig() here would cache the jar defaults (all on) for the whole run (1.33.0).
+            var current = currentConfig();
+            var configured = current.getStringList("worlds");
+            String zone = current.getString("timezone", "Europe/Vienna");
             return setup(json, worlds, configured, zone, ZonedDateTime.now());
         } catch (IOException failure) {
             throw new UncheckedIOException(failure);
         }
+    }
+
+    /** The config file as it is on disk now (jar defaults while it is missing), without loading {@link #getConfig()}. */
+    org.bukkit.configuration.file.YamlConfiguration currentConfig() {
+        var file = new java.io.File(getDataFolder(), "config.yml");
+        if (file.isFile()) return org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file);
+        var yaml = new org.bukkit.configuration.file.YamlConfiguration();
+        try (var jar = super.getResource("config.yml")) {
+            if (jar != null) yaml = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new InputStreamReader(jar, StandardCharsets.UTF_8));
+        } catch (IOException ignored) {
+            // empty: the setup then simply has no configured worlds
+        }
+        return yaml;
     }
 
     static InputStream setup(JsonObject json, List<String> worlds,
@@ -58,13 +74,15 @@ public final class WinterBootstrap extends JavaPlugin {
                 for (String language : labels.keySet()) labels.addProperty(language, labels.get(language).getAsString() + " (" + local + ")");
             }
         }
-        if (!worlds.isEmpty()) {
+        List<List<String>> choices = new ArrayList<>();
+        if (!worlds.isEmpty() && !configured.isEmpty()) choices.add(configured);
+        for (String world : worlds) if (!choices.contains(List.of(world))) choices.add(List.of(world));
+        // a choice needs at least two options: with one overworld that is already configured there is nothing to
+        // choose, and a one-option question made Core 0.84.0 drop the whole setup.yml, gameplay included (1.33.0)
+        if (choices.size() >= 2) {
             var question = json.getAsJsonObject("worldQuestion");
             var options = new JsonArray();
             var gson = new Gson();
-            List<List<String>> choices = new ArrayList<>();
-            if (!configured.isEmpty()) choices.add(configured);
-            for (String world : worlds) if (!choices.contains(List.of(world))) choices.add(List.of(world));
             for (var choice : choices) {
                 var option = new JsonObject();
                 option.addProperty("id", "world" + options.size());
@@ -86,7 +104,7 @@ public final class WinterBootstrap extends JavaPlugin {
     }
 
     @Override public void onEnable() {
-        // WinterPlugin.onEnable refuses a Core older than 0.65.0 and disables the plugin, as before the Lite mode.
+        // WinterPlugin.onEnable refuses a Core older than 0.84.0 and disables the plugin, as before the Lite mode.
         mode = new WinterPlugin(this);
         mode.onEnable();
     }

@@ -528,6 +528,11 @@ features:
   storms-darkness: "Blizzards verdunkeln draußen die Sicht."
   blizzard-zones: "Dauerhafte Blizzard-Zonen: dort ist immer tiefster Winter mit einem Blizzard eigener Stärke (/winter blizzard)."
   event-chat: "Events (Stürme, Gemeinschaftsmissionen, Neujahr) zusätzlich als Chatzeile; sonst zeigen sie sich in der Welt und in der Aktionsleiste."
+  frost-brittle-ice: "Minecraft 26.4: Teiche frieren zuerst zu brüchigem Eis und werden später fest; das Tauwetter geht den Weg zurück."
+  snow-icicles: "Minecraft 26.4: Eiszapfen unter Dachkanten mit Wehschnee; im Tauwetter tropfen und schmelzen sie."
+  cold-freezing-effect: "Minecraft 26.4: ganz durchgefrorene Spieler bekommen den Vanilla-Effekt Erfrieren (braucht Frostschaden)."
+  frostbites: "Minecraft 26.4: Zombies draußen im tiefen Winter oder in einer Blizzardzone werden zu Frostbeulen."
+  advent-calendar-deep-freeze: "Minecraft 26.4: Schneeziegel, Packeisziegel, Eiskristalle und die Platte Flurry hinter einigen Türchen."
 switch-names:
   hub-mode: "Lobby-Modus"
   snow: "Schnee und Eis"
@@ -584,6 +589,11 @@ switch-names:
   storms-darkness: "Dunklere Blizzards"
   blizzard-zones: "Blizzard-Zonen"
   event-chat: "Event-Chatzeilen"
+  frost-brittle-ice: "Brüchiges Eis"
+  snow-icicles: "Eiszapfen"
+  cold-freezing-effect: "Erfrieren-Effekt"
+  frostbites: "Frostbeulen"
+  advent-calendar-deep-freeze: "Deep-Freeze-Geschenke"
 placeholder:
   phase: "Phase der Saison: OFF, FROST, WINTER oder THAW"
   strength: "Schneestärke in Prozent, 0 bis 100"

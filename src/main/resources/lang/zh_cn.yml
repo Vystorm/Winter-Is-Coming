@@ -528,6 +528,11 @@ features:
   storms-darkness: "雪暴会让室外视线变暗。"
   blizzard-zones: "永久暴风雪区：始终是深冬，暴风雪强度可调（/winter blizzard）。"
   event-chat: "事件（风暴、社区任务、新年）同时发送聊天消息；否则只在世界和动作栏中显示。"
+  frost-brittle-ice: "Minecraft 26.4：池塘先冻成易碎冰，之后变硬；融化时按相反顺序进行。"
+  snow-icicles: "Minecraft 26.4：有风吹积雪的屋檐下会长出冰柱；融化期间它们会滴水并融化。"
+  cold-freezing-effect: "Minecraft 26.4：完全冻僵的玩家获得原版冰冻效果（需开启冻伤伤害）。"
+  frostbites: "Minecraft 26.4：深冬或暴风雪区域中在户外的僵尸会变成冻尸。"
+  advent-calendar-deep-freeze: "Minecraft 26.4：部分门后有雪砖、浮冰砖、冰晶和唱片 Flurry。"
 switch-names:
   hub-mode: "大厅模式"
   snow: "雪和冰"
@@ -584,6 +589,11 @@ switch-names:
   storms-darkness: "更暗的雪暴"
   blizzard-zones: "暴风雪区"
   event-chat: "事件聊天消息"
+  frost-brittle-ice: "易碎冰"
+  snow-icicles: "冰柱"
+  cold-freezing-effect: "冰冻效果"
+  frostbites: "冻尸"
+  advent-calendar-deep-freeze: "深度冰封礼物"
 placeholder:
   phase: "季节阶段：OFF、FROST、WINTER 或 THAW"
   strength: "雪的强度百分比，0 到 100"

@@ -528,6 +528,11 @@ features:
   storms-darkness: "Бураны затемняют обзор снаружи."
   blizzard-zones: "Постоянные зоны бурана: всегда суровая зима с бураном своей силы (/winter blizzard)."
   event-chat: "События (бури, общие задания, Новый год) также строкой в чате; иначе они видны в мире и на панели действий."
+  frost-brittle-ice: "Minecraft 26.4: пруды сначала покрываются хрупким льдом, позже он твердеет; оттепель идёт тем же путём назад."
+  snow-icicles: "Minecraft 26.4: сосульки под краями крыш с наметённым снегом; в оттепель они капают и тают."
+  cold-freezing-effect: "Minecraft 26.4: полностью замёрзшие игроки получают ванильный эффект «Обморожение» (нужен урон от холода)."
+  frostbites: "Minecraft 26.4: зомби под открытым небом в разгар зимы или в зоне бурана превращаются в отморозков."
+  advent-calendar-deep-freeze: "Minecraft 26.4: снежные кирпичи, кирпичи из плотного льда, ледяные кристаллы и пластинка Flurry за некоторыми дверцами."
 switch-names:
   hub-mode: "Режим лобби"
   snow: "Снег и лёд"
@@ -584,6 +589,11 @@ switch-names:
   storms-darkness: "Тёмные бураны"
   blizzard-zones: "Зоны бурана"
   event-chat: "События в чате"
+  frost-brittle-ice: "Хрупкий лёд"
+  snow-icicles: "Сосульки"
+  cold-freezing-effect: "Эффект обморожения"
+  frostbites: "Отморозки"
+  advent-calendar-deep-freeze: "Подарки Deep Freeze"
 placeholder:
   phase: "Фаза сезона: OFF, FROST, WINTER или THAW"
   strength: "Сила снега в процентах, от 0 до 100"

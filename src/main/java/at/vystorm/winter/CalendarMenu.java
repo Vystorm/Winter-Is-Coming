@@ -140,7 +140,7 @@ final class CalendarMenu implements Listener {
         for (int slot = 45; slot < 54; slot++) inventory.setItem(slot, blank(Material.WHITE_STAINED_GLASS_PANE));
         for (int day = 1; day <= AdventCalendar.DOORS; day++) {
             Door door = AdventCalendar.state(day, today, opened.contains(day), s.catchUp());
-            AdventCalendar.Reward reward = AdventCalendar.rewardFor(day, s.rewards());
+            AdventCalendar.Reward reward = s.reward(day);
             ItemStack item = switch (door) {
                 case LOCKED -> lang.lore(lang.name(new ItemStack(Material.IRON_DOOR, day), player, "calendar-door-locked", "day", day),
                         player, "calendar-door-locked-lore", "date", LocalDate.of(year, 12, day));
@@ -175,7 +175,7 @@ final class CalendarMenu implements Listener {
         Door door = AdventCalendar.state(day, today, opened(player, year).contains(day), s.catchUp());
         if (door == Door.LOCKED) lang.send(player, "calendar-door-locked-click", "day", day, "date", LocalDate.of(year, 12, day));
         if (door != Door.READY) return;
-        AdventCalendar.Reward reward = AdventCalendar.rewardFor(day, s.rewards());
+        AdventCalendar.Reward reward = s.reward(day);
         try {
             creditDoor(player, year, day, reward);
             if (plugin.faulted()) {
@@ -213,7 +213,7 @@ final class CalendarMenu implements Listener {
         try {
             for (int day = 1; day <= AdventCalendar.DOORS; day++) {
                 if (AdventCalendar.state(day, today, opened.contains(day), settings.catchUp()) != Door.READY) continue;
-                creditDoor(player, today.getYear(), day, AdventCalendar.rewardFor(day, settings.rewards()));
+                creditDoor(player, today.getYear(), day, settings.reward(day));
                 if (plugin.faulted()) { plugin.lang().send(player, "faulted"); return; }
                 count++;
             }

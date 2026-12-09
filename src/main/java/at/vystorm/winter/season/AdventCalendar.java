@@ -12,7 +12,20 @@ public final class AdventCalendar {
     public static final int MENU_SIZE=54;
     public enum Door { LOCKED, READY, OPENED, MISSED }
     public record Reward(Material material,int amount) {}
-    public record Settings(boolean enabled,boolean catchUp,boolean joinReminder,List<Reward> rewards) {
+    /**
+     * @param doors gifts of single doors that win over {@code rewards} (1.34.0: the Minecraft 26.4 blocks of
+     *              {@code advent-calendar.deep-freeze}); only materials this server knows, empty when switched off
+     */
+    public record Settings(boolean enabled,boolean catchUp,boolean joinReminder,List<Reward> rewards,Map<Integer,Reward> doors) {
+        public Settings { rewards=List.copyOf(rewards); doors=Map.copyOf(doors); }
+        public Settings(boolean enabled,boolean catchUp,boolean joinReminder,List<Reward> rewards) {
+            this(enabled,catchUp,joinReminder,rewards,Map.of());
+        }
+        /** The gift behind a door: its own door gift, else the list entry. */
+        public Reward reward(int day) {
+            Reward own=doors.get(day);
+            return own!=null?own:rewardFor(day,rewards);
+        }
         public static final List<String> DEFAULT_REWARDS=List.of("COOKIE 6","SWEET_BERRIES 12","PUMPKIN_PIE 2","CANDLE 3",
                 "GLOW_BERRIES 8","SPRUCE_SAPLING 4","HONEY_BOTTLE 2","SNOWBALL 16","RED_CANDLE 2","BAKED_POTATO 6",
                 "LANTERN 2","GOLDEN_CARROT 3","CAKE 1","FIREWORK_ROCKET 8","MUSHROOM_STEW 1","GREEN_CANDLE 2",
@@ -23,8 +36,17 @@ public final class AdventCalendar {
             if(texts.isEmpty())texts=DEFAULT_REWARDS;
             List<Reward> rewards=new ArrayList<>();
             for(String text:texts)rewards.add(validate(parse(text)));
+            Map<Integer,Reward> doors=new HashMap<>();
+            if(c.getBoolean("advent-calendar.deep-freeze.enabled",true)){
+                var section=c.getConfigurationSection("advent-calendar.deep-freeze.doors");
+                if(section!=null)for(String key:section.getKeys(false)){
+                    Map<String,String> one=Map.of(key,String.valueOf(section.get(key)));
+                    doors.putAll(AdventCalendar.doors(one,at.vystorm.winter.world.DeepFreeze::material));
+                }
+            }
+            for(Reward reward:doors.values())validate(reward);
             return new Settings(c.getBoolean("advent-calendar.enabled",true),c.getBoolean("advent-calendar.catch-up",true),
-                    c.getBoolean("advent-calendar.join-reminder",true),List.copyOf(rewards));
+                    c.getBoolean("advent-calendar.join-reminder",true),List.copyOf(rewards),doors);
         }
     }
     private AdventCalendar() {}
@@ -48,6 +70,29 @@ public final class AdventCalendar {
 
     /** Reward of a door; shorter lists repeat from the start. */
     public static Reward rewardFor(int day,List<Reward> rewards) { return rewards.get((day-1)%rewards.size()); }
+
+    /**
+     * Door gifts by door number ("8" -> "SNOW_BRICKS 16"). A material {@code known} does not resolve (an older server)
+     * is left out, so that door keeps its normal gift; a broken door number or amount is an error like in the list.
+     */
+    public static Map<Integer,Reward> doors(Map<String,String> entries,java.util.function.Function<String,Material> known) {
+        Map<Integer,Reward> doors=new TreeMap<>();
+        for(var entry:entries.entrySet()){
+            int day;
+            try{day=Integer.parseInt(entry.getKey().trim());}
+            catch(NumberFormatException failure){throw new IllegalArgumentException("advent-calendar.deep-freeze.doors: '"+entry.getKey()+"' is not a door number");}
+            if(day<1||day>DOORS)throw new IllegalArgumentException("advent-calendar.deep-freeze.doors: door "+day+" must be 1 to "+DOORS);
+            String[] parts=entry.getValue().trim().split("\\s+");
+            Material material=known.apply(parts[0]);
+            if(material==null)continue;
+            int amount;
+            try{amount=parts.length==2?Integer.parseInt(parts[1]):1;}
+            catch(NumberFormatException failure){throw new IllegalArgumentException("advent-calendar.deep-freeze.doors: invalid amount in '"+entry.getValue()+"'");}
+            if(parts.length>2||amount<1)throw new IllegalArgumentException("advent-calendar.deep-freeze.doors: '"+entry.getValue()+"' must be 'MATERIAL amount'");
+            doors.put(day,new Reward(material,amount));
+        }
+        return doors;
+    }
 
     /** "MATERIAL amount" or just "MATERIAL" (amount 1). */
     public static Reward parse(String text) {

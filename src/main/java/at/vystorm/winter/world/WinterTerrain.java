@@ -212,7 +212,7 @@ public final class WinterTerrain implements AutoCloseable {
         wakeAround(id, x >> 4, z >> 4, -1, water ? frostReach() : 0);
     }
     private static boolean waterOrIce(Material m) {
-        return m == Material.WATER || m == Material.ICE;
+        return m == Material.WATER || DeepFreeze.isIce(m);
     }
     /** Water or ice beside this block at its height or one or two above (a shore cell needs two shore blocks below it). */
     private static boolean nextToWater(World world, int x, int y, int z) {
@@ -407,6 +407,38 @@ public final class WinterTerrain implements AutoCloseable {
         // Remove the top first, durably, so clearing a stack never leaves unsupported owned snow.
         for (int i = column.size() - 1; i >= 0; i--) if (!clearOne(column.get(i))) break;
     }
+    /**
+     * Brittle ice of the plugin that vanilla would break to air under a mob or player (1.34.0): it becomes the water it was
+     * frozen from instead, with vanilla's break sound and particles, so a pond never gets air holes.
+     */
+    public void breakBrittle(Block b) {
+        if (!DeepFreeze.isBrittleIce(b.getType()) || !owned(b)) return;
+        var data = b.getBlockData();
+        clear(b);
+        Location at = b.getLocation().add(0.5, 0.5, 0.5);
+        b.getWorld().spawnParticle(Particle.BLOCK, at, 16, 0.3, 0.2, 0.3, 0, data);
+        b.getWorld().playSound(at, "minecraft:block.brittle_ice.break", SoundCategory.BLOCKS, 1.0f, 1.0f);
+    }
+    /** The plugin's icicle chain hanging under this block goes back to air, lowest segment first, without drops (1.34.0). */
+    public void clearIciclesBelow(Block above) {
+        List<Block> chain = new ArrayList<>();
+        Block cell = above;
+        for (int i = 0; i < 8 && cell.getY() > cell.getWorld().getMinHeight(); i++) {
+            cell = cell.getRelative(BlockFace.DOWN);
+            if (!DeepFreeze.isIcicle(cell.getType()) || !owned(cell)) break;
+            chain.add(cell);
+        }
+        for (int i = chain.size() - 1; i >= 0; i--) if (!clearOne(chain.get(i))) break;
+    }
+    /** A neighbour of the plugin's icicle changed: without its roof (or the icicle above) the chain goes back to air. */
+    public void icicleSupport(Block icicle) {
+        Block up = icicle.getRelative(BlockFace.UP);
+        boolean held = DeepFreeze.isIcicle(up.getType()) || up.getBlockData().isFaceSturdy(BlockFace.DOWN, BlockSupport.FULL);
+        if (held) return;
+        Block top = icicle;
+        while (top.getY() + 1 < top.getWorld().getMaxHeight() && DeepFreeze.isIcicle(top.getRelative(BlockFace.UP).getType())) top = top.getRelative(BlockFace.UP);
+        clearIciclesBelow(top.getRelative(BlockFace.UP));
+    }
     private boolean clearOne(Block b) {
         var e = journal.get(key(b));
         if (e == null || !owned(b)) return true;
@@ -550,10 +582,10 @@ public final class WinterTerrain implements AutoCloseable {
         for (int i = 0; i <= SnowDepth.MAX_BLOCKS && below.getY() > below.getWorld().getMinHeight(); i++) {
             below = below.getRelative(BlockFace.DOWN);
             Material m = below.getType();
-            if (m != Material.SNOW && m != Material.ICE || !owned(below)) break;
+            if (m != Material.SNOW && !DeepFreeze.isIce(m) || !owned(below)) break;
             release(below);
             kept++;
-            if (m == Material.ICE) break;
+            if (DeepFreeze.isIce(m)) break;
         }
         return kept;
     }
@@ -728,7 +760,7 @@ public final class WinterTerrain implements AutoCloseable {
                 Key k = journal.keyAt(id(ref), index);
                 if (k == null) return false;
                 Block block = Bukkit.getWorld(ref.world()).getBlockAt(k.x(), k.y(), k.z());
-                return counted(block.getType() == Material.ICE && reconcile(block, s, true));
+                return counted(DeepFreeze.isIce(block.getType()) && reconcile(block, s, true));
             }
             @Override public boolean landscape(ChunkKey ref, int turn) {
                 searchDeferred = false;
@@ -857,8 +889,11 @@ public final class WinterTerrain implements AutoCloseable {
         double intensity = s.includes(block.getWorld()) && !plugin.state().data().thaw ? here.snowIntensity() : 0;
         // Restore our own temporary material even if an area became protected after placement.
         boolean restricted = !allowed(block.getLocation()) || s.excludedBiomes().contains(BiomeKeys.key(block.getBiome()))
-                || block.getType() == Material.ICE && !s.frost();
+                || DeepFreeze.isIce(block.getType()) && !s.frost()
+                || DeepFreeze.isIcicle(block.getType()) && !iciclesOn(s);
         if (restricted) intensity = 0;
+        // Icicles (1.34.0) have their own visit; they follow the same protection and spring-thaw hold as the snow.
+        if (DeepFreeze.isIcicle(block.getType())) return icicleVisit(block, entry, here, intensity, restricted, !restricted && holdsSeasonMelt(here));
         // snow.spring-thaw.enabled false (1.24.0): after the peak the season itself melts nothing; restrictions still do.
         boolean hold = !restricted && holdsSeasonMelt(here);
         if (block.getType() == Material.SNOW) {
@@ -899,9 +934,14 @@ public final class WinterTerrain implements AutoCloseable {
                 snow.setLayers(snow.getLayers() - 1);
                 return edit(block, snow.getAsString(), false);
             }
-        } else if (block.getType() == Material.ICE) {
+        } else if (DeepFreeze.isIce(block.getType())) {
             if (hold) return false;
-            if (intensity == 0) return edit(block, entry.original(), false);
+            // Protection, an excluded biome or frost switched off: straight back to the water, as before.
+            if (restricted) return edit(block, entry.original(), false);
+            IceStages.Stage now = DeepFreeze.isBrittleIce(block.getType()) ? IceStages.Stage.BRITTLE : IceStages.Stage.ICE;
+            boolean stages = brittleOn();
+            // The thaw (1.34.0): ice turns brittle first, brittle ice turns back into water.
+            if (intensity == 0) return toStage(block, entry, IceStages.melt(now, stages));
             if (!searchIce) return false;
             int radius = radius(block, s, intensity), max = maxRadius(block, s);
             // Ice inside its radius (the usual case) is settled by the short search; only ice outside it pays the full one.
@@ -912,7 +952,99 @@ public final class WinterTerrain implements AutoCloseable {
             var found = FrostBudget.meltDistance(block.getX(), block.getZ(), radius, max, s.searchBudget(), shore(block, s));
             budget.searched(found.visited());
             // Missing/temporarily unloaded shore is not evidence to melt existing ice.
-            if (found.distance() > radius) return edit(block, entry.original(), false);
+            IceStages.Stage next = IceStages.target(now, stages, found.distance(), radius, plugin.deepFreeze().brittleEdge());
+            if (next != now) return toStage(block, entry, next);
+        }
+        return false;
+    }
+    // ---- Minecraft 26.4 content (1.34.0) -----------------------------------------------------------------------------
+    /** Brittle ice stages: the server has brittle ice and frost.brittle-ice.enabled is on. */
+    boolean brittleOn() {
+        return DeepFreeze.brittleIce() != null && plugin.switches().on(at.vystorm.winter.WinterSwitches.Feature.BRITTLE_ICE);
+    }
+    /** Icicles: the server has them, snow.icicles.enabled is on and wind-blown snow is on (they hang over its drifts). */
+    boolean iciclesOn(WinterSettings s) {
+        return DeepFreeze.icicle() != null && plugin.switches().on(at.vystorm.winter.WinterSwitches.Feature.ICICLES) && windOn(s);
+    }
+    /** What the frost writes on still water: brittle ice first where the server has it (1.34.0), ice otherwise. */
+    private String freshIce() {
+        return brittleOn() ? DeepFreeze.BRITTLE_ICE_DATA : DeepFreeze.ICE_DATA;
+    }
+    private boolean toStage(Block block, TrackedBlocks.Entry entry, IceStages.Stage stage) {
+        return switch (stage) {
+            case WATER -> edit(block, entry.original(), false);
+            case BRITTLE -> DeepFreeze.brittleIce() == null ? edit(block, entry.original(), false) : edit(block, DeepFreeze.BRITTLE_ICE_DATA, false);
+            case ICE -> edit(block, DeepFreeze.ICE_DATA, false);
+        };
+    }
+    /**
+     * One visit of an icicle segment of the plugin. It melts (lowest segment first, so nothing hangs in the air) when the
+     * winter here is below {@code snow.icicles.min-strength}, the switch is off, the place became protected, or the
+     * wind-blown snow under it is gone (a porch that was closed). While the thaw runs it drips.
+     */
+    private boolean icicleVisit(Block block, TrackedBlocks.Entry entry, at.vystorm.winter.season.SeasonRules.Local here,
+                                double intensity, boolean restricted, boolean hold) {
+        if (hold && !restricted) return false;
+        Block below = block.getRelative(BlockFace.DOWN);
+        boolean lowest = !(DeepFreeze.isIcicle(below.getType()) && owned(below));
+        boolean melting = restricted || intensity < plugin.deepFreeze().icicleMinIntensity() || intensity <= 0 || !snowUnder(block);
+        if (!melting) {
+            if (lowest && "THAW".equals(here.phase())) drip(block, false);
+            return false;
+        }
+        if (!lowest) return false;
+        drip(block, true);
+        return edit(block, entry.original(), false);
+    }
+    /** The plugin's snow lies on the ground under this icicle (the drift it belongs to). */
+    private boolean snowUnder(Block icicle) {
+        Block cell = icicle;
+        for (int i = 0; i < 32 && cell.getY() > cell.getWorld().getMinHeight(); i++) {
+            cell = cell.getRelative(BlockFace.DOWN);
+            Material m = cell.getType();
+            if (DeepFreeze.isIcicle(m) || m.isAir()) continue;
+            return m == Material.SNOW && owned(cell);
+        }
+        return false;
+    }
+    /** Melt water dripping from an icicle tip: vanilla particles and vanilla's dripstone drip sound, no chat. */
+    private static void drip(Block tip, boolean melted) {
+        Location at = tip.getLocation().add(0.5, melted ? 0.4 : 0.05, 0.5);
+        World world = tip.getWorld();
+        world.spawnParticle(melted ? Particle.FALLING_WATER : Particle.DRIPPING_WATER, at, melted ? 6 : 2, 0.12, 0.1, 0.12, 0);
+        world.playSound(at, "minecraft:block.pointed_dripstone.drip_water", SoundCategory.BLOCKS, melted ? 0.6f : 0.3f, 1.0f);
+    }
+    /**
+     * Grows the icicle of a roof-edge cell over wind-blown snow by one segment (1.34.0). Only the first sheltered cell
+     * behind the roof's edge ({@link Shelter#under} 0) with the plugin's snow on it, only some of them
+     * ({@link Icicles#chosen}), only under a solid roof face, never next to a light (vanilla melts icicles at block light
+     * 5), always with room to walk under it, and with the same form event, records, budgets and protection as the snow.
+     */
+    private boolean icicle(World world, ShelterView view, int x, int y, int z, WinterSettings s, double intensity) {
+        if (!iciclesOn(s)) return false;
+        DeepFreeze.Settings d = plugin.deepFreeze();
+        if (intensity < d.icicleMinIntensity() || !Icicles.chosen(x, y, z, d.icicleShare())) return false;
+        if (Shelter.under(view, x, y, z, s.windBlown().wind()) != 0) return false;
+        int roof = Integer.MIN_VALUE, gap = 0;   // y can be negative: no sentinel inside the world
+        for (int cy = y + 1; cy <= y + s.windBlown().maxHeight() + 1 && cy < world.getMaxHeight(); cy++) {
+            Block cell = world.getBlockAt(x, cy, z);
+            Material m = cell.getType();
+            if (m.isAir() || DeepFreeze.isIcicle(m) && owned(cell)) { gap++; continue; }
+            roof = cy;
+            break;
+        }
+        if (roof == Integer.MIN_VALUE) return false;
+        if (!world.getBlockAt(x, roof, z).getBlockData().isFaceSturdy(BlockFace.DOWN, BlockSupport.FULL)) return false;
+        int length = Icicles.length(x, z, intensity, d.icicleMinIntensity(), d.icicleMaxLength(), gap);
+        for (int i = 0; i < length; i++) {
+            Block cell = world.getBlockAt(x, roof - 1 - i, z);
+            String want = Icicles.data(i, length);
+            String now = cell.getBlockData().getAsString();
+            if (now.equals(want)) continue;
+            boolean ours = DeepFreeze.isIcicle(cell.getType()) && owned(cell);
+            if (!ours && !cell.getType().isAir()) return false;
+            if (!ours && (cell.getLightFromBlocks() >= 5 || !allowed(cell.getLocation()))) return false;
+            return edit(cell, want, !ours);
         }
         return false;
     }
@@ -1036,7 +1168,7 @@ public final class WinterTerrain implements AutoCloseable {
         if (intensity <= 0) return false;
         // Still water belongs to the frost pass (1.24.2).
         if (top.getType() == Material.WATER && s.frost() && ((Levelled)top.getBlockData()).getLevel() == 0) return false;
-        if (top.getType() == Material.ICE || top.getY() + 1 >= top.getWorld().getMaxHeight()) return false;
+        if (DeepFreeze.isIce(top.getType()) || top.getY() + 1 >= top.getWorld().getMaxHeight()) return false;
         Block first = top.getType() == Material.SNOW || smallPlant(top.getType()) ? top : top.getRelative(BlockFace.UP);
         if (first.getType() == Material.SNOW && !owned(first)) return false;
         Block root = snowRoot(first);
@@ -1141,6 +1273,8 @@ public final class WinterTerrain implements AutoCloseable {
             if (!allowed(cell.getLocation()) || s.excludedBiomes().contains(BiomeKeys.key(cell.getBiome()))) continue;
             if (cell.getType() == Material.SNOW && (!owned(cell) || !s.vegetationSnow() && coveredPlant(cell))) continue;
             int current = cell.getType() == Material.SNOW ? ((Snow)cell.getBlockData()).getLayers() : 0;
+            // Icicles (1.34.0) grow over the plugin's wind-blown snow at a roof edge.
+            if (current > 0 && cell.getType() == Material.SNOW && icicle(world, view, x, y, z, s, intensity)) return true;
             if (current >= Math.min(8, wb.maxLayers())) continue;
             int target = shelterTarget(view, cell, s, intensity);
             if (current >= target) continue;
@@ -1299,7 +1433,7 @@ public final class WinterTerrain implements AutoCloseable {
         }
         var found = FrostBudget.freezes(top.getX(), top.getZ(), radius, s.searchBudget(), shore(top, s));
         budget.searched(found.visited());
-        if (found.distance() > 0 && found.distance() <= radius) return edit(top, Material.ICE.createBlockData().getAsString(), true);
+        if (found.distance() > 0 && found.distance() <= radius) return edit(top, freshIce(), true);
         return false;
     }
     private FrostBudget.Surface shore(Block start, WinterSettings s) {
@@ -1308,7 +1442,7 @@ public final class WinterTerrain implements AutoCloseable {
         return (x, z) -> {
             if (!world.isChunkLoaded(x>>4, z>>4)) return FrostBudget.Cell.UNKNOWN;
             Block b = world.getBlockAt(x, y, z);
-            if (b.getType() == Material.WATER && ((Levelled)b.getBlockData()).getLevel() == 0 || b.getType() == Material.ICE && owned(b)) return FrostBudget.Cell.WATER;
+            if (b.getType() == Material.WATER && ((Levelled)b.getBlockData()).getLevel() == 0 || DeepFreeze.isIce(b.getType()) && owned(b)) return FrostBudget.Cell.WATER;
             if (s.shores().contains(b.getType()) && y - 2 >= world.getMinHeight()
                     && s.shores().contains(world.getBlockAt(x, y - 1, z).getType()) && s.shores().contains(world.getBlockAt(x, y - 2, z).getType())) return FrostBudget.Cell.SHORE;
             return FrostBudget.Cell.BLOCKED;

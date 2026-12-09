@@ -530,6 +530,11 @@ features:
   storms-darkness: "Les blizzards assombrissent la vue dehors."
   blizzard-zones: "Zones de blizzard permanentes : toujours l'hiver avec un blizzard de force réglable (/winter blizzard)."
   event-chat: "Les événements (tempêtes, missions communautaires, Nouvel An) aussi en ligne de chat ; sinon ils se montrent dans le monde et la barre d'action."
+  frost-brittle-ice: "Minecraft 26.4 : les étangs gèlent d’abord en glace fragile puis durcissent ; le dégel suit le chemin inverse."
+  snow-icicles: "Minecraft 26.4 : des stalactites de glace sous les bords de toit enneigés ; elles gouttent et fondent au dégel."
+  cold-freezing-effect: "Minecraft 26.4 : les joueurs complètement gelés reçoivent l’effet vanilla Gel (exige les dégâts de gel)."
+  frostbites: "Minecraft 26.4 : les zombies dehors en plein hiver ou dans une zone de blizzard deviennent des frostbites."
+  advent-calendar-deep-freeze: "Minecraft 26.4 : briques de neige, briques de glace compactée, cristaux de glace et le disque Flurry derrière certaines portes."
 switch-names:
   hub-mode: "Mode lobby"
   snow: "Neige et glace"
@@ -586,6 +591,11 @@ switch-names:
   storms-darkness: "Blizzards plus sombres"
   blizzard-zones: "Zones de blizzard"
   event-chat: "Lignes de chat des événements"
+  frost-brittle-ice: "Glace fragile"
+  snow-icicles: "Stalactites de glace"
+  cold-freezing-effect: "Effet Gel"
+  frostbites: "Frostbites"
+  advent-calendar-deep-freeze: "Cadeaux Deep Freeze"
 placeholder:
   phase: "Phase de la saison : OFF, FROST, WINTER ou THAW"
   strength: "Force de la neige en pour cent, de 0 à 100"

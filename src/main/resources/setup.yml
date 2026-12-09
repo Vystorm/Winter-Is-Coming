@@ -490,5 +490,276 @@
       "ru": "В каком мире включить зиму?",
       "zh_cn": "在哪个主世界启用冬季？"
     }
+  },
+  "gameplay": {
+    "groups": [
+      {
+        "id": "snow",
+        "label": {
+          "en": "Snow and ice",
+          "de": "Schnee und Eis",
+          "fr": "Neige et glace",
+          "it": "Neve e ghiaccio",
+          "pt_br": "Neve e gelo",
+          "ru": "Снег и лёд",
+          "zh_cn": "积雪与结冰"
+        },
+        "description": {
+          "en": "Snow slowly covers the land and water freezes at the shore in the winter worlds; everything melts again in spring and the original blocks come back.",
+          "de": "Schnee bedeckt in den Winterwelten langsam das Land und Wasser friert am Ufer zu; im Frühling taut alles wieder und die ursprünglichen Blöcke kommen zurück.",
+          "fr": "La neige recouvre lentement le terrain et l’eau gèle près des rives dans les mondes d’hiver ; tout fond au printemps et les blocs d’origine reviennent.",
+          "it": "La neve copre lentamente il terreno e l’acqua gela vicino alle rive nei mondi invernali; in primavera tutto si scioglie e tornano i blocchi originali.",
+          "pt_br": "A neve cobre o terreno aos poucos e a água congela nas margens nos mundos de inverno; na primavera tudo derrete e os blocos originais voltam.",
+          "ru": "В зимних мирах снег постепенно покрывает землю, а вода у берегов замерзает; весной всё тает и исходные блоки возвращаются.",
+          "zh_cn": "冬季世界中积雪会慢慢覆盖大地，岸边的水会结冰；春天一切融化，原来的方块会恢复。"
+        },
+        "recommended": true,
+        "switches": [
+          "snow.enabled",
+          "snow.spring-thaw.enabled",
+          "snow.cover-leaves",
+          "snow.cover-small-plants",
+          "snow.remove-tall-plants",
+          "snow.ramps",
+          "snow.cover-stairs-and-slabs",
+          "snow.drifts.enabled",
+          "snow.soft-edges.enabled",
+          "snow.wind-blown.enabled",
+          "frost.enabled",
+          "frost.brittle-ice.enabled",
+          "snow.icicles.enabled"
+        ]
+      },
+      {
+        "id": "weather",
+        "label": {
+          "en": "Winter weather",
+          "de": "Winterwetter",
+          "fr": "Météo hivernale",
+          "it": "Meteo invernale",
+          "pt_br": "Clima de inverno",
+          "ru": "Зимняя погода",
+          "zh_cn": "冬季天气"
+        },
+        "description": {
+          "en": "It snows more often the closer it gets to the peak of winter.",
+          "de": "Je näher der Höhepunkt des Winters rückt, desto öfter schneit es.",
+          "fr": "Il neige plus souvent à l’approche du cœur de l’hiver.",
+          "it": "Più ci si avvicina al cuore dell’inverno, più spesso nevica.",
+          "pt_br": "Neva com mais frequência quanto mais perto do auge do inverno.",
+          "ru": "Чем ближе разгар зимы, тем чаще идёт снег.",
+          "zh_cn": "越接近隆冬，下雪越频繁。"
+        },
+        "recommended": true,
+        "switches": [
+          "weather.enabled"
+        ]
+      },
+      {
+        "id": "cold",
+        "label": {
+          "en": "Cold and freezing",
+          "de": "Kälte und Erfrieren",
+          "fr": "Froid et gel",
+          "it": "Freddo e congelamento",
+          "pt_br": "Frio e congelamento",
+          "ru": "Холод и обморожение",
+          "zh_cn": "寒冷与冻僵"
+        },
+        "description": {
+          "en": "Players outside slowly get cold and slower; fires, roofs, leather armour, hot meals and hand warmers help. Freeze damage only if you switch it on as well.",
+          "de": "Spieler draußen frieren langsam und werden langsamer; Feuer, Dächer, Lederrüstung, warme Mahlzeiten und Handwärmer helfen. Frostschaden nur, wenn du ihn zusätzlich einschaltest.",
+          "fr": "Les joueurs dehors ont peu à peu froid et ralentissent ; feux, toits, armure en cuir, repas chauds et chauffe-mains aident. Dégâts de gel seulement si vous les activez aussi.",
+          "it": "I giocatori all’aperto sentono pian piano freddo e rallentano; fuochi, tetti, armatura di cuoio, pasti caldi e scaldamani aiutano. Danni da gelo solo se li attivi anche tu.",
+          "pt_br": "Jogadores ao ar livre sentem frio aos poucos e ficam mais lentos; fogueiras, telhados, armadura de couro, refeições quentes e aquecedores de mão ajudam. Dano por congelamento só se você também ativar.",
+          "ru": "Игроки на улице постепенно мёрзнут и замедляются; помогают огонь, крыша, кожаная броня, горячая еда и грелки для рук. Урон от мороза — только если включить его отдельно.",
+          "zh_cn": "在户外的玩家会慢慢变冷并减速；火源、屋顶、皮革盔甲、热食和暖手物品都有帮助。只有另外开启时才会受到冻伤伤害。"
+        },
+        "recommended": true,
+        "switches": [
+          "cold.enabled",
+          "cold.damage",
+          "cold.hot-meals.enabled",
+          "cold.warm-hands.enabled",
+          "cold.reserve.enabled",
+          "cold.freezing-effect.enabled"
+        ]
+      },
+      {
+        "id": "storms",
+        "label": {
+          "en": "Storms and blizzard zones",
+          "de": "Stürme und Blizzardzonen",
+          "fr": "Tempêtes et zones de blizzard",
+          "it": "Tempeste e zone di bufera",
+          "pt_br": "Tempestades e zonas de nevasca",
+          "ru": "Бури и зоны метели",
+          "zh_cn": "暴风雪与暴雪区"
+        },
+        "description": {
+          "en": "Now and then a snowstorm or blizzard: players outside get colder faster and see less. Blizzard zones that admins create have their own permanent blizzard.",
+          "de": "Ab und zu ein Schneesturm oder Blizzard: Spieler draußen frieren schneller und sehen weniger. Blizzardzonen, die Admins anlegen, haben ihren eigenen Dauer-Blizzard.",
+          "fr": "De temps en temps une tempête de neige ou un blizzard : les joueurs dehors ont froid plus vite et voient moins. Les zones de blizzard créées par les admins ont leur propre blizzard permanent.",
+          "it": "Ogni tanto una tempesta di neve o una bufera: chi è all’aperto ha freddo più in fretta e vede meno. Le zone di bufera create dagli admin hanno una bufera permanente.",
+          "pt_br": "De vez em quando uma tempestade de neve ou nevasca: jogadores ao ar livre esfriam mais rápido e veem menos. Zonas de nevasca criadas por admins têm sua própria nevasca permanente.",
+          "ru": "Время от времени снежная буря или метель: игроки на улице мёрзнут быстрее и хуже видят. В зонах метели, которые создают админы, метель постоянная.",
+          "zh_cn": "不时出现暴风雪：户外玩家变冷更快、视野更差。管理员创建的暴雪区会有持续的暴雪。"
+        },
+        "recommended": true,
+        "switches": [
+          "storms.enabled",
+          "storms.darkness",
+          "blizzard-zones.enabled"
+        ]
+      },
+      {
+        "id": "mobs",
+        "label": {
+          "en": "Winter mobs",
+          "de": "Wintermonster",
+          "fr": "Monstres d’hiver",
+          "it": "Mostri invernali",
+          "pt_br": "Criaturas de inverno",
+          "ru": "Зимние мобы",
+          "zh_cn": "冬季生物"
+        },
+        "description": {
+          "en": "At the peak of winter more skeletons and fewer spiders and creepers spawn.",
+          "de": "Auf dem Höhepunkt des Winters erscheinen mehr Skelette und weniger Spinnen und Creeper.",
+          "fr": "Au cœur de l’hiver, plus de squelettes et moins d’araignées et de creepers apparaissent.",
+          "it": "Nel cuore dell’inverno compaiono più scheletri e meno ragni e creeper.",
+          "pt_br": "No auge do inverno surgem mais esqueletos e menos aranhas e creepers.",
+          "ru": "В разгар зимы появляется больше скелетов и меньше пауков и криперов.",
+          "zh_cn": "隆冬时会生成更多骷髅，蜘蛛和苦力怕更少。"
+        },
+        "recommended": true,
+        "switches": [
+          "spawns.enabled",
+          "frostbites.enabled"
+        ]
+      },
+      {
+        "id": "sledding",
+        "label": {
+          "en": "Sledding",
+          "de": "Schlittenfahren",
+          "fr": "Luge",
+          "it": "Slittino",
+          "pt_br": "Trenó",
+          "ru": "Катание на санях",
+          "zh_cn": "雪橇"
+        },
+        "description": {
+          "en": "Boats glide faster on snow and faster still downhill; admins can build timed sled runs.",
+          "de": "Boote gleiten auf Schnee schneller und bergab noch schneller; Admins können Rodelstrecken mit Zeitmessung bauen.",
+          "fr": "Les bateaux glissent plus vite sur la neige et encore plus en descente ; les admins peuvent créer des pistes chronométrées.",
+          "it": "Le barche scivolano più veloci sulla neve e ancora di più in discesa; gli admin possono creare piste a tempo.",
+          "pt_br": "Barcos deslizam mais rápido na neve e mais ainda na descida; admins podem criar pistas cronometradas.",
+          "ru": "Лодки быстрее скользят по снегу, а под гору ещё быстрее; админы могут строить трассы с хронометражем.",
+          "zh_cn": "船在雪上滑得更快，下坡更快；管理员可以建造计时雪橇赛道。"
+        },
+        "recommended": true,
+        "switches": [
+          "sledding.enabled",
+          "sledding.runs.enabled"
+        ]
+      },
+      {
+        "id": "holidays",
+        "label": {
+          "en": "Holidays and rewards",
+          "de": "Feiertage und Belohnungen",
+          "fr": "Fêtes et récompenses",
+          "it": "Festività e ricompense",
+          "pt_br": "Feriados e recompensas",
+          "ru": "Праздники и награды",
+          "zh_cn": "节日与奖励"
+        },
+        "description": {
+          "en": "Advent calendar with a gift per day, holiday gifts at Advent, Christmas and New Year, shared community missions with rewards, and winter events for other plugins.",
+          "de": "Adventskalender mit einem Geschenk pro Tag, Feiertagsgeschenke im Advent, zu Weihnachten und Neujahr, gemeinsame Gemeinschaftsaufgaben mit Belohnungen und Winterereignisse für andere Plugins.",
+          "fr": "Calendrier de l’Avent avec un cadeau par jour, cadeaux de fêtes à l’Avent, à Noël et au Nouvel An, missions communautaires avec récompenses et événements d’hiver pour d’autres plugins.",
+          "it": "Calendario dell’Avvento con un regalo al giorno, regali per Avvento, Natale e Capodanno, missioni comunitarie con ricompense ed eventi invernali per altri plugin.",
+          "pt_br": "Calendário do Advento com um presente por dia, presentes no Advento, Natal e Ano-Novo, missões comunitárias com recompensas e eventos de inverno para outros plugins.",
+          "ru": "Адвент-календарь с подарком на каждый день, праздничные подарки в Адвент, на Рождество и Новый год, общие задания сообщества с наградами и зимние события для других плагинов.",
+          "zh_cn": "每天一份礼物的降临节日历，降临节、圣诞节和新年的节日礼物，带奖励的社区任务，以及供其他插件使用的冬季事件。"
+        },
+        "recommended": true,
+        "switches": [
+          "holidays.enabled",
+          "holidays.countdown.enabled",
+          "holidays.advent",
+          "holidays.christmas",
+          "holidays.new-year",
+          "holidays.fireworks",
+          "advent-calendar.enabled",
+          "advent-calendar.catch-up",
+          "advent-calendar.join-reminder",
+          "community-missions.enabled",
+          "world-events.enabled",
+          "advent-calendar.deep-freeze.enabled"
+        ]
+      },
+      {
+        "id": "seasons",
+        "label": {
+          "en": "Year-round seasons",
+          "de": "Jahreszeiten das ganze Jahr",
+          "fr": "Saisons toute l’année",
+          "it": "Stagioni tutto l’anno",
+          "pt_br": "Estações o ano todo",
+          "ru": "Времена года круглый год",
+          "zh_cn": "全年四季"
+        },
+        "description": {
+          "en": "Plants on open grass change with the season all year (spring growth, tall summer plants, autumn berry bushes). Off in the shipped settings too.",
+          "de": "Pflanzen auf offenem Gras wechseln das ganze Jahr mit der Jahreszeit (Frühlingswuchs, hohe Sommerpflanzen, Beerensträucher im Herbst). Auch in den mitgelieferten Einstellungen aus.",
+          "fr": "Les plantes sur l’herbe à découvert changent avec la saison toute l’année (pousses de printemps, grandes plantes d’été, baies d’automne). Désactivé aussi dans les réglages livrés.",
+          "it": "Le piante sull’erba all’aperto cambiano con la stagione tutto l’anno (crescita primaverile, piante alte d’estate, cespugli di bacche d’autunno). Spento anche nelle impostazioni fornite.",
+          "pt_br": "Plantas na grama aberta mudam com a estação o ano todo (brotos na primavera, plantas altas no verão, arbustos de frutas no outono). Desligado também nas configurações de fábrica.",
+          "ru": "Растения на открытой траве меняются со сменой сезона круглый год (весенние ростки, высокие летние растения, осенние ягодные кусты). В стандартных настройках тоже выключено.",
+          "zh_cn": "露天草地上的植物全年随季节变化（春季生长、夏季高草、秋季浆果丛）。默认设置中也是关闭的。"
+        },
+        "switches": [
+          "seasons.enabled"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "look",
+        "label": {
+          "en": "Only the look (snow, ice and weather)",
+          "de": "Nur die Optik (Schnee, Eis und Wetter)",
+          "fr": "Seulement l’ambiance (neige, glace et météo)",
+          "it": "Solo l’aspetto (neve, ghiaccio e meteo)",
+          "pt_br": "Só o visual (neve, gelo e clima)",
+          "ru": "Только вид (снег, лёд и погода)",
+          "zh_cn": "仅外观（积雪、结冰和天气）"
+        },
+        "groups": [
+          "snow",
+          "weather"
+        ]
+      },
+      {
+        "id": "cozy",
+        "label": {
+          "en": "Cozy winter (no cold, storms or extra mobs)",
+          "de": "Gemütlicher Winter (ohne Kälte, Stürme und Extra-Monster)",
+          "fr": "Hiver douillet (sans froid, tempêtes ni monstres en plus)",
+          "it": "Inverno accogliente (senza freddo, tempeste o mostri extra)",
+          "pt_br": "Inverno aconchegante (sem frio, tempestades ou criaturas extras)",
+          "ru": "Уютная зима (без холода, бурь и лишних мобов)",
+          "zh_cn": "舒适冬季（无寒冷、风暴或额外生物）"
+        },
+        "groups": [
+          "snow",
+          "weather",
+          "sledding",
+          "holidays"
+        ]
+      }
+    ]
   }
 }

@@ -55,6 +55,16 @@ public final class WinterSwitches {
         UNDER_BLOCKS("build-mode.under-blocks.enabled"),
         /** 1.32.0: permanent blizzard zones (/winter blizzard). Off: no zone has an effect; the zones are kept. */
         BLIZZARD_ZONES("blizzard-zones.enabled"),
+        /** 1.34.0 (Minecraft 26.4): pond ice forms as brittle ice first and hardens later; the thaw goes back the same way. */
+        BRITTLE_ICE("frost.brittle-ice.enabled"),
+        /** 1.34.0 (Minecraft 26.4): icicles under roof edges with wind-blown snow; they drip and melt in the thaw. */
+        ICICLES("snow.icicles.enabled"),
+        /** 1.34.0 (Minecraft 26.4): fully frozen players get the vanilla Freezing effect instead of plain freeze damage. */
+        FREEZING_EFFECT("cold.freezing-effect.enabled"),
+        /** 1.34.0 (Minecraft 26.4): zombies outside in deep winter or a blizzard zone turn into frostbites. */
+        FROSTBITES("frostbites.enabled"),
+        /** 1.34.0 (Minecraft 26.4): snow bricks, packed ice bricks, ice crystals and the disc "Flurry" in the Advent calendar. */
+        ADVENT_DEEP_FREEZE("advent-calendar.deep-freeze.enabled"),
         /** Owner rule: events show themselves in the world. On: storms, community missions and New Year also write the old chat line. */
         EVENT_CHAT("event-chat.enabled", false);
 
@@ -200,7 +210,10 @@ public final class WinterSwitches {
             "snow.wind-blown.max-height", "snow.wind-blown.max-layers", "snow.wind-blown.leaves-block",
             "snow.cover", "snow.biome-depth", "build-mode.max-radius", "build-mode.after-minutes", "build-mode.max-areas",
             "build-mode.cooldown-seconds", "build-mode.clear-per-tick", "build-mode.halo.radius", "build-mode.halo.minutes",
-            "build-mode.halo.max", "performance.max-millis-per-tick");
+            "build-mode.halo.max", "performance.max-millis-per-tick",
+            "frost.brittle-ice.edge-blocks", "snow.icicles.min-strength", "snow.icicles.share", "snow.icicles.max-length",
+            "frostbites.min-strength", "frostbites.chance", "frostbites.exposure-seconds", "frostbites.max-nearby",
+            "advent-calendar.deep-freeze.doors");
 
     /**
      * Writes the switches that are new in 1.24.0 (and {@link #ADDED_KEYS}) into an existing {@code config.yml}, with their comments, and leaves

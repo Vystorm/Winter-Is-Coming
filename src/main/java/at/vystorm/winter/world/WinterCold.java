@@ -20,6 +20,10 @@ public final class WinterCold implements AutoCloseable {
     private final Set<UUID> warned=new HashSet<>();
     private final Set<UUID> recovering = new HashSet<>();
     private final Map<UUID, Long> disconnected = new HashMap<>();
+    /** Players who wear the Freezing effect the cold gave them (1.34.0, Minecraft 26.4). */
+    private final Set<UUID> freezing = new HashSet<>();
+    /** Ticks of one Freezing effect; the loop renews it every 10 ticks while the player stays frozen. */
+    static final int FREEZING_TICKS = 60;
     private int ticks;
     /** @param platform Core's platform part, {@code api.compat().platform()} */
     public WinterCold(WinterPlugin plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface platform){this.plugin=plugin;this.platform=platform;}
@@ -71,8 +75,18 @@ public final class WinterCold implements AutoCloseable {
                 continue;
             }
             levels.put(id,next);
-            platform.lockFreezeTicks(player, true);
-            platform.setFreezeTicks(player, ColdModel.freezeTicks(next,shown));
+            if(freezingEffect(next,shown,exposure)){
+                // 1.34.0 (Minecraft 26.4): vanilla's Freezing effect takes over the frost, the shivering and the damage.
+                if(freezing.add(id))platform.lockFreezeTicks(player, false);
+                var type=DeepFreeze.freezing();
+                var current=player.getPotionEffect(type);
+                if(current==null||current.getDuration()<FREEZING_TICKS-10)
+                    player.addPotionEffect(new org.bukkit.potion.PotionEffect(type,FREEZING_TICKS,0,false,true,true));
+            }else{
+                endFreezing(player);
+                platform.lockFreezeTicks(player, true);
+                platform.setFreezeTicks(player, ColdModel.freezeTicks(next,shown));
+            }
             if(s.warnings()){
                 if(next>=0.5&&warned.add(id))plugin.lang().actionBar(player,"cold-warning");
                 else if(exposure==ColdModel.Exposure.WARM&&level>0&&recovering.add(id))plugin.lang().actionBar(player,"cold-warming");
@@ -84,6 +98,24 @@ public final class WinterCold implements AutoCloseable {
             }
         }
     }
+
+    /** Fully frozen with freeze damage on, outside the warmth, on a server with the Freezing effect and its switch on. */
+    boolean freezingEffect(double level,ColdModel.Settings shown,ColdModel.Exposure exposure){
+        return level>=1&&shown.damage()&&exposure!=ColdModel.Exposure.WARM&&DeepFreeze.freezing()!=null
+                &&plugin.switches().on(at.vystorm.winter.WinterSwitches.Feature.FREEZING_EFFECT);
+    }
+
+    /** Takes back the Freezing effect the cold gave; a longer one from a potion or an arrow stays. */
+    private void endFreezing(Player player){
+        if(!freezing.remove(player.getUniqueId()))return;
+        var type=DeepFreeze.freezing();
+        if(type==null)return;
+        var now=player.getPotionEffect(type);
+        if(now!=null&&now.getAmplifier()==0&&now.getDuration()<=FREEZING_TICKS)player.removePotionEffect(type);
+    }
+
+    /** True while the cold keeps the Freezing effect on this player. */
+    public boolean freezing(UUID player){return freezing.contains(player);}
 
     /** The season where the player stands; the global season while the plugin has no places (tests, early start). */
     private at.vystorm.winter.season.SeasonRules.Local local(Player player){
@@ -188,6 +220,7 @@ public final class WinterCold implements AutoCloseable {
 
     private void clearCold(Player player){
         UUID id=player.getUniqueId();
+        endFreezing(player);
         if(levels.remove(id)!=null){platform.setFreezeTicks(player, 0);platform.lockFreezeTicks(player, false);}
         warned.remove(id);
         recovering.remove(id);
@@ -195,6 +228,6 @@ public final class WinterCold implements AutoCloseable {
 
     @Override public void close(){
         for(Player player:Bukkit.getOnlinePlayers())release(player);
-        levels.clear();warned.clear();reserves.clear();recovering.clear();disconnected.clear();
+        levels.clear();warned.clear();reserves.clear();recovering.clear();disconnected.clear();freezing.clear();
     }
 }

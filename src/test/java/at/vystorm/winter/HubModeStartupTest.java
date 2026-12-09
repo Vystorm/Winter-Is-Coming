@@ -64,7 +64,7 @@ class HubModeStartupTest {
         when(settings.calendar()).thenReturn(season);
         try (var api = mockStatic(CoreApi.class); var bukkit = mockStatic(Bukkit.class);
              var parsed = mockStatic(WinterSettings.class); var doors = mockStatic(AdventCalendar.Settings.class)) {
-            api.when(() -> CoreApi.atLeast("0.65.0")).thenReturn(true);
+            api.when(() -> CoreApi.atLeast("0.84.0")).thenReturn(true);
             api.when(CoreApi::api).thenReturn(Optional.of(core));
             parsed.when(() -> WinterSettings.read(any())).thenReturn(settings);
             doors.when(() -> AdventCalendar.Settings.read(any())).thenReturn(mock(AdventCalendar.Settings.class));

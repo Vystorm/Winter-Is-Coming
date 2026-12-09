@@ -61,7 +61,7 @@ final class CalendarPanel {
         var opened = menu.opened(player, date.getYear());
         var settings = plugin.calendarSettings();
         List<Row> rows = java.util.stream.IntStream.rangeClosed(1, AdventCalendar.DOORS).mapToObj(day -> {
-            var reward = AdventCalendar.rewardFor(day, settings.rewards());
+            var reward = settings.reward(day);
             return new Row(day, AdventCalendar.state(day, date, opened.contains(day), settings.catchUp()), reward.material(), reward.amount(),
                     platform.translationKey(reward.material()));
         }).toList();

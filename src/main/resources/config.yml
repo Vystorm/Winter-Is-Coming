@@ -109,6 +109,17 @@ snow:
     max-layers: 4
     # true: leaves stop the snow like a roof, so under a tree it only lies along the windward rim.
     leaves-block: true
+  # Icicles (Minecraft 26.4 and newer; ignored on older servers): icicles hang from roof edges where wind-blown snow
+  # lies below them, never inside closed rooms, never next to a light (vanilla melts them there) and always with room to
+  # walk under them. They drip in the thaw and melt away; the air comes back. Needs wind-blown snow.
+  icicles:
+    enabled: true
+    # Winter strength from which icicles grow (0..1); below it they melt.
+    min-strength: 0.5
+    # Share of the roof-edge cells with snow that get an icicle (0..1).
+    share: 0.45
+    # Longest icicle in blocks (1..4); full length only in deep winter.
+    max-length: 2
   excluded-biomes: [desert, badlands, eroded_badlands, wooded_badlands]
   clear-materials: [DIRT_PATH, FARMLAND, RAIL, POWERED_RAIL]
 frost:
@@ -118,6 +129,14 @@ frost:
   search-budget: 8192
   # Only natural soil/rock at the same level with solid support counts as shore.
   shore-materials: [GRASS_BLOCK, DIRT, COARSE_DIRT, PODZOL, SAND, RED_SAND, GRAVEL, STONE, ANDESITE, DIORITE, GRANITE, DEEPSLATE, CLAY, MUD]
+  # Brittle ice (Minecraft 26.4 and newer; ignored on older servers): water freezes to brittle ice first and hardens to
+  # ice once the frozen area has grown past it, so ponds keep a rim of brittle ice at their outer edge. Brittle ice
+  # cracks under players and mobs like in vanilla and breaks into the water below. The thaw goes back the same way:
+  # ice, brittle ice, water. false: water freezes straight to ice as before.
+  brittle-ice:
+    enabled: true
+    # Width of the brittle rim at the outer edge of the frozen area, in blocks (0..64).
+    edge-blocks: 3
 protection:
   # All Core regions protected by default; explicit winter flag true opts a region in.
   protect-core-regions: true
@@ -152,6 +171,19 @@ spawns:
   skeleton-weight-at-peak: 1.4
   spider-weight-at-peak: 0.7
   creeper-weight-at-peak: 0.8
+# Frostbites (Minecraft 26.4 and newer; ignored on older servers): a zombie that stays outside under the open sky in deep
+# winter or in a blizzard zone turns into the vanilla frostbite, like a zombie in powder snow. Leather armour keeps it a
+# zombie. Only in the winter worlds, never in protected Core regions.
+frostbites:
+  enabled: true
+  # Winter strength from which the weeks count as deep winter (0..1); blizzard zones always count.
+  min-strength: 0.9
+  # Share of the zombies that turn at all (0..1); the others stay zombies.
+  chance: 0.5
+  # Seconds a zombie must stay outside in the cold before it turns (1..600; vanilla powder snow: 30).
+  exposure-seconds: 30
+  # At most this many frostbites within 32 blocks; more zombies stay zombies (0..256).
+  max-nearby: 6
 holidays:
   # Master switch for the holidays: gifts in the Advent weeks, at Christmas and at New Year, the New Year countdown
   # and the fireworks. false: no holiday is active and no new gift is credited. Gifts that already wait in a player's
@@ -180,6 +212,11 @@ cold:
   max-frost: 0.4
   # true: fully frozen players take vanilla freeze damage. Off by default.
   damage: false
+  # Minecraft 26.4 and newer (ignored on older servers): where the plugin freezes a player for damage (cold.damage, or a
+  # blizzard zone with damage), the player gets the vanilla Freezing effect instead: shivering first, then damage over
+  # time and slower walking. A heat source within warm-radius, a roof or full leather end it as they end the cold.
+  freezing-effect:
+    enabled: true
   warm-radius: 4
   # Time outside at full winter during the day until fully cold (0.5..60).
   minutes-to-freeze: 3
@@ -239,6 +276,16 @@ advent-calendar:
     - LEATHER_CHESTPLATE 1
     - GOLDEN_APPLE 1
     - DIAMOND 1
+  # Minecraft 26.4 and newer (ignored on older servers): these doors hold the new winter blocks instead of their gift
+  # from the list above. A material the server does not know keeps the door's normal gift.
+  deep-freeze:
+    enabled: true
+    # Door number: "MATERIAL amount".
+    doors:
+      '8': SNOW_BRICKS 16
+      '11': ICE_CRYSTAL 4
+      '17': PACKED_ICE_BRICKS 16
+      '20': MUSIC_DISC_FLURRY 1
 snowball-fight:
   # Snowball hits on other players in winter worlds count for a seasonal leaderboard (/winter snowball).
   # PvP protection that cancels the hit also cancels the point. No items or currency are rewarded.

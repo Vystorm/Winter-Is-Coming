@@ -162,7 +162,7 @@ class WinterRankingsTest {
         }
         assertEquals("Rankings", YamlConfiguration.loadConfiguration(new InputStreamReader(
                 WinterRankingsTest.class.getResourceAsStream("/lang/en.yml"), StandardCharsets.UTF_8)).getString("switch-names.rankings"));
-        assertTrue(Files.readString(Path.of("src/main/java/at/vystorm/winter/WinterPlugin.java")).contains("CoreApi.atLeast(\"0.65.0\")"), "the minimum Core version stays");
+        assertTrue(Files.readString(Path.of("src/main/java/at/vystorm/winter/WinterPlugin.java")).contains("CoreApi.atLeast(\"0.84.0\")"), "the minimum Core version stays");
     }
 
     /** Only WinterRankings may name Core's ranking types: on an older Core a class that does fails to load. */

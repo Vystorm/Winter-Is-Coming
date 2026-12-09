@@ -528,6 +528,11 @@ features:
   storms-darkness: "Blizzards darken the view outside."
   blizzard-zones: "Permanent blizzard zones: always full winter with a blizzard of its own strength (/winter blizzard)."
   event-chat: "Events (storms, community missions, New Year) also as a chat line; otherwise they show in the world and the action bar."
+  frost-brittle-ice: "Minecraft 26.4: ponds freeze to brittle ice first and harden later; the thaw goes back the same way."
+  snow-icicles: "Minecraft 26.4: icicles under roof edges with wind-blown snow; they drip and melt in the thaw."
+  cold-freezing-effect: "Minecraft 26.4: fully frozen players get the vanilla Freezing effect (needs freeze damage)."
+  frostbites: "Minecraft 26.4: zombies outside in deep winter or a blizzard zone turn into frostbites."
+  advent-calendar-deep-freeze: "Minecraft 26.4: snow bricks, packed ice bricks, ice crystals and the disc Flurry behind some doors."
 switch-names:
   hub-mode: "Hub mode"
   snow: "Snow and ice"
@@ -584,6 +589,11 @@ switch-names:
   storms-darkness: "Darker blizzards"
   blizzard-zones: "Blizzard zones"
   event-chat: "Event chat lines"
+  frost-brittle-ice: "Brittle ice"
+  snow-icicles: "Icicles"
+  cold-freezing-effect: "Freezing effect"
+  frostbites: "Frostbites"
+  advent-calendar-deep-freeze: "Deep Freeze gifts"
 placeholder:
   phase: "Season phase: OFF, FROST, WINTER or THAW"
   strength: "Snow strength in percent, 0 to 100"

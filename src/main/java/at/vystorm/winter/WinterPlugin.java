@@ -51,6 +51,7 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
             WinterSwitches next = WinterSwitches.read(candidate);
             BuildAreas.Settings.read(candidate, next.on(WinterSwitches.Feature.BUILD_HALO));
             Snowfall.Settings.read(candidate);
+            at.vystorm.winter.world.DeepFreeze.Settings.read(candidate);
             getConfig().loadFromString(candidate.saveToString());
         } catch (org.bukkit.configuration.InvalidConfigurationException | java.io.IOException invalid) {
             throw new IllegalArgumentException("config.yml: " + invalid.getMessage(), invalid);
@@ -77,6 +78,9 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
     private at.vystorm.winter.world.WinterStorms storms;
     private WinterEvents events;
     private WinterCold coldLoop;
+    /** Frostbites (1.34.0, Minecraft 26.4); null in hub mode without spawns. */
+    private at.vystorm.winter.world.Frostbites frostbites;
+    private at.vystorm.winter.world.DeepFreeze.Settings deepFreeze = at.vystorm.winter.world.DeepFreeze.Settings.DEFAULTS;
     private WarmthReserve.Settings reserve = WarmthReserve.Settings.DEFAULTS;
     private ColdModel.Settings cold = ColdModel.Settings.DEFAULTS;
     private AdventCalendar.Settings calendarSettings;
@@ -107,7 +111,7 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
     private ZonedDateTime previousClock;
     @Override public void onEnable() {
         try {
-            if (!CoreApi.atLeast("0.65.0")) throw new IllegalStateException("Vystorm Core 0.65.0 or newer is required");
+            if (!CoreApi.atLeast("0.84.0")) throw new IllegalStateException("Vystorm Core 0.84.0 or newer is required");
             core = CoreApi.api().orElseThrow();
             core.admin().updates().spigot(owner, 140367);
             saveDefaultConfig();
@@ -132,6 +136,7 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
             calendarSettings = AdventCalendar.Settings.read(runtimeConfig());
             snowballSettings = SnowballDuels.Settings.read(runtimeConfig());
             switches = WinterSwitches.read(runtimeConfig());
+            deepFreeze = at.vystorm.winter.world.DeepFreeze.Settings.read(runtimeConfig());
             try {
                 int fixed = LangMigration.migrateFolder(core.data().files(), getDataFolder().toPath().resolve("lang"));
                 if (fixed > 0) getLogger().info("Updated placeholders in " + fixed + " language file(s); backups end in .bak-1.2");
@@ -199,6 +204,7 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
             refresh();
             if (hubMode.allows("world-events") || hubMode.allows("spawns")) events = new WinterEvents(this, core, hubMode.allows("world-events"));
             if (hubMode.allows("cold")) coldLoop = new WinterCold(this, core.compat().platform());
+            if (hubMode.allows("spawns")) frostbites = new at.vystorm.winter.world.Frostbites(this);
             if (hubMode.allows("community-missions")) {
                 missions = new CommunityMissions(this, new MissionStore(getDataFolder().toPath().resolve("community-missions.json"), core.data().files()), CommunityMissions.Settings.read(runtimeConfig()));
                 getServer().getPluginManager().registerEvents(missions, owner);
@@ -279,6 +285,9 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
                     && on(WinterSwitches.Feature.BLIZZARD_ZONES)) blizzardEffects.tick();
         });
         if (coldLoop != null) tasks.timer(5, 10, () -> coldLoop.tick());
+        // Frostbites (1.34.0) only where the server has them (Minecraft 26.4 and newer); no timer at all before.
+        if (frostbites != null && at.vystorm.winter.world.Frostbites.available())
+            tasks.timer(11, at.vystorm.winter.world.Frostbites.PERIOD_TICKS, () -> { if (!failed) frostbites.tick(); });
         if (building != null) tasks.timer(3, 20, this::tickBuilding);
         tasks.timer(1, 20, () -> {
             if (!failed) {
@@ -301,6 +310,14 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
     }
     public WinterSettings settings() {
         return settings;
+    }
+    /** Settings of the Minecraft 26.4 features (1.34.0). */
+    public at.vystorm.winter.world.DeepFreeze.Settings deepFreeze() {
+        return deepFreeze;
+    }
+    /** Frostbites; null in hub mode without spawns. */
+    public at.vystorm.winter.world.Frostbites frostbites() {
+        return frostbites;
     }
     /** The 1.24.0 feature switches as read with the last (re)load; everything on before the first read. */
     public WinterSwitches switches() {
@@ -1439,6 +1456,7 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
             ColdModel.Settings proposedCold = ColdModel.Settings.read(proposedConfig);
             WarmthReserve.Settings proposedReserve = WarmthReserve.Settings.read(proposedConfig);
             AdventCalendar.Settings proposedCalendar = AdventCalendar.Settings.read(proposedConfig);
+            var proposedDeepFreeze = at.vystorm.winter.world.DeepFreeze.Settings.read(proposedConfig);
             SnowballDuels.Settings proposedSnowball = SnowballDuels.Settings.read(proposedConfig);
             var proposedMissions = missions == null ? null : CommunityMissions.Settings.read(proposedConfig);
             WinterSwitches proposedSwitches = WinterSwitches.read(proposedConfig);
@@ -1459,6 +1477,8 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
             cold = proposedCold;
             calendarSettings = proposedCalendar;
             snowballSettings = proposedSnowball;
+            deepFreeze = proposedDeepFreeze;
+            if (frostbites != null) frostbites.close();
             WinterSwitches previousSwitches = switches;
             switches = proposedSwitches;
             if (previousSwitches.on(WinterSwitches.Feature.TUTORIAL) != switches.on(WinterSwitches.Feature.TUTORIAL)) {
@@ -1577,6 +1597,7 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
         if (weather != null) weather.close();
         if (events != null) events.close();
         if (coldLoop != null) coldLoop.close();
+        if (frostbites != null) frostbites.close();
         if (snowball != null) snowball.close();
         if (terrain != null) terrain.close();
         if (legacyJournal != null) try {

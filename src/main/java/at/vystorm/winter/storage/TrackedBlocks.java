@@ -32,12 +32,31 @@ public final class TrackedBlocks {
     /** A tracked position; {@code released} positions are never touched again. */
     public record Entry(Key key, String original, String previous, String expected, boolean released) {
         public boolean accepts(String blockData) {
-            return !released && (expected.equals(blockData) || previous.equals(blockData));
+            return !released && (same(expected, blockData) || same(previous, blockData));
         }
         public boolean winterBlock(String blockData) {
             return accepts(blockData) && !original.equals(blockData);
         }
     }
+    /**
+     * Blocks whose state vanilla changes by itself while they are still the plugin's (1.34.0, Minecraft 26.4): brittle
+     * ice cracks (its {@code age} grows when something walks on it) and an icicle's shape follows its neighbours. Any
+     * state of such a block counts as the same block.
+     */
+    static final java.util.List<String> LOOSE_STATES = java.util.List.of("minecraft:brittle_ice", "minecraft:icicle");
+
+    /** Equal block data, or two states of the same {@link #LOOSE_STATES} block. */
+    public static boolean same(String a, String b) {
+        if (a.equals(b)) return true;
+        for (String block : LOOSE_STATES)
+            if (block(a, block) && block(b, block)) return true;
+        return false;
+    }
+
+    private static boolean block(String data, String block) {
+        return data.startsWith(block) && (data.length() == block.length() || data.charAt(block.length()) == '[');
+    }
+
     /** One planned change; {@code release} gives the position up instead. */
     public record Request(Key key, String current, String next, boolean release) { }
     /** Where a chunk's record lives: the chunk's persistent data on a server, a map in tests. */

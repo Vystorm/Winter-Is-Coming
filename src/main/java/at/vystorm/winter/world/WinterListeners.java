@@ -43,10 +43,28 @@ public final class WinterListeners implements Listener {
                 && plugin.controls(e.getBlock().getWorld()) && !terrain.unmanagedFormation(e.getBlock(), type)) e.setCancelled(true);
     }
     /** Stage PROTECT, registered in {@link #handleTerrainEvents}. */
-    public void fade(BlockFadeEvent e){if(terrain.owned(e.getBlock()))e.setCancelled(true);}
+    public void fade(BlockFadeEvent e){
+        Block b=e.getBlock();
+        if(!terrain.owned(b))return;
+        // Icicles (1.34.0) melt next to a light as in vanilla; the record lets the position go by itself.
+        if(DeepFreeze.isIcicle(b.getType()))return;
+        // Brittle ice (1.34.0) cracks under mobs without an entity event too; where it would melt away it becomes water.
+        if(DeepFreeze.isBrittleIce(b.getType())){
+            if(DeepFreeze.isBrittleIce(e.getNewState().getType()))return;
+            e.setCancelled(true);
+            terrain.breakBrittle(b);
+            return;
+        }
+        e.setCancelled(true);
+    }
     /** Stage PROTECT, registered in {@link #handleTerrainEvents}. */
     public void physics(BlockPhysicsEvent e){
         if(e.getBlock().getType()==Material.SNOW&&terrain.owned(e.getBlock()))e.setCancelled(true);
+        // An icicle of the plugin never falls as a block (it would drop an item): it goes back to air when its roof goes.
+        else if(DeepFreeze.isIcicle(e.getBlock().getType())&&terrain.owned(e.getBlock())){
+            e.setCancelled(true);
+            terrain.icicleSupport(e.getBlock());
+        }
     }
     /**
      * The events that could change the plugin's own snow go through Core's stages. Keeping owned snow from melting,
@@ -93,6 +111,8 @@ public final class WinterListeners implements Listener {
             }
         }
         else { terrain.playerChanged(e.getBlock()); terrain.release(e.getBlock()); }
+        // The plugin's icicles under the broken block go with it, without drops (1.34.0).
+        terrain.clearIciclesBelow(e.getBlock());
         // Remove unsupported artificial snow before the support disappears; never create free drops.
         Block above=e.getBlock().getRelative(org.bukkit.block.BlockFace.UP);
         if(!e.isCancelled()&&above.getType()==Material.SNOW&&terrain.owned(above))terrain.clear(above);
@@ -107,7 +127,18 @@ public final class WinterListeners implements Listener {
     /** Stage PROTECT, registered in {@link #handleTerrainEvents}. */
     public void flow(BlockFromToEvent e){if(terrain.owned(e.getToBlock()) && !terrain.temporarySnow(e.getToBlock()))e.setCancelled(true);}
     /** Stage PROTECT, registered in {@link #handleTerrainEvents}. */
-    public void entity(EntityChangeBlockEvent e){if(terrain.owned(e.getBlock()))e.setCancelled(true);}
+    public void entity(EntityChangeBlockEvent e){
+        if(!terrain.owned(e.getBlock()))return;
+        // Brittle ice of the plugin (1.34.0) cracks under players and mobs like in vanilla; where vanilla would break it
+        // to air, it breaks into the water it was frozen from.
+        if(DeepFreeze.isBrittleIce(e.getBlock().getType())){
+            if(DeepFreeze.isBrittleIce(e.getTo()))return;
+            e.setCancelled(true);
+            terrain.breakBrittle(e.getBlock());
+            return;
+        }
+        e.setCancelled(true);
+    }
     /** Stage PROTECT, registered in {@link #handleTerrainEvents}. */
     public void explode(EntityExplodeEvent e){e.blockList().removeIf(this::protectedExplosion);}
     /** Stage PROTECT, registered in {@link #handleTerrainEvents}. */
