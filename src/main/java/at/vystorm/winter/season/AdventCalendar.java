@@ -46,7 +46,7 @@ public final class AdventCalendar {
             }
             for(Reward reward:doors.values())validate(reward);
             return new Settings(c.getBoolean("advent-calendar.enabled",true),c.getBoolean("advent-calendar.catch-up",true),
-                    c.getBoolean("advent-calendar.join-reminder",true),List.copyOf(rewards),doors);
+                    c.getBoolean("advent-calendar.join-reminder",false),List.copyOf(rewards),doors);
         }
     }
     private AdventCalendar() {}

@@ -33,6 +33,53 @@ class WinterLampsTest {
     @Test void neighboursDiffer() {
         assertNotEquals(WinterLamps.colour(0, 64, 0, 0, 5), WinterLamps.colour(1, 64, 0, 0, 5));
     }
+    @Test void colourModeParsesLeniently() {
+        assertEquals(WinterLamps.ColorMode.PER_LAMP, WinterLamps.ColorMode.parse("per-lamp"));
+        assertEquals(WinterLamps.ColorMode.PER_LAMP, WinterLamps.ColorMode.parse(" PER_LAMP "));
+        assertEquals(WinterLamps.ColorMode.PER_CHUNK, WinterLamps.ColorMode.parse("per-chunk"));
+        assertEquals(WinterLamps.ColorMode.SYNC, WinterLamps.ColorMode.parse("sync"));
+        assertEquals(WinterLamps.ColorMode.SYNC, WinterLamps.ColorMode.parse("typo"));
+        assertEquals(WinterLamps.ColorMode.SYNC, WinterLamps.ColorMode.parse(null));
+    }
+    @Test void syncModeIsExactlyTheOldFormula() {
+        for (int x = -20; x < 20; x++) for (long step = 0; step < 30; step++)
+            assertEquals(WinterLamps.colour(x, 64, x * 3, step, 5), WinterLamps.colour(WinterLamps.ColorMode.SYNC, x, 64, x * 3, step, 5));
+    }
+    @Test void perLampColoursAreFixedPerPositionAndInRange() {
+        for (int x = -30; x < 30; x++) for (long step = 0; step < 50; step++) {
+            int c = WinterLamps.colour(WinterLamps.ColorMode.PER_LAMP, x, -60, -x * 5, step, 5);
+            assertTrue(c >= 0 && c < 5);
+            assertEquals(c, WinterLamps.colour(WinterLamps.ColorMode.PER_LAMP, x, -60, -x * 5, step, 5), "deterministic");
+        }
+    }
+    @Test void perLampLampsDoNotMoveInLockstep() {
+        // Four lamps in a row: in sync mode the gaps between neighbours never change, per lamp they do.
+        java.util.Set<java.util.List<Integer>> syncGaps = new java.util.HashSet<>(), lampGaps = new java.util.HashSet<>();
+        for (long step = 0; step < 30; step++) {
+            java.util.List<Integer> a = new java.util.ArrayList<>(), b = new java.util.ArrayList<>();
+            for (int x = 0; x < 3; x++) {
+                a.add(Math.floorMod(WinterLamps.colour(WinterLamps.ColorMode.SYNC, 101 + x, 70, 200, step, 5) - WinterLamps.colour(WinterLamps.ColorMode.SYNC, 100 + x, 70, 200, step, 5), 5));
+                b.add(Math.floorMod(WinterLamps.colour(WinterLamps.ColorMode.PER_LAMP, 101 + x, 70, 200, step, 5) - WinterLamps.colour(WinterLamps.ColorMode.PER_LAMP, 100 + x, 70, 200, step, 5), 5));
+            }
+            syncGaps.add(a);
+            lampGaps.add(b);
+        }
+        assertEquals(1, syncGaps.size());
+        assertTrue(lampGaps.size() > 1, "per-lamp gaps change: " + lampGaps.size());
+        java.util.Set<Integer> offsets = new java.util.HashSet<>();
+        for (int x = 0; x < 40; x++) offsets.add(WinterLamps.colour(WinterLamps.ColorMode.PER_LAMP, x, 70, 0, 0, 5));
+        assertEquals(5, offsets.size(), "every colour is used as a start colour");
+    }
+    @Test void perChunkSharesOneColourInsideAChunk() {
+        for (long step = 0; step < 20; step++) {
+            int c = WinterLamps.colour(WinterLamps.ColorMode.PER_CHUNK, 32, 70, 48, step, 5);
+            assertEquals(c, WinterLamps.colour(WinterLamps.ColorMode.PER_CHUNK, 47, 5, 63, step, 5));
+            assertEquals(c, WinterLamps.colour(WinterLamps.ColorMode.PER_CHUNK, 33, 90, 49, step, 5));
+        }
+        java.util.Set<Integer> chunks = new java.util.HashSet<>();
+        for (int cx = 0; cx < 40; cx++) chunks.add(WinterLamps.colour(WinterLamps.ColorMode.PER_CHUNK, cx * 16, 70, 0, 0, 5));
+        assertTrue(chunks.size() > 1);
+    }
     @Test void onlyGlassCanBeALamp() {
         assertTrue(WinterLamps.lampMaterial(Material.GLASS));
         assertTrue(WinterLamps.lampMaterial(Material.RED_STAINED_GLASS));

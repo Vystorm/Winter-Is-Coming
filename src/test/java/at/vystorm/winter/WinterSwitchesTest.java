@@ -93,6 +93,20 @@ class WinterSwitchesTest {
 
     // ---- shipped file, old files, descriptions -------------------------------------------------------------------
 
+    @Test void existingConfigKeepsSyncedLampsAndNewInstallGetsPerLamp() throws Exception {
+        assertEquals("per-lamp", defaults().getString("lamps.color-mode"), "shipped default for new installs");
+        var config = defaults();
+        config.set("lamps.color-mode", null);
+        config.set("lamps.palette", null);
+        File file = folder.resolve("config.yml").toFile();
+        config.save(file);
+        assertTrue(WinterSwitches.addMissing(file, defaults()) >= 2);
+        var merged = YamlConfiguration.loadConfiguration(file);
+        assertEquals("sync", merged.getString("lamps.color-mode"));
+        assertEquals(List.of("RED_STAINED_GLASS", "LIME_STAINED_GLASS", "YELLOW_STAINED_GLASS", "LIGHT_BLUE_STAINED_GLASS", "ORANGE_STAINED_GLASS"), merged.getStringList("lamps.palette"));
+        assertEquals(0, WinterSwitches.addMissing(file, defaults()), "second start adds nothing");
+    }
+
     @Test void upgradingFromBeforeHubModeBacksUpOnceAndDocumentsAllKeepKeys() throws Exception {
         var config = defaults();
         config.set("hub-mode", null);
@@ -140,7 +154,7 @@ class WinterSwitchesTest {
         for (Feature feature : Feature.values()) assertEquals(feature.byDefault(), read.on(feature), feature.path());
         assertFalse(read.on(Feature.BUILD_HALO), "the halo around fresh blocks is opt-in");
         assertFalse(read.on("seasons.enabled"));
-        assertFalse(read.on("snowfall.enabled"));
+        assertTrue(read.on("snowfall.enabled"), "visible snowfall ships on since 1.35.0");
         assertTrue(read.on("cold.enabled"));
     }
 
@@ -565,10 +579,9 @@ class WinterSwitchesTest {
             assertTrue(spec.children().get(shown).visibleTo(null), shown);
         set(plugin, "switches", WinterSwitches.DEFAULTS);
         for (String name : switched) assertTrue(spec.children().get(name).visibleTo(null), name + " after switching on");
-        assertTrue(spec.children().values().stream().filter(c -> !c.name().equals("snowfall")).allMatch(c -> c.visibleTo(null)), "defaults: everything listed");
-        assertFalse(spec.children().get("snowfall").visibleTo(null), "snowfall ships switched off");
-        set(plugin, "switches", WinterSwitches.read(with("snowfall.enabled", true)));
-        assertTrue(spec.children().get("snowfall").visibleTo(null), "snowfall switched on");
+        assertTrue(spec.children().values().stream().allMatch(c -> c.visibleTo(null)), "defaults: everything listed");
+        set(plugin, "switches", WinterSwitches.read(with("snowfall.enabled", false)));
+        assertFalse(spec.children().get("snowfall").visibleTo(null), "snowfall switched off");
     }
 
     @Test void givenReload_whenASwitchChanged_thenCommandListsAreRefreshedOnce() {

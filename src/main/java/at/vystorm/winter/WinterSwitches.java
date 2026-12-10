@@ -92,7 +92,7 @@ public final class WinterSwitches {
             "seasons.enabled", "storms.enabled", "sledding.enabled", "build-mode.enabled", "snowfall.enabled");
 
     /** Shipped defaults of the older switches that are off out of the box. */
-    private static final Set<String> OLDER_OFF_BY_DEFAULT = Set.of("seasons.enabled", "snowfall.enabled");
+    private static final Set<String> OLDER_OFF_BY_DEFAULT = Set.of("seasons.enabled");
 
     /** Everything at its default: the state of a config written before 1.24.0. */
     public static final WinterSwitches DEFAULTS = new WinterSwitches(featureDefaults(), olderDefaults());
@@ -213,7 +213,15 @@ public final class WinterSwitches {
             "build-mode.halo.max", "performance.max-millis-per-tick",
             "frost.brittle-ice.edge-blocks", "snow.icicles.min-strength", "snow.icicles.share", "snow.icicles.max-length",
             "frostbites.min-strength", "frostbites.chance", "frostbites.exposure-seconds", "frostbites.max-nearby",
-            "advent-calendar.deep-freeze.doors");
+            "advent-calendar.deep-freeze.doors", "lamps.color-mode", "lamps.palette");
+
+    /**
+     * 1.35.0: keys whose shipped default is for new installs only. A file that already exists gets the value of the older
+     * version instead, so existing lamps look exactly as before.
+     */
+    static final java.util.Map<String, Object> EXISTING_FILE_VALUES = java.util.Map.of(
+            "lamps.color-mode", "sync",
+            "lamps.palette", List.of("RED_STAINED_GLASS", "LIME_STAINED_GLASS", "YELLOW_STAINED_GLASS", "LIGHT_BLUE_STAINED_GLASS", "ORANGE_STAINED_GLASS"));
 
     /**
      * Writes the switches that are new in 1.24.0 (and {@link #ADDED_KEYS}) into an existing {@code config.yml}, with their comments, and leaves
@@ -308,7 +316,7 @@ public final class WinterSwitches {
             if (!disk.contains(parent, true)) created.add(parent);
             else if (!disk.isConfigurationSection(parent)) return false;
         }
-        disk.set(path, defaults.get(path));
+        disk.set(path, EXISTING_FILE_VALUES.getOrDefault(path, defaults.get(path)));
         created.add(path);
         for (String key : created) {
             if (!defaults.getComments(key).isEmpty()) disk.setComments(key, defaults.getComments(key));

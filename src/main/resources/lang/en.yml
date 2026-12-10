@@ -585,7 +585,7 @@ switch-names:
   cold-breath: "Visible breath"
   cold-warnings: "Cold hints"
   advent-calendar-catch-up: "Catch up on missed doors"
-  advent-calendar-join-reminder: "Door reminder on join"
+  advent-calendar-join-reminder: "Chat hint on join (advent door waiting)"
   storms-darkness: "Darker blizzards"
   blizzard-zones: "Blizzard zones"
   event-chat: "Event chat lines"

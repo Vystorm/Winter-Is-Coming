@@ -1,3 +1,12 @@
+## 1.35.0 — 2026-12-10
+
+- Everything is on by default again (with Vystorm Core 0.85.0 or newer): a new install starts with all features on, exactly as shipped, and there is no "click to set it up" line any more. Switch off what you do not want in `/vadmin features WinterIsComing` or in the setup wizard (`/vadmin setup WinterIsComing`), which is now optional. Noisy chat messages are off by default. A server that installed this plugin with Core 0.84.0 and never changed it gets its features switched on once when Core 0.85.0 starts; anything you chose yourself stays as it is.
+- Visible snowfall (`snowfall.enabled`, the white flakes around every player) is on by default on new installs. Servers that already have `snowfall.enabled` in their config.yml keep their value, and a missing key now counts as on. Players can still hide their own flakes with `/winter snowfall`. Seasons stay off by default.
+- The advent calendar's chat hint on join (`advent-calendar.join-reminder`) is off on new installs (existing servers keep their setting). The New Year countdown stays on: it runs on the action bar, not in chat.
+- Christmas lamps: every lamp can now have its own colours. New setting `lamps.color-mode`: `per-lamp` gives each lamp its own start colour, speed and direction, fixed by its position (so nothing flickers or changes after a restart, and lamps side by side no longer run in step); `per-chunk` lets all lamps in one chunk show the same colour while every chunk has its own; `sync` is the old look, where all lamps follow one clock. New installs use `per-lamp`. A server that already has a `config.yml` gets `sync` written for it, so existing lamps look exactly as before until you change it.
+- New setting `lamps.palette`: the glass colours the lamps cycle through (default: red, lime, yellow, light blue, orange). Add more colours to make it less likely that two lamps show the same colour at the same moment. A list that is empty or wrong falls back to the default five.
+- README: new sections for the Minecraft 26.4 Deep Freeze content of 1.34.0 (what it does and how to switch it on) and for the lamp colours.
+
 ## 1.34.0 — 2026-12-09
 
 Minecraft 26.4 "Deep Freeze" content. Everything below only works on a 26.4 (or newer) server; on 26.3, 26.2 and 1.20.6 the plugin behaves exactly as 1.33.0. Each part has its own switch, and on servers that already run Winter the new switches start off: turn them on in `/vadmin features` or `/vadmin setup WinterIsComing`.

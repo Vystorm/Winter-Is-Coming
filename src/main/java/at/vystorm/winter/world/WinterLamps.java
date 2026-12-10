@@ -37,9 +37,57 @@ public final class WinterLamps implements Listener {
     public static int colour(int x,int y,int z,long step,int colours){
         return (int)Math.floorMod(x*31L+y*17L+z*13L+step,(long)colours);
     }
+    /** How the colour cycle of the lamps is shared: {@code lamps.color-mode}. */
+    public enum ColorMode {
+        /** Every lamp follows one clock; the colour only depends on the position (the behaviour of 1.34.0 and older). */
+        SYNC("sync"),
+        /** Every lamp has its own start colour, speed and direction, fixed by its position. */
+        PER_LAMP("per-lamp"),
+        /** Lamps in the same chunk show the same colour, every chunk has its own start colour. */
+        PER_CHUNK("per-chunk");
+        private final String key;
+        ColorMode(String key){this.key=key;}
+        public String key(){return key;}
+        /** An unknown or missing value means {@link #SYNC}, so a typo never changes how an existing server looks. */
+        public static ColorMode parse(String value){
+            if(value!=null)for(ColorMode mode:values())if(mode.key.equalsIgnoreCase(value.trim().replace('_','-')))return mode;
+            return SYNC;
+        }
+    }
+    private static long mix(long value){
+        value^=value>>>33;value*=0xff51afd7ed558ccdL;value^=value>>>33;value*=0xc4ceb9fe1a85ec53L;value^=value>>>33;
+        return value;
+    }
+    /** Fixed per position, so the colours do not change after a restart (never {@code hashCode}-based). */
+    static long positionHash(int x,int y,int z){return mix(x*0x9E3779B97F4A7C15L+mix(y*0xC2B2AE3D27D4EB4FL+mix(z*0x165667B19E3779F9L+1)));}
+    /** The colour index of a lamp at a cycle step in the given mode. */
+    public static int colour(ColorMode mode,int x,int y,int z,long step,int colours){
+        if(colours<=0)return 0;
+        switch(mode){
+            case PER_LAMP:{
+                long h=positionHash(x,y,z);
+                long speed=1+Math.floorMod(h>>>20,3L);              // 1, 2 or 3 colours per step
+                long direction=((h>>>40)&1)==0?1:-1;
+                return (int)Math.floorMod(Math.floorMod(h,(long)colours)+direction*speed*step,(long)colours);
+            }
+            case PER_CHUNK:
+                return (int)Math.floorMod(Math.floorMod(positionHash(x>>4,0,z>>4),(long)colours)+step,(long)colours);
+            default:
+                return colour(x,y,z,step,colours);
+        }
+    }
     public static boolean lampMaterial(Material material){return material==Material.GLASS||material.name().endsWith("_STAINED_GLASS");}
     private static String key(Block b){return LampStore.key(b.getWorld().getUID(),b.getX(),b.getY(),b.getZ());}
     private double range(){return Math.clamp(plugin.runtimeConfig().getDouble("lamps.range",48),8,128);}
+    /** {@code lamps.palette}: the glass colours the lamps cycle through; a bad or empty list gives the five Christmas colours. */
+    List<Material> palette(){
+        List<Material> out=new ArrayList<>();
+        for(String name:plugin.runtimeConfig().getStringList("lamps.palette")){
+            Material m=Material.matchMaterial(name==null?"":name.trim());
+            if(m!=null&&lampMaterial(m))out.add(m);
+        }
+        return out.isEmpty()?List.of(COLOURS):out;
+    }
     public int periodTicks(){return Math.clamp(plugin.runtimeConfig().getInt("lamps.period-ticks",20),5,200);}
 
     private record Corner(java.util.UUID world, int x, int y, int z, boolean add) {}
@@ -142,15 +190,17 @@ public final class WinterLamps implements Listener {
         for (Lamp lamp : lamps) coloured.add(lamp.location());
         if(lamps.isEmpty())return;
         double max=range()*range();
-        BlockData[] colours=new BlockData[COLOURS.length];
-        for(int i=0;i<COLOURS.length;i++)colours[i]=COLOURS[i].createBlockData();
+        ColorMode mode=ColorMode.parse(plugin.runtimeConfig().getString("lamps.color-mode","sync"));
+        List<Material> palette=palette();
+        BlockData[] colours=new BlockData[palette.size()];
+        for(int i=0;i<colours.length;i++)colours[i]=palette.get(i).createBlockData();
         for(Player player:Bukkit.getOnlinePlayers()){
             int sent=0;
             Location at=player.getLocation();
             for(Lamp lamp:lamps){
                 if(sent>=MAX_PER_PLAYER)break;
                 if(lamp.location().getWorld()!=at.getWorld()||lamp.location().distanceSquared(at)>max)continue;
-                player.sendBlockChange(lamp.location(),colours[colour(lamp.x(),lamp.y(),lamp.z(),step,colours.length)]);
+                player.sendBlockChange(lamp.location(),colours[colour(mode,lamp.x(),lamp.y(),lamp.z(),step,colours.length)]);
                 sent++;
             }
         }

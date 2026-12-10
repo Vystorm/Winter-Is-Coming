@@ -61,6 +61,30 @@ What stays as it was: open ground keeps the same snow as before (there is no sha
 
 The work stays small: only columns with lower ground on the windward side are looked at, at most 128 paths are traced per tick inside the existing pass, a path that would enter an unloaded chunk counts as blocked (no chunk is ever loaded for it), and nothing scans the area around players.
 
+## Christmas lamps (1.35.0)
+
+Look at a glass block and type `/winter lamp` (or `/winter lamp add` and `remove` for a box of blocks, or the admin menu). While it is winter the block changes colour for nearby players; the world keeps the real glass. `lamps.color-mode` in `config.yml` decides how the colours are shared:
+
+- `per-lamp`: every lamp has its own start colour, speed and direction, fixed by its position, so lamps next to each other show different colours and the pattern is the same after every restart. Default on new installs.
+- `per-chunk`: all lamps in one chunk show the same colour; every chunk has its own.
+- `sync`: all lamps follow one clock, the look of 1.34.0 and older. A server that already had a `config.yml` gets this value written on its first start with 1.35.0, so nothing changes until you change it.
+
+`lamps.palette` is the list of glass colours the lamps cycle through (default red, lime, yellow, light blue, orange); more colours make two lamps showing the same colour at the same moment less likely. `lamps.period-ticks` sets the time between colour changes, `lamps.range` how far from a player lamps are animated, `lamps.enabled` is the on/off switch in `/vadmin features`. The mode and the palette are not switches; change them in `config.yml` or in the Core config editor and apply with `/winter reload`.
+
+## Minecraft 26.4 Deep Freeze (1.34)
+
+On a Minecraft 26.4 or newer server, 1.34.0 adds five winter features built on the new 26.4 blocks and mobs. On 26.3, 26.2 and 1.20.6 the plugin behaves as before and ignores their keys.
+
+- **Frostbites:** a zombie that stays outside under the open sky in deep winter or in a blizzard zone turns into the vanilla frostbite, like a zombie in powder snow. Leather armour keeps it a zombie. Keys: `frostbites.enabled`, `min-strength` (0.9, from which winter strength the weeks count as deep winter), `chance` (0.5, share of zombies that turn), `exposure-seconds` (30), `max-nearby` (6 within 32 blocks).
+- **Freezing effect:** where the plugin freezes players for damage (`cold.damage`, or a blizzard zone with damage), fully frozen players get the vanilla Freezing effect: they shiver, then take damage over time and walk slower. A fire or campfire nearby, a roof or full leather ends it. Key: `cold.freezing-effect.enabled`.
+- **Brittle ice:** ponds and lakes freeze to brittle ice first and harden to ice later, so the outer edge of the frozen area stays brittle (`frost.brittle-ice.edge-blocks`, default 3). Brittle ice cracks under players and mobs like in vanilla and breaks into the water below; the thaw goes back ice, brittle ice, water. Protected regions stay ice-free. Key: `frost.brittle-ice.enabled`.
+- **Icicles:** icicles hang from roof edges where wind-blown snow lies below them. They grow longer in deep winter, never form in closed rooms or next to a light, always leave room to walk under them, drip during the thaw and melt away; breaking them gives no items. Keys: `snow.icicles.enabled` (needs `snow.wind-blown.enabled`), `min-strength` (0.5), `share` (0.45), `max-length` (2).
+- **Advent doors:** doors 8, 11, 17 and 20 hold snow bricks, ice crystals, packed ice bricks and the music disc "Flurry". Change them under `advent-calendar.deep-freeze.doors`; on older servers these doors keep their old gifts. Key: `advent-calendar.deep-freeze.enabled`.
+
+None of them writes chat messages: they show in the world with vanilla sounds.
+
+**How to switch them on.** On a new install everything is on from the start (with Vystorm Core 0.85.0 or newer); switch off what you do not want in `/vadmin features` or the optional setup (`/vadmin setup WinterIsComing`). On a server that already runs Winter, open `/vadmin features` and check or switch on `frostbites.enabled`, `cold.freezing-effect.enabled`, `frost.brittle-ice.enabled`, `snow.icicles.enabled` and `advent-calendar.deep-freeze.enabled`, or set them to `true` in `config.yml` and run `/winter reload`. They apply at once.
+
 ## Feature switches (1.24.0)
 
 Every feature has its own on/off switch in `config.yml`. All switches are listed with a readable name and a one-line description in `/vadmin features` (Vystorm Core 0.65.0) and apply at once, without a restart. New switches are written into an existing `config.yml` on the first start, with their comments (a backup `config.yml.bak-<time>` is made first). A missing key means "on", so a server keeps the behaviour it had. A fresh install (1.33.0, Vystorm Core 0.84.0) starts with every gameplay feature (snow and ice, weather, cold, storms, winter mobs, sledding, holidays and rewards, seasons) switched off: choose what you want in the setup (`/vadmin setup WinterIsComing`). Existing servers keep their settings.
@@ -115,7 +139,7 @@ Placeholders, with `<key>` = `snowball-hits` or `snowball-wins` and `<n>` = 1 to
 
 ## Visible snowfall (1.22.0)
 
-White dust particles fall around every player, independent of the real weather and the biome, and only that player sees them. Off by default:
+White dust particles fall around every player, independent of the real weather and the biome, and only that player sees them. On by default (since 1.35.0; servers with an explicit `snowfall.enabled` keep it):
 
 ```yaml
 snowfall:

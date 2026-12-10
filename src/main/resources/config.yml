@@ -189,7 +189,7 @@ holidays:
   # and the fireworks. false: no holiday is active and no new gift is credited. Gifts that already wait in a player's
   # pouch stay there and can still be collected with /winter claim.
   enabled: true
-  # New Year countdown in chat during the last ten seconds of the year. Needs holidays.new-year.
+  # New Year countdown on the action bar during the last ten seconds of the year (no chat). Needs holidays.new-year.
   countdown:
     enabled: true
   advent: true
@@ -248,8 +248,8 @@ advent-calendar:
   enabled: true
   # Missed doors can still be opened later in December; false = each door only on its own day.
   catch-up: true
-  # Clickable chat hint on join while a door is waiting.
-  join-reminder: true
+  # Clickable chat hint on join while a door is waiting. Off by default (chat messages on every join annoy many players).
+  join-reminder: false
   # One entry per door, "MATERIAL amount" (amount up to the stack size). Shorter lists repeat from the start.
   rewards:
     - COOKIE 6
@@ -333,6 +333,15 @@ lamps:
   period-ticks: 20
   # Blocks around a player in which lamps are animated (8..128).
   range: 48
+  # How the colours are shared between lamps (1.35.0):
+  #   per-lamp  = every lamp has its own start colour, speed and direction, fixed by its position (the same after a restart)
+  #   per-chunk = all lamps in one chunk show the same colour, every chunk has its own
+  #   sync      = all lamps follow one clock (the look of 1.34.0 and older; neighbours differ by their position only)
+  # New installs use per-lamp; a server that already had a config.yml keeps sync until you change it here.
+  color-mode: per-lamp
+  # The glass colours the lamps cycle through, in this order (any glass or stained glass; a list that is empty or wrong
+  # gives these five). More colours make it less likely that two lamps show the same colour at the same moment.
+  palette: [RED_STAINED_GLASS, LIME_STAINED_GLASS, YELLOW_STAINED_GLASS, LIGHT_BLUE_STAINED_GLASS, ORANGE_STAINED_GLASS]
 # Year-round seasons: plants on open grass change with the season (spring grows, summer tall plants, autumn berry bushes).
 # Plants under a roof and on farmland are never touched. Holidays and the Advent calendar always use the real date.
 seasons:
@@ -455,7 +464,7 @@ build-mode:
 # Visible falling snow around each player: white dust particles, independent of the real weather and the biome (it also
 # snows where vanilla has no snow).
 snowfall:
-  enabled: false
+  enabled: true
   # Flakes per player per second (1..400).
   amount: 200
   # Half width of the snow box around the player in blocks (4..24) and its height above the player (3..16).

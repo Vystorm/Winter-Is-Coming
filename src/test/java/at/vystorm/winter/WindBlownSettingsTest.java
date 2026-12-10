@@ -83,6 +83,8 @@ class WindBlownSettingsTest {
         // 1.34.0 (Minecraft 26.4) sections: five more switches
         for (String key : java.util.List.of("frost.brittle-ice", "snow.icicles", "cold.freezing-effect", "frostbites", "advent-calendar.deep-freeze"))
             old.set(key, null);
+        old.set("lamps.color-mode", null);   // 1.35.0
+        old.set("lamps.palette", null);
         File file = folder.resolve("config.yml").toFile();
         old.save(file);
         assertEquals(WinterSwitches.ADDED_KEYS.size() + 9, WinterSwitches.addMissing(file, defaults()), "wind, halo, under-blocks, hub and the five 1.34.0 switches plus the added settings");
