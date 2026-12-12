@@ -19,8 +19,11 @@ import org.bukkit.entity.Player;
 final class WinterPlayerPanel {
     static final String NAME = "winter";
 
-    /** One community mission row; {@code objective} is already in the player's language. */
-    record Mission(String id, String objective, int progress, int goal) {}
+    /**
+     * One community mission row. {@code id} is the config id (used for the panel element id); {@code name} and
+     * {@code objective} are already in the player's language and may contain spaces or any script.
+     */
+    record Mission(String id, String name, String objective, int progress, int goal) {}
 
     /**
      * What the panel shows. {@code snowfall} is null when the falling snow is off on the server or the player may not
@@ -91,7 +94,7 @@ final class WinterPlayerPanel {
             Ui.Box missions = Ui.col().id("missions").gap(4).child(Ui.heading(ctx.text("player-panel-missions")).level(2));
             for (Mission m : o.missions())
                 missions.child(Ui.progress(m.progress(), m.goal()).id("mission-" + m.id())
-                        .label(ctx.text("missions-row", "mission", m.id(), "objective", m.objective(),
+                        .label(ctx.text("missions-row", "mission", m.name(), "objective", m.objective(),
                                 "progress", m.progress(), "goal", m.goal())));
             if (o.missionsPaused()) missions.child(Ui.text(ctx.text("missions-paused")).id("missions-paused").style(Ui.TextStyle.MUTED));
             tabs.tab("mission-progress", ctx.text("player-panel-missions"), missions);

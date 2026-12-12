@@ -11,8 +11,8 @@ import static org.mockito.Mockito.*;
 
 class WinterPlayerPanelTest {
     private static final List<WinterPlayerPanel.Mission> MISSIONS = List.of(
-            new WinterPlayerPanel.Mission("snowball_festival", "Snowball hits", 40, 100),
-            new WinterPlayerPanel.Mission("warm_supper", "Hot meals eaten", 50, 50));
+            new WinterPlayerPanel.Mission("snowball_festival", "snowball_festival", "Snowball hits", 40, 100),
+            new WinterPlayerPanel.Mission("warm_supper", "warm_supper", "Hot meals eaten", 50, 50));
 
     private static WinterPlayerPanel.Overview overview(Boolean snowfall, List<WinterPlayerPanel.Mission> missions, boolean duel, boolean picker) {
         return new WinterPlayerPanel.Overview(LocalDate.of(2026, 12, 9), "WINTER", 80, true, 35, 12, 2,
@@ -81,5 +81,17 @@ class WinterPlayerPanelTest {
                 assertTrue(label.length() <= 14, language + " " + id + " " + label);
             }
         }
+    }
+
+    /** 1.35.1: the shipped missions have display names with spaces ("Snowball festival", "雪球节"); the panel opened with them. */
+    @Test void givenMissionsWithDisplayNames_whenRendered_thenRowIdsUseTheConfigIdAndRowsShowTheName() throws Exception {
+        List<WinterPlayerPanel.Mission> named = List.of(
+                new WinterPlayerPanel.Mission("snowball_festival", "Snowball festival", "Snowball hits", 40, 100),
+                new WinterPlayerPanel.Mission("warm_supper", "暖心晚餐", "Hot meals eaten", 50, 50));
+        JsonObject doc = render(overview(true, named, true, true), "en");
+        assertNotNull(PanelTesting.find(doc, "mission-snowball_festival"), doc.toString());
+        assertNotNull(PanelTesting.find(doc, "mission-warm_supper"), doc.toString());
+        String text = doc.toString();
+        assertTrue(text.contains("Snowball festival: Snowball hits") && text.contains("暖心晚餐: Hot meals eaten"), text);
     }
 }

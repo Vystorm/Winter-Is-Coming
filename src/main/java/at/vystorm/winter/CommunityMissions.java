@@ -113,7 +113,7 @@ public final class CommunityMissions implements Listener {
         for (Definition definition : settings.goals()) {
             MissionStore.Progress progress = store.progress(plugin.season().seasonYear(), definition);
             Definition fixed = progress.definition();
-            rows.add(new WinterPlayerPanel.Mission(displayName(player, fixed.id()), plugin.lang().plain(plugin.lang().language(player),
+            rows.add(new WinterPlayerPanel.Mission(fixed.id(), displayName(player, fixed.id()), plugin.lang().plain(plugin.lang().language(player),
                     "missions-objective-" + fixed.objective().name().toLowerCase(Locale.ROOT)), progress.count(), fixed.goal()));
         }
         return rows;

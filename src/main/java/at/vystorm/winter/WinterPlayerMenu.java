@@ -282,7 +282,7 @@ final class WinterPlayerMenu {
             ItemStack book = lang.name(new ItemStack(Material.BOOK), player, "player-panel-missions");
             List<Component> lore = new ArrayList<>();
             for (WinterPlayerPanel.Mission m : o.missions())
-                lore.add(plain(lang.component(player, "missions-row", "mission", m.id(), "objective", m.objective(), "progress", m.progress(), "goal", m.goal())));
+                lore.add(plain(lang.component(player, "missions-row", "mission", m.name(), "objective", m.objective(), "progress", m.progress(), "goal", m.goal())));
             if (o.missionsPaused()) lore.add(plain(lang.component(player, "missions-paused")));
             core.compat().platform().lore(book, lore);
             out.put(SLOT_MISSIONS, book);
