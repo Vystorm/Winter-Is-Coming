@@ -1,5 +1,6 @@
 package at.vystorm.winter;
 
+import Vystorm.vystorm_core.compat.InventoryCompat;
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core._uiMethods.autoGui.GuiCallbacks;
 import java.util.HashMap;
@@ -48,7 +49,7 @@ final class WinterAdminMenu {
                 Consumer<Player> action = actions.get(event.getRawSlot());
                 if (action != null) Bukkit.getScheduler().runTask(plugin.owner(), () -> {
                     if (player.isOnline() && player.hasPermission(PERMISSION) && WinterPanels.adminMenuOn(plugin)
-                            && holder[0].equals(player.getOpenInventory().getTopInventory())) action.accept(player);
+                            && holder[0].equals(InventoryCompat.top(player.getOpenInventory()))) action.accept(player);
                 });
             }
         });

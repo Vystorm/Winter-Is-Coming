@@ -1,5 +1,6 @@
 package at.vystorm.winter;
 
+import Vystorm.vystorm_core.compat.InventoryCompat;
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core.CoreApi;
 import Vystorm.vystorm_core._uiMethods.autoGui.GuiCallbacks;
@@ -206,10 +207,10 @@ final class WinterPlayerMenu {
         holder[0] = core.gui().createInventory(plugin.owner(), null, player.getUniqueId(), 27, lang.text(player, "player-panel-title"), new GuiCallbacks() {
             @Override public void click(InventoryClickEvent event) {
                 event.setCancelled(true);
-                if (event.getClickedInventory() != event.getView().getTopInventory()) return;
+                if (event.getClickedInventory() != InventoryCompat.top(event.getView())) return;
                 int slot = event.getRawSlot();
                 Bukkit.getScheduler().runTask(plugin.owner(), () -> {
-                    if (player.isOnline() && holder[0].equals(player.getOpenInventory().getTopInventory())) chestAction(player, slot, pickDuel);
+                    if (player.isOnline() && holder[0].equals(InventoryCompat.top(player.getOpenInventory()))) chestAction(player, slot, pickDuel);
                 });
             }
         });

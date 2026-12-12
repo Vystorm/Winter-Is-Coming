@@ -1,3 +1,7 @@
+## 1.35.2 — 2026-12-12
+
+- Minecraft 1.20.6 only: the chest menus work again. Clicks in `/winter`, `/winter admin`, the season, sled run and winter spot menus did nothing, and in the advent calendar the buttons for back, close, open all doors and gifts did nothing. No items could be taken out of these menus.
+
 ## 1.35.1 — 2026-12-12
 
 - Fixed: the Winter player menu (`/winter` with Vystorm Core screens) failed to open while community missions were on, because the shipped missions have names with spaces such as "Snowball festival". The missions tab now opens and shows each mission by its name in the player's language.

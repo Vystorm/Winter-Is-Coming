@@ -1,5 +1,6 @@
 package at.vystorm.winter;
 
+import Vystorm.vystorm_core.compat.InventoryCompat;
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core._uiMethods.autoGui.GuiCallbacks;
 import Vystorm.vystorm_core.compat.dialog.*;
@@ -55,7 +56,7 @@ final class SeasonMenus {
                     Consumer<Integer> action = actions.get(event.getRawSlot());
                     int kind = event.isShiftClick() ? 0 : event.isRightClick() ? -1 : 1;
                     if (action != null) Bukkit.getScheduler().runTask(plugin.owner(), () -> {
-                        if (allowed(player) && inventory.equals(player.getOpenInventory().getTopInventory())) action.accept(kind);
+                        if (allowed(player) && inventory.equals(InventoryCompat.top(player.getOpenInventory()))) action.accept(kind);
                     });
                 }
             });

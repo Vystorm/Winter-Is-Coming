@@ -1,5 +1,6 @@
 package at.vystorm.winter;
 
+import Vystorm.vystorm_core.compat.InventoryCompat;
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core._uiMethods.autoGui.GuiCallbacks;
 import Vystorm.vystorm_core.compat.dialog.*;
@@ -39,7 +40,7 @@ final class WinterLists {
                     event.setCancelled(true);
                     Runnable action = actions.get(event.getRawSlot());
                     if (action != null) Bukkit.getScheduler().runTask(plugin.owner(), () -> {
-                        if (allowed(player, spots) && inventory.equals(player.getOpenInventory().getTopInventory())) action.run();
+                        if (allowed(player, spots) && inventory.equals(InventoryCompat.top(player.getOpenInventory()))) action.run();
                     });
                 }
             });

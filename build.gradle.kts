@@ -1,6 +1,6 @@
 plugins { java }
 group = "at.vystorm"
-version = "1.35.1"
+version = "1.35.2"
 repositories { mavenCentral(); maven("https://repo.papermc.io/repository/maven-public/") }
 val coreJar = providers.gradleProperty("vystormCoreJar").orElse("libs/Vystorm_Core.jar")
 dependencies {
@@ -91,3 +91,15 @@ tasks.register<Jar>("packetVisualJar") {
     from("test-harness/packet-plugin.yml") { rename { "plugin.yml" } }
     archiveFileName = "WinterPacketVisual.jar"
 }
+
+// compat1206 compiles the sources again, so it cannot see that the released classes call InventoryView, Art, Biome ... in
+// the way of the newer API (class or interface). This reads the calls out of the jar itself.
+val apiKinds1206 by tasks.registering(Exec::class) {
+    group = "verification"
+    description = "Fails when the jar contains calls that end in an IncompatibleClassChangeError on Paper 1.20.6."
+    dependsOn(tasks.jar)
+    commandLine(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }.get().executablePath.asFile.path,
+        file("gradle/ApiKindCheck.java").path, tasks.jar.get().archiveFile.get().asFile.path,
+        providers.gradleProperty("paper1206Libraries").getOrElse(System.getProperty("user.home") + "/source/tools/smoke-1206/libraries"))
+}
+tasks.check { dependsOn(apiKinds1206) }
