@@ -44,10 +44,10 @@ public final class Sledding implements Listener {
     private record Active(String run, long started) {}
 
     private final Host host;
-    private final Map<UUID, Active> running = new HashMap<>();
+    private final Map<UUID, Active> running = new java.util.concurrent.ConcurrentHashMap<>();
 
     private record Decision(Location block, long checked, boolean allowed) {}
-    private final Map<UUID, Decision> decisions = new HashMap<>();
+    private final Map<UUID, Decision> decisions = new java.util.concurrent.ConcurrentHashMap<>();
 
     private boolean allowed(Player player, Location at) {
         Location block = new Location(at.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ());

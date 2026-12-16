@@ -1,3 +1,10 @@
+## 1.36.0 — 2026-12-16
+
+- Runs on Folia: weather, storms, cold, snowfall, northern lights, blizzard zones, the advent calendar, community missions, snowball duels, sledding and all menus work on the thread of each player. Not on Folia (one console line each says so): snow, ice and frost on the ground, winter lamps and snow-free building areas, because they change blocks all over the world from one timer; Frostbites (Minecraft 26.4) stay off there too. Paper, Purpur and Spigot keep every feature as before.
+- Requires Vystorm Core 0.88.0 or newer.
+- Northern lights: on some clear winter nights (`aurora.chance`, default 0.2, the same nights for everyone in a world) a green to violet curtain of light waves over the northern sky. Particles only, for players under the open sky; switch `aurora.enabled`.
+- Winter crops: wheat, carrots, potatoes, beetroots, melons, pumpkins, berries, cane, cactus, bamboo and cocoa under the open sky grow slower in winter (`crops.growth-at-peak`, default 0.5 = half as fast at the peak; a milder winter slows less). Under any roof (glass too) and in the thaw they grow as usual; bone meal is not touched. Switch `crops.enabled`, also in the setup wizard as "Winter crops".
+
 ## 1.35.2 — 2026-12-12
 
 - Minecraft 1.20.6 only: the chest menus work again. Clicks in `/winter`, `/winter admin`, the season, sled run and winter spot menus did nothing, and in the advent calendar the buttons for back, close, open all doors and gifts did nothing. No items could be taken out of these menus.

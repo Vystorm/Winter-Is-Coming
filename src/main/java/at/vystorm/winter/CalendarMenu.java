@@ -90,14 +90,14 @@ final class CalendarMenu implements Listener {
                         event.setCancelled(true);
                         int slot = event.getRawSlot();
                         if (slot == 45 || slot == 52) {
-                            Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+                            PlayerThreads.next(plugin, player, () -> {
                                 if (!player.isOnline() || !holder[0].equals(InventoryCompat.top(player.getOpenInventory()))) return;
                                 if (slot == 45) WinterPlayerMenu.hub(core, player); else player.closeInventory();
                             });
                             return;
                         }
                         if (slot == 48) {
-                            Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+                            PlayerThreads.next(plugin, player, () -> {
                                 if (player.isOnline() && holder[0].equals(InventoryCompat.top(player.getOpenInventory()))) {
                                     openAll(player);
                                     if (!plugin.faulted()) fill(holder[0], player);
@@ -106,12 +106,12 @@ final class CalendarMenu implements Listener {
                             return;
                         }
                         int day = dayAt(slot);
-                        if (day > 0) Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+                        if (day > 0) PlayerThreads.next(plugin, player, () -> {
                             if (!player.isOnline()) return;
                             openDoor(player, day);
                             if (!plugin.faulted()) fill(holder[0], player);
                         });
-                        else if (slot == GIFTS_SLOT) Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+                        else if (slot == GIFTS_SLOT) PlayerThreads.next(plugin, player, () -> {
                             if (!player.isOnline()) return;
                             if (!holder[0].equals(InventoryCompat.top(player.getOpenInventory()))) return;
                             if (!plugin.calendarSettings().enabled() || !player.hasPermission(PERMISSION)) return;
@@ -242,9 +242,9 @@ final class CalendarMenu implements Listener {
 
     @EventHandler public void join(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        Bukkit.getScheduler().runTaskLater(plugin.owner(), () -> {
+        PlayerThreads.later(plugin, player, 60, () -> {
             if (player.isOnline()) visit(player);
-        }, 60);
+        });
     }
 
     @EventHandler public void changedWorld(org.bukkit.event.player.PlayerChangedWorldEvent event) { visit(event.getPlayer()); }

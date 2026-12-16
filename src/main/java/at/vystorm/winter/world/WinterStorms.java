@@ -55,11 +55,12 @@ public final class WinterStorms {
 
     private final WinterPlugin plugin;
     private final Random random = new Random();
-    private final Map<UUID, Storm> storms = new HashMap<>();
-    private final Set<UUID> warned = new HashSet<>(), started = new HashSet<>();
+    // Folia (1.36.0): storms are read from each player's thread (cold), the visitors written there
+    private final Map<UUID, Storm> storms = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Set<UUID> warned = java.util.concurrent.ConcurrentHashMap.newKeySet(), started = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private Options options;
-    private final Set<UUID> exposed = new HashSet<>();
-    private final Map<UUID, Set<UUID>> visitors = new HashMap<>();
+    private final Set<UUID> exposed = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final Map<UUID, Set<UUID>> visitors = new java.util.concurrent.ConcurrentHashMap<>();
     private int seconds;
 
     public WinterStorms(WinterPlugin plugin) { this.plugin = plugin; this.options = Options.read(plugin.runtimeConfig());
@@ -145,17 +146,24 @@ public final class WinterStorms {
     private void effects(World world, Kind kind) {
         List<Player> players = new ArrayList<>(world.getPlayers());
         if (!players.isEmpty()) Collections.rotate(players, (int) Math.floorMod(64L * seconds, players.size()));
-        int shown = 0;
-        Set<UUID> present = new HashSet<>();
-        Set<UUID> previous = visitors.getOrDefault(world.getUID(), Set.of());
-        for (Player player : players) {
-            if (!plugin.winterAt(player)) continue;   // spots limit storms too (1.24.1)
-            if (plugin.settings().excludedBiomes().contains(BiomeKeys.key(player.getLocation().getBlock().getBiome()))) continue;
-            if (!allowedAt(player)) continue;
+        java.util.concurrent.atomic.AtomicInteger shown = new java.util.concurrent.atomic.AtomicInteger();
+        // Folia (1.36.0): each player is looked at on his own thread (at once on Paper), so the visitors of the storm
+        // are kept as one concurrent set: players who left the world drop out here, the others on their own thread
+        Set<UUID> present = visitors.computeIfAbsent(world.getUID(), unused -> java.util.concurrent.ConcurrentHashMap.newKeySet());
+        Set<UUID> inWorld = new HashSet<>();
+        for (Player player : players) inWorld.add(player.getUniqueId());
+        for (UUID id : List.copyOf(present)) if (!inWorld.contains(id)) { present.remove(id); exposed.remove(id); }
+        for (Player player : players) at.vystorm.winter.PlayerThreads.run(plugin, player, () -> {
             UUID id = player.getUniqueId();
-            present.add(id);
-            if (!previous.contains(id)) {
-                long millis = storms.get(world.getUID()).end() - System.currentTimeMillis();
+            if (!plugin.winterAt(player)   // spots limit storms too (1.24.1)
+                    || plugin.settings().excludedBiomes().contains(BiomeKeys.key(player.getLocation().getBlock().getBiome()))
+                    || !allowedAt(player)) {
+                if (present.remove(id)) exposed.remove(id);
+                return;
+            }
+            if (present.add(id)) {
+                Storm running = storms.get(world.getUID());
+                long millis = running == null ? 0 : running.end() - System.currentTimeMillis();
                 // The storm shows itself (snow, wind, darkness); a gust and an action bar line instead of chat.
                 cue(player, "minecraft:item.elytra.flying", 0.5f, 0.4f);
                 notice(player, "storm.started", "kind", plugin.lang().plain(player, "storm.kind." + kind.key()),
@@ -164,11 +172,11 @@ public final class WinterStorms {
             if ((player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.ADVENTURE)
                     || WinterCold.exposure(player, plugin.cold()) != ColdModel.Exposure.OUTSIDE) {
                 exposed.remove(id);
-                continue;
+                return;
             }
             if (exposed.add(id)) plugin.lang().actionBar(player, "storm.shelter", "kind", plugin.lang().plain(player, "storm.kind." + kind.key()));
-            if (plugin.snowfall() != null && plugin.snowfall().optedOut(player)) continue;
-            if (shown++ < 64) {
+            if (plugin.snowfall() != null && plugin.snowfall().optedOut(player)) return;
+            if (shown.getAndIncrement() < 64) {
                 Location at = player.getLocation().add(0, 1.5, 0);
                 int count = kind == Kind.BLIZZARD ? 90 : 40;
                 player.spawnParticle(Particle.SNOWFLAKE, at, count, 4, 2.5, 4, 0.12);
@@ -179,23 +187,21 @@ public final class WinterStorms {
                 if (current == null || current.getDuration() < 30)
                     player.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 80, 0, true, false, false));
             }
-        }
-        for (UUID id : previous) if (!present.contains(id)) exposed.remove(id);
-        visitors.put(world.getUID(), present);
+        });
     }
 
     public void announceEnd(World world, Kind kind) { tellWorld(world, "storm.ended", kind); }
 
     private void tellWorld(World world, String key, Kind kind, Object... more) {
-        for (Player player : world.getPlayers()) {
-            if (!plugin.winterAt(player) || !allowedAt(player)) continue;
+        for (Player player : world.getPlayers()) at.vystorm.winter.PlayerThreads.run(plugin, player, () -> {
+            if (!plugin.winterAt(player) || !allowedAt(player)) return;
             Object[] args = new Object[more.length + 2];
             args[0] = "kind"; args[1] = plugin.lang().plain(player, "storm.kind." + kind.key());
             System.arraycopy(more, 0, args, 2, more.length);
             notice(player, key, args);
             if (key.equals("storm.warning")) cue(player, "minecraft:item.elytra.flying", 0.25f, 0.5f);
             else cue(player, "minecraft:weather.rain.above", 0.3f, 1.2f);
-        }
+        });
     }
 
     /** Action bar line; the old chat line only with {@code event-chat.enabled: true}. */

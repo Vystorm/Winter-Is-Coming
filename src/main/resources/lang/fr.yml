@@ -534,6 +534,8 @@ features:
   snow-icicles: "Minecraft 26.4 : des stalactites de glace sous les bords de toit enneigés ; elles gouttent et fondent au dégel."
   cold-freezing-effect: "Minecraft 26.4 : les joueurs complètement gelés reçoivent l’effet vanilla Gel (exige les dégâts de gel)."
   frostbites: "Minecraft 26.4 : les zombies dehors en plein hiver ou dans une zone de blizzard deviennent des frostbites."
+  aurora: "Aurores boréales certaines nuits d’hiver claires (particules uniquement)."
+  crops: "Les cultures à ciel ouvert poussent plus lentement en hiver ; les serres comme d’habitude."
   advent-calendar-deep-freeze: "Minecraft 26.4 : briques de neige, briques de glace compactée, cristaux de glace et le disque Flurry derrière certaines portes."
 switch-names:
   hub-mode: "Mode lobby"
@@ -595,6 +597,8 @@ switch-names:
   snow-icicles: "Stalactites de glace"
   cold-freezing-effect: "Effet Gel"
   frostbites: "Frostbites"
+  aurora: "Aurores boréales"
+  crops: "Cultures d’hiver"
   advent-calendar-deep-freeze: "Cadeaux Deep Freeze"
 placeholder:
   phase: "Phase de la saison : OFF, FROST, WINTER ou THAW"

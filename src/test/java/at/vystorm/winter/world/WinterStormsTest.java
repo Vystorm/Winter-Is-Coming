@@ -48,6 +48,7 @@ class WinterStormsTest {
         when(plugin.lang()).thenReturn(mock(Vystorm.vystorm_core.lang.Lang.class));
         var player = mock(Player.class);
         var distant = mock(Player.class);
+        when(distant.getUniqueId()).thenReturn(java.util.UUID.randomUUID());   // real players always have an id (concurrent sets, Folia)
         when(player.getUniqueId()).thenReturn(java.util.UUID.randomUUID());
         when(player.getLocation()).thenReturn(new Location(world,0,64,0));
         when(player.getGameMode()).thenReturn(org.bukkit.GameMode.SURVIVAL);
@@ -79,6 +80,7 @@ class WinterStormsTest {
         var flags = mock(WinterFlags.class);
         when(plugin.flags()).thenReturn(flags);
         World world = mock(World.class);
+        when(world.getUID()).thenReturn(java.util.UUID.randomUUID());   // real worlds always have an id (concurrent maps, Folia)
         Player player = mock(Player.class);
         Location at = new Location(world, 2, 64, 4);
         when(player.getWorld()).thenReturn(world);

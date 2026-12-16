@@ -17,7 +17,7 @@ import java.util.List;
 import org.bukkit.World;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** Bukkit entry point. Starts the Core-backed implementation, which checks the Core version itself (0.84.0). */
+/** Bukkit entry point. Starts the Core-backed implementation, which checks the Core version itself (0.88.0). */
 public final class WinterBootstrap extends JavaPlugin {
     interface Mode {
         void onEnable();
@@ -104,7 +104,7 @@ public final class WinterBootstrap extends JavaPlugin {
     }
 
     @Override public void onEnable() {
-        // WinterPlugin.onEnable refuses a Core older than 0.84.0 and disables the plugin, as before the Lite mode.
+        // WinterPlugin.onEnable refuses a Core older than 0.88.0 and disables the plugin, as before the Lite mode.
         mode = new WinterPlugin(this);
         mode.onEnable();
     }

@@ -63,6 +63,10 @@ public final class WinterSwitches {
         FREEZING_EFFECT("cold.freezing-effect.enabled"),
         /** 1.34.0 (Minecraft 26.4): zombies outside in deep winter or a blizzard zone turn into frostbites. */
         FROSTBITES("frostbites.enabled"),
+        /** Wave 3 wish: green to violet northern lights on some clear winter nights (particles only). */
+        AURORA("aurora.enabled"),
+        /** Wave 3 wish: field crops under the open sky grow slower in winter (greenhouses stay as they are). */
+        WINTER_CROPS("crops.enabled"),
         /** 1.34.0 (Minecraft 26.4): snow bricks, packed ice bricks, ice crystals and the disc "Flurry" in the Advent calendar. */
         ADVENT_DEEP_FREEZE("advent-calendar.deep-freeze.enabled"),
         /** Owner rule: events show themselves in the world. On: storms, community missions and New Year also write the old chat line. */
@@ -213,6 +217,7 @@ public final class WinterSwitches {
             "build-mode.halo.max", "performance.max-millis-per-tick",
             "frost.brittle-ice.edge-blocks", "snow.icicles.min-strength", "snow.icicles.share", "snow.icicles.max-length",
             "frostbites.min-strength", "frostbites.chance", "frostbites.exposure-seconds", "frostbites.max-nearby",
+            "aurora.chance", "crops.growth-at-peak",
             "advent-calendar.deep-freeze.doors", "lamps.color-mode", "lamps.palette");
 
     /**

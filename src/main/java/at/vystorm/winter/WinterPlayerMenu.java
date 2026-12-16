@@ -209,7 +209,7 @@ final class WinterPlayerMenu {
                 event.setCancelled(true);
                 if (event.getClickedInventory() != InventoryCompat.top(event.getView())) return;
                 int slot = event.getRawSlot();
-                Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+                PlayerThreads.next(plugin, player, () -> {
                     if (player.isOnline() && holder[0].equals(InventoryCompat.top(player.getOpenInventory()))) chestAction(player, slot, pickDuel);
                 });
             }
@@ -250,7 +250,7 @@ final class WinterPlayerMenu {
                 player.closeInventory();
                 if (pickDuel != null) pickDuel.accept(player);
                 else core.dialogs().prompt(plugin.owner(), player, plugin.lang().ref("player-panel-duel"), plugin.lang().ref("player-panel-duel-name"), "",
-                        name -> Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+                        name -> PlayerThreads.next(plugin, player, () -> {
                             if (player.isOnline()) actions.duel(player, name == null ? "" : name.trim());
                         }), () -> { }, Player::isOnline);
             }

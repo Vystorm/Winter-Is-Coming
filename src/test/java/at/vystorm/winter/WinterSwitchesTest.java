@@ -404,7 +404,9 @@ class WinterSwitchesTest {
         Sledding.Host host = mock(Sledding.Host.class);
         when(host.flags()).thenReturn((key, who, at, tell) -> key != WinterFlags.Key.SLEDDING);
         when(host.sleddingOptions()).thenReturn(new Sledding.Options(true, 1.6, 0.7, true));
-        new Sledding(null, host).move(boatMove(mock(Player.class)));
+        Player rider = mock(Player.class);
+        when(rider.getUniqueId()).thenReturn(java.util.UUID.randomUUID());   // real players always have an id (concurrent maps, Folia)
+        new Sledding(null, host).move(boatMove(rider));
         verify(host, never()).sledRuns();
     }
 

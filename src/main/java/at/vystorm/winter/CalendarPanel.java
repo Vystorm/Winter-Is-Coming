@@ -44,7 +44,7 @@ final class CalendarPanel {
     private final Vystorm.vystorm_core.compat.PlatformCompatInterface platform;
     private final CalendarMenu menu;
     private final Actions actions;
-    private final Map<UUID, String> selected = new HashMap<>();
+    private final Map<UUID, String> selected = new java.util.concurrent.ConcurrentHashMap<>();
 
     CalendarPanel(WinterPlugin plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface platform, CalendarMenu menu, Actions actions) {
         this.plugin = plugin;

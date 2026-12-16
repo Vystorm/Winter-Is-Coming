@@ -174,6 +174,18 @@ spawns:
 # Frostbites (Minecraft 26.4 and newer; ignored on older servers): a zombie that stays outside under the open sky in deep
 # winter or in a blizzard zone turns into the vanilla frostbite, like a zombie in powder snow. Leather armour keeps it a
 # zombie. Only in the winter worlds, never in protected Core regions.
+# Northern lights: on some clear winter nights a green to violet curtain of light waves over the northern sky.
+# Only particles for players under the open sky in the winter worlds; nothing in the world changes, no chat.
+aurora:
+  enabled: true
+  # Share of the nights with northern lights (0..1); the same nights for every player in a world.
+  chance: 0.2
+# Winter crops: wheat, carrots, potatoes, beetroots, melons, pumpkins, berries, cane, cactus, bamboo and cocoa under the
+# open sky grow slower in winter. Under a roof or glass (greenhouses) and in the thaw they grow as usual; bone meal works.
+crops:
+  enabled: true
+  # Share of the growth steps that still happen at the peak of winter (0..1): 0.5 = half as fast, 1 = no change.
+  growth-at-peak: 0.5
 frostbites:
   enabled: true
   # Winter strength from which the weeks count as deep winter (0..1); blizzard zones always count.

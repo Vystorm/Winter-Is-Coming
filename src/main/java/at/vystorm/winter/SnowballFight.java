@@ -249,7 +249,7 @@ final class SnowballFight implements Listener, AutoCloseable {
     }
 
     /** Fills the inventory up to the configured number of snowballs; never drops anything. */
-    private final Map<UUID, Long> nextInvite = new HashMap<>();
+    private final Map<UUID, Long> nextInvite = new java.util.concurrent.ConcurrentHashMap<>();
 
     private static int missingSlots(Player player, int wanted) {
         if (wanted == 0) return 0;

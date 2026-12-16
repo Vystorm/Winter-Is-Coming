@@ -15,13 +15,14 @@ public final class WinterCold implements AutoCloseable {
     static final double SECONDS_PER_TICK=0.5;
     private final WinterPlugin plugin;
     private final Vystorm.vystorm_core.compat.PlatformCompatInterface platform;
-    private final Map<UUID,Double> levels=new HashMap<>();
-    private final Map<UUID,Double> reserves=new HashMap<>();
-    private final Set<UUID> warned=new HashSet<>();
-    private final Set<UUID> recovering = new HashSet<>();
-    private final Map<UUID, Long> disconnected = new HashMap<>();
+    // Folia (1.36.0): written from each player's own thread
+    private final Map<UUID,Double> levels=new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID,Double> reserves=new java.util.concurrent.ConcurrentHashMap<>();
+    private final Set<UUID> warned=java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final Set<UUID> recovering = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final Map<UUID, Long> disconnected = new java.util.concurrent.ConcurrentHashMap<>();
     /** Players who wear the Freezing effect the cold gave them (1.34.0, Minecraft 26.4). */
-    private final Set<UUID> freezing = new HashSet<>();
+    private final Set<UUID> freezing = java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** Ticks of one Freezing effect; the loop renews it every 10 ticks while the player stays frozen. */
     static final int FREEZING_TICKS = 60;
     private int ticks;
@@ -38,7 +39,12 @@ public final class WinterCold implements AutoCloseable {
             reserves.remove(entry.getKey());
             return true;
         });
-        for(Player player:Bukkit.getOnlinePlayers()){
+        for(Player player:Bukkit.getOnlinePlayers())at.vystorm.winter.PlayerThreads.run(plugin,player,()->tick(player,s));
+    }
+
+    /** One player's cold, on his own thread (Folia; at once on Paper). */
+    private void tick(Player player, ColdModel.Settings s){
+        {
             UUID id=player.getUniqueId();
             disconnected.remove(id);
             double level=levels.getOrDefault(id,0.0);
@@ -51,7 +57,7 @@ public final class WinterCold implements AutoCloseable {
                     &&!plugin.settings().excludedBiomes().contains(BiomeKeys.key(player.getLocation().getBlock().getBiome()));
             if(!eligible || !plugin.flags().allowed(COLD, player, player.getLocation(), false)){
                 release(player);
-                continue;
+                return;
             }
             ColdModel.Exposure exposure=exposure(player,s);
             double rate=ColdModel.perSecond(exposure,s,here.intensity()*here.coldStrength(),ColdModel.night(world.getTime()),
@@ -72,7 +78,7 @@ public final class WinterCold implements AutoCloseable {
             if(next<=0){
                 if (recovering.remove(id) && s.warnings()) plugin.lang().actionBar(player,"recovery-complete");
                 if(level>0)clearCold(player);
-                continue;
+                return;
             }
             levels.put(id,next);
             if(freezingEffect(next,shown,exposure)){
@@ -227,7 +233,8 @@ public final class WinterCold implements AutoCloseable {
     }
 
     @Override public void close(){
-        for(Player player:Bukkit.getOnlinePlayers())release(player);
+        // Folia (1.36.0): only players the stopping thread may touch
+        for(Player player:Bukkit.getOnlinePlayers())if(!plugin.regionThreaded()||Vystorm.vystorm_core.schedule.TaskGroup.owns(player))release(player);
         levels.clear();warned.clear();reserves.clear();recovering.clear();disconnected.clear();freezing.clear();
     }
 }

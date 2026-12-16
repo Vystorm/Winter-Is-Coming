@@ -26,9 +26,9 @@ public final class LocalSeasons {
     private BlizzardZones blizzards;
     private SeasonCalendar calendar;
     private LocalDate anchor = SeasonClock.DEFAULT_ANCHOR, date;
-    private final Map<UUID, Local> worlds = new HashMap<>();
-    private final Map<String, Local> spotLocals = new HashMap<>();
-    private final Map<UUID, String> names = new HashMap<>();
+    private final Map<UUID, Local> worlds = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, Local> spotLocals = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, String> names = new java.util.concurrent.ConcurrentHashMap<>();
     private long settingsRevision, seen = Long.MIN_VALUE;
 
     /** @param worldNames world id to name (Bukkit), asked once per world */

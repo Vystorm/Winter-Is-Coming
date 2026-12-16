@@ -39,7 +39,7 @@ final class WinterLists {
                 @Override public void click(InventoryClickEvent event) {
                     event.setCancelled(true);
                     Runnable action = actions.get(event.getRawSlot());
-                    if (action != null) Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+                    if (action != null) PlayerThreads.next(plugin, player, () -> {
                         if (allowed(player, spots) && inventory.equals(InventoryCompat.top(player.getOpenInventory()))) action.run();
                     });
                 }

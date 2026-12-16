@@ -54,13 +54,14 @@ public final class BlizzardEffects {
         boolean second = runs % (20 / PERIOD_TICKS) == 0, sound = runs % 4 == 0;
         Vector wind = windTo(plugin.settings().windBlown().from());
         boolean thaw = plugin.state() != null && plugin.state().data().thaw;
-        for (Player player : Bukkit.getOnlinePlayers()) {
+        // Folia: each player's flakes, wind and darkness on his own thread (at once on Paper)
+        for (Player player : Bukkit.getOnlinePlayers()) at.vystorm.winter.PlayerThreads.run(plugin, player, () -> {
             Location at = player.getLocation();
             World world = player.getWorld();
             if (second && player.hasPermission("winter.admin") && plugin.runtimeConfig().getBoolean("blizzard-zones.show-edges", true)) showEdges(player, zones);
-            if (thaw || !plugin.settings().includes(world)) continue;
+            if (thaw || !plugin.settings().includes(world)) return;
             var found = zones.at(world.getUID(), at.getX(), at.getY(), at.getZ());
-            if (found.isEmpty()) continue;
+            if (found.isEmpty()) return;
             BlizzardZones.Strength strength = found.get().getValue().strength();
             boolean outside = WinterCold.exposure(player, plugin.cold()) == ColdModel.Exposure.OUTSIDE;
             boolean flakes = plugin.snowfall() == null || !plugin.snowfall().optedOut(player);
@@ -84,8 +85,9 @@ public final class BlizzardEffects {
             }
             if (sound && outside && strength.sound() > 0)
                 player.playSound(at, "minecraft:item.elytra.flying", (float) strength.sound(), 0.6f);
-        }
-        if (second && !thaw && plugin.terrain() != null) for (BlizzardZones.Zone zone : zones.zones().values()) {
+        });
+        // the build-up feeds the snow engine, which is off on Folia
+        if (second && !thaw && plugin.terrain() != null && !plugin.regionThreaded()) for (BlizzardZones.Zone zone : zones.zones().values()) {
             if (zone.strength().buildup() <= 0) continue;
             World world = Bukkit.getWorld(zone.world());
             if (world == null || !plugin.settings().includes(world) || !world.isChunkLoaded(zone.x() >> 4, zone.z() >> 4)) continue;

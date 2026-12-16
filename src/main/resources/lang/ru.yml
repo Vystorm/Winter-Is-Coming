@@ -532,6 +532,8 @@ features:
   snow-icicles: "Minecraft 26.4: сосульки под краями крыш с наметённым снегом; в оттепель они капают и тают."
   cold-freezing-effect: "Minecraft 26.4: полностью замёрзшие игроки получают ванильный эффект «Обморожение» (нужен урон от холода)."
   frostbites: "Minecraft 26.4: зомби под открытым небом в разгар зимы или в зоне бурана превращаются в отморозков."
+  aurora: "Северное сияние в некоторые ясные зимние ночи (только частицы)."
+  crops: "Посевы под открытым небом зимой растут медленнее; теплицы как обычно."
   advent-calendar-deep-freeze: "Minecraft 26.4: снежные кирпичи, кирпичи из плотного льда, ледяные кристаллы и пластинка Flurry за некоторыми дверцами."
 switch-names:
   hub-mode: "Режим лобби"
@@ -593,6 +595,8 @@ switch-names:
   snow-icicles: "Сосульки"
   cold-freezing-effect: "Эффект обморожения"
   frostbites: "Отморозки"
+  aurora: "Северное сияние"
+  crops: "Зимние посевы"
   advent-calendar-deep-freeze: "Подарки Deep Freeze"
 placeholder:
   phase: "Фаза сезона: OFF, FROST, WINTER или THAW"

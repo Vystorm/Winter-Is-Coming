@@ -532,6 +532,8 @@ features:
   snow-icicles: "Minecraft 26.4：有风吹积雪的屋檐下会长出冰柱；融化期间它们会滴水并融化。"
   cold-freezing-effect: "Minecraft 26.4：完全冻僵的玩家获得原版冰冻效果（需开启冻伤伤害）。"
   frostbites: "Minecraft 26.4：深冬或暴风雪区域中在户外的僵尸会变成冻尸。"
+  aurora: "部分晴朗的冬夜出现北极光（仅粒子）。"
+  crops: "露天农作物在冬季生长更慢；温室照常。"
   advent-calendar-deep-freeze: "Minecraft 26.4：部分门后有雪砖、浮冰砖、冰晶和唱片 Flurry。"
 switch-names:
   hub-mode: "大厅模式"
@@ -593,6 +595,8 @@ switch-names:
   snow-icicles: "冰柱"
   cold-freezing-effect: "冰冻效果"
   frostbites: "冻尸"
+  aurora: "北极光"
+  crops: "冬季作物"
   advent-calendar-deep-freeze: "深度冰封礼物"
 placeholder:
   phase: "季节阶段：OFF、FROST、WINTER 或 THAW"

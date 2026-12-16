@@ -47,7 +47,7 @@ final class WinterAdminMenu {
             @Override public void click(InventoryClickEvent event) {
                 event.setCancelled(true);
                 Consumer<Player> action = actions.get(event.getRawSlot());
-                if (action != null) Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+                if (action != null) PlayerThreads.next(plugin, player, () -> {
                     if (player.isOnline() && player.hasPermission(PERMISSION) && WinterPanels.adminMenuOn(plugin)
                             && holder[0].equals(InventoryCompat.top(player.getOpenInventory()))) action.accept(player);
                 });

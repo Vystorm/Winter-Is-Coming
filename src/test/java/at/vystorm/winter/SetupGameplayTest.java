@@ -25,7 +25,7 @@ class SetupGameplayTest {
             "holidays.christmas", "holidays.new-year", "holidays.fireworks", "advent-calendar.enabled", "advent-calendar.catch-up",
             "advent-calendar.join-reminder", "community-missions.enabled", "world-events.enabled", "seasons.enabled",
             "frost.brittle-ice.enabled", "snow.icicles.enabled", "cold.freezing-effect.enabled", "frostbites.enabled",
-            "advent-calendar.deep-freeze.enabled");
+            "advent-calendar.deep-freeze.enabled", "crops.enabled");
 
     /** Booleans that stay as shipped: menus, admin tools, visuals, comfort, protection of regions, opt-in minigames. */
     static final List<String> NOT_GAMEPLAY = List.of(
@@ -34,7 +34,7 @@ class SetupGameplayTest {
             "snowball-fight.hit-chill.enabled", "snowball-fight.duels.enabled", "lamps.enabled", "season-spots.enabled",
             "season-spots.only-inside", "blizzard-zones.show-edges", "event-chat.enabled", "build-mode.enabled",
             "build-mode.halo.enabled", "build-mode.under-blocks.enabled", "snowfall.enabled", "snowfall.only-under-sky",
-            "snowfall.only-in-winter", "admin-menu.enabled", "date-tools.enabled", "tutorial.enabled", "rankings.enabled");
+            "snowfall.only-in-winter", "admin-menu.enabled", "date-tools.enabled", "tutorial.enabled", "rankings.enabled", "aurora.enabled");
 
     static SetupDefinition.Gameplay gameplay() throws Exception {
         return SetupDefinition.fromResources(RESOURCES).gameplay();

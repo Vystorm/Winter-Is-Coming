@@ -63,14 +63,14 @@ public final class CommunityMissions implements Listener {
                 if (store.progress(plugin.season().seasonYear(), definition).definition().objective() != objective) continue;
                 boolean completed = store.advance(plugin.season().seasonYear(), definition);
                 if (completed) {
-                    for (Player online : Bukkit.getOnlinePlayers()) {
+                    for (Player online : Bukkit.getOnlinePlayers()) PlayerThreads.run(plugin, online, () -> {
                         if (online.hasPermission("winter.missions")) {
                             if (plugin.eventChat()) plugin.lang().send(online, "missions-complete", "mission", displayName(online, definition.id()));
                             else plugin.lang().actionBar(online, "missions-complete", "mission", displayName(online, definition.id()));
                             try { online.playSound(online.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8F, 1.0F); } catch (RuntimeException | LinkageError noSound) { /* optional cue */ }
                         }
                         credit(online);
-                    }
+                    });
                 }
             }
         } catch (RuntimeException failure) { plugin.storageFailure(failure); }
@@ -119,7 +119,7 @@ public final class CommunityMissions implements Listener {
         return rows;
     }
     @EventHandler public void join(PlayerJoinEvent event) {
-        Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+        PlayerThreads.next(plugin, event.getPlayer(), () -> {
             if (!event.getPlayer().isOnline()) return;
             try { credit(event.getPlayer()); } catch (RuntimeException failure) { plugin.storageFailure(failure); }
         });

@@ -85,9 +85,11 @@ class WindBlownSettingsTest {
             old.set(key, null);
         old.set("lamps.color-mode", null);   // 1.35.0
         old.set("lamps.palette", null);
+        old.set("aurora", null);           // wave 3 wishes: northern lights and winter crops (two switches)
+        old.set("crops", null);
         File file = folder.resolve("config.yml").toFile();
         old.save(file);
-        assertEquals(WinterSwitches.ADDED_KEYS.size() + 9, WinterSwitches.addMissing(file, defaults()), "wind, halo, under-blocks, hub and the five 1.34.0 switches plus the added settings");
+        assertEquals(WinterSwitches.ADDED_KEYS.size() + 11, WinterSwitches.addMissing(file, defaults()), "wind, halo, under-blocks, hub, the five 1.34.0 switches, aurora and crops plus the added settings");
         YamlConfiguration merged = YamlConfiguration.loadConfiguration(file);
         assertTrue(merged.getBoolean("snow.wind-blown.enabled"));
         assertEquals(20, merged.getInt("snow.wind-blown.angle"));

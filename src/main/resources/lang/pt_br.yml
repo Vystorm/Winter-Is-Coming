@@ -533,6 +533,8 @@ features:
   snow-icicles: "Minecraft 26.4: pingentes de gelo sob beirais com neve levada pelo vento; no degelo eles pingam e derretem."
   cold-freezing-effect: "Minecraft 26.4: jogadores totalmente congelados recebem o efeito vanilla Congelamento (precisa do dano de congelamento)."
   frostbites: "Minecraft 26.4: zumbis ao ar livre no auge do inverno ou numa zona de nevasca viram frostbites."
+  aurora: "Auroras boreais em algumas noites claras de inverno (só partículas)."
+  crops: "Plantações a céu aberto crescem mais devagar no inverno; estufas como sempre."
   advent-calendar-deep-freeze: "Minecraft 26.4: tijolos de neve, tijolos de gelo compactado, cristais de gelo e o disco Flurry atrás de algumas portas."
 switch-names:
   hub-mode: "Modo lobby"
@@ -594,6 +596,8 @@ switch-names:
   snow-icicles: "Pingentes de gelo"
   cold-freezing-effect: "Efeito Congelamento"
   frostbites: "Frostbites"
+  aurora: "Auroras boreais"
+  crops: "Plantações de inverno"
   advent-calendar-deep-freeze: "Presentes Deep Freeze"
 placeholder:
   phase: "Fase da estação: OFF, FROST, WINTER ou THAW"

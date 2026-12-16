@@ -80,6 +80,8 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
     private WinterCold coldLoop;
     /** Frostbites (1.34.0, Minecraft 26.4); null in hub mode without spawns. */
     private at.vystorm.winter.world.Frostbites frostbites;
+    private at.vystorm.winter.world.Aurora aurora;
+    private at.vystorm.winter.world.WinterCrops crops;
     private at.vystorm.winter.world.DeepFreeze.Settings deepFreeze = at.vystorm.winter.world.DeepFreeze.Settings.DEFAULTS;
     private WarmthReserve.Settings reserve = WarmthReserve.Settings.DEFAULTS;
     private ColdModel.Settings cold = ColdModel.Settings.DEFAULTS;
@@ -99,6 +101,8 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
     /** The Core hub; set first thing in onEnable. */
     private API core;
     private TaskGroup tasks;
+    /** Folia (1.36.0): the snow and ice engine and other world work from one timer stay off, see {@link #regionThreaded()}. */
+    private boolean regionThreaded;
     private Lang lang;
     private RewardPouch gifts;
     private volatile SeasonCalendar.State season;
@@ -111,8 +115,9 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
     private ZonedDateTime previousClock;
     @Override public void onEnable() {
         try {
-            if (!CoreApi.atLeast("0.84.0")) throw new IllegalStateException("Vystorm Core 0.84.0 or newer is required");
+            if (!CoreApi.atLeast("0.88.0")) throw new IllegalStateException("Vystorm Core 0.88.0 or newer is required");
             core = CoreApi.api().orElseThrow();
+            regionThreaded = core.tasks().regionThreaded();
             core.admin().updates().spigot(owner, 140367);
             saveDefaultConfig();
             // The file is registered without Core's full merge (a deleted mission goal must stay deleted), so the new
@@ -159,7 +164,9 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
             if (legacyJournal != null) getLogger().info("Moving " + legacyJournal.size() + " positions of the old journal blocks.jsonl into their chunks as the chunks load; the original file is kept as blocks.jsonl" + LegacyJournal.BACKUP_SUFFIX);
             if (hubMode.allows("season-spots") || hubMode.allows("build-mode"))
                 zones = new at.vystorm.winter.world.SnowZones(getDataFolder().toPath().resolve("spots.yml"), core.data().files());
-            if (hubMode.allows("build-mode")) {
+            if (hubMode.allows("build-mode") && regionThreaded)
+                core.tasks().unsupported(owner, TaskGroup.ServerFeature.MAIN_THREAD, "Winter snow-free building areas");
+            if (hubMode.allows("build-mode") && !regionThreaded) {
                 building = new WinterBuilding(this, core, new at.vystorm.winter.world.BuildAreas(System::currentTimeMillis));
                 zones.areas(building.areas());
             }
@@ -204,13 +211,18 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
             refresh();
             if (hubMode.allows("world-events") || hubMode.allows("spawns")) events = new WinterEvents(this, core, hubMode.allows("world-events"));
             if (hubMode.allows("cold")) coldLoop = new WinterCold(this, core.compat().platform());
-            if (hubMode.allows("spawns")) frostbites = new at.vystorm.winter.world.Frostbites(this);
+            if (hubMode.allows("spawns") && !regionThreaded) frostbites = new at.vystorm.winter.world.Frostbites(this);
+            // Hub mode: the northern lights come with the weather, the winter crops with the frost
+            if (hubMode.allows("weather")) aurora = new at.vystorm.winter.world.Aurora(this);
+            if (hubMode.allows("frost")) crops = new at.vystorm.winter.world.WinterCrops(this);
             if (hubMode.allows("community-missions")) {
                 missions = new CommunityMissions(this, new MissionStore(getDataFolder().toPath().resolve("community-missions.json"), core.data().files()), CommunityMissions.Settings.read(runtimeConfig()));
                 getServer().getPluginManager().registerEvents(missions, owner);
             }
             calendarStore = new CalendarStore(getDataFolder().toPath().resolve("calendar.json"), core.data().files());
-            if (hubMode.allows("lamps")) {
+            if (hubMode.allows("lamps") && regionThreaded)
+                core.tasks().unsupported(owner, TaskGroup.ServerFeature.MAIN_THREAD, "Winter lamps");
+            if (hubMode.allows("lamps") && !regionThreaded) {
                 lamps = new at.vystorm.winter.world.WinterLamps(this, new at.vystorm.winter.storage.LampStore(getDataFolder().toPath().resolve("lamps.json"), core.data().files()));
                 getServer().getPluginManager().registerEvents(lamps, owner);
                 lamps.handleBlockEvents(core.priority().stages());
@@ -238,10 +250,15 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
             if (coldLoop != null || missions != null)
                 getServer().getPluginManager().registerEvents(blockAndWorldListeners.mealListener(), owner);
             if (coldLoop != null) getServer().getPluginManager().registerEvents(blockAndWorldListeners.coldQuitListener(), owner);
-            blockAndWorldListeners.handleBlockEvents(core.priority().stages());
-            blockAndWorldListeners.handleTerrainEvents(core.priority().stages());
-            blockAndWorldListeners.handleChangeEvents(core.priority().stages());
-            Throwable noEditEvents = editAware(CoreApi.has("blocks-edited-event"), () -> at.vystorm.winter.world.EditAware.register(owner, core, terrain));
+            // Folia: the snow and ice engine is off, so its block and world events are not followed either
+            if (!regionThreaded) {
+                blockAndWorldListeners.handleBlockEvents(core.priority().stages());
+                blockAndWorldListeners.handleTerrainEvents(core.priority().stages());
+                blockAndWorldListeners.handleChangeEvents(core.priority().stages());
+            } else core.tasks().unsupported(owner, TaskGroup.ServerFeature.MAIN_THREAD, "Winter snow, ice and frost on the ground");
+            if (crops != null) core.priority().stages().handle(owner, org.bukkit.event.block.BlockGrowEvent.class,
+                    Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage.ADJUST, (org.bukkit.event.block.BlockGrowEvent e) -> { if (!failed) crops.grow(e); });
+            Throwable noEditEvents = regionThreaded ? null : editAware(CoreApi.has("blocks-edited-event"), () -> at.vystorm.winter.world.EditAware.register(owner, core, terrain));
             if (noEditEvents != null) getLogger().warning("Bulk edits of other plugins are not followed: " + noEditEvents);
             getServer().getPluginManager().registerEvents(calendar, owner);
             if (hubMode.allows("sledding")) {
@@ -267,7 +284,7 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
             rankingsReady = hubMode.allows("rankings");
             if (rankingsReady) applyRankings();
             core.command().register(owner, lang, commandSpec(this));
-            for (World world : getServer().getWorlds()) for (Chunk chunk : world.getLoadedChunks()) terrain.load(chunk);
+            if (!regionThreaded) for (World world : getServer().getWorlds()) for (Chunk chunk : world.getLoadedChunks()) terrain.load(chunk);
             tasks = core.tasks().of(owner, "WinterIsComing");
             startTasks();
             getLogger().info("WinterIsComing ready: " + season.phase() + ", tracked positions in loaded chunks=" + journal.size()
@@ -279,7 +296,7 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
     }
     private void startTasks() {
         tasks.timer(1, 1, () -> {
-            if (!failed) terrain.cycle();
+            if (!failed && !regionThreaded) terrain.cycle();
             // Permanent blizzard zones (1.32.0) on the same timer, every PERIOD_TICKS ticks
             if (!failed && blizzardEffects != null && ++blizzardTicks % at.vystorm.winter.world.BlizzardEffects.PERIOD_TICKS == 0
                     && on(WinterSwitches.Feature.BLIZZARD_ZONES)) blizzardEffects.tick();
@@ -289,6 +306,7 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
         if (frostbites != null && at.vystorm.winter.world.Frostbites.available())
             tasks.timer(11, at.vystorm.winter.world.Frostbites.PERIOD_TICKS, () -> { if (!failed) frostbites.tick(); });
         if (building != null) tasks.timer(3, 20, this::tickBuilding);
+        if (aurora != null) tasks.timer(13, at.vystorm.winter.world.Aurora.PERIOD_TICKS, () -> { if (!failed) aurora.tick(); });
         tasks.timer(1, 20, () -> {
             if (!failed) {
                 refresh();
@@ -300,7 +318,8 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
             }
         });
         tasks.timer(9, at.vystorm.winter.world.Snowfall.PERIOD_TICKS, () -> {
-            if (!failed) snowfall.tick(Bukkit.getOnlinePlayers());
+            // Folia: each player's flakes on his own thread (at once on Paper)
+            if (!failed) for (Player player : Bukkit.getOnlinePlayers()) PlayerThreads.run(this, player, () -> snowfall.tick(List.of(player)));
         });
         if (snowball != null) tasks.timer(600, 600, () -> snowball.save());
         if (legacyJournal != null) tasks.timer(1200, 1200, legacyJournal::saveLater);
@@ -311,11 +330,20 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
     public WinterSettings settings() {
         return settings;
     }
+    /** Core task group of the plugin (null before start and in tests that mock the plugin). */
+    public TaskGroup tasks() { return tasks; }
+    /**
+     * True on Folia (1.36.0): snow, ice and frost on the ground, winter lamps, snow-free building areas and frostbites stay
+     * off there (they change blocks all over the world from one timer); weather, storms, cold, snowfall, northern
+     * lights, menus and the other player features run on each player's own thread.
+     */
+    public boolean regionThreaded() { return regionThreaded; }
     /** Settings of the Minecraft 26.4 features (1.34.0). */
     public at.vystorm.winter.world.DeepFreeze.Settings deepFreeze() {
         return deepFreeze;
     }
     /** Frostbites; null in hub mode without spawns. */
+    public at.vystorm.winter.world.WinterCrops crops() { return crops; }
     public at.vystorm.winter.world.Frostbites frostbites() {
         return frostbites;
     }
@@ -851,7 +879,8 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
         ZonedDateTime midnight = LocalDate.of(now.getYear() + (now.getMonthValue() == 12 ? 1 : 0), 1, 1).atStartOfDay(settings.zone());
         long remaining = Duration.between(now.withNano(0), midnight).getSeconds();
         if (countdownShown(remaining, now.getMonthValue(), on(WinterSwitches.Feature.COUNTDOWN)))
-            for (Player player : Bukkit.getOnlinePlayers()) if (settings.includes(player.getWorld())) lang.actionBar(player, "countdown", "seconds", remaining);
+            for (Player player : Bukkit.getOnlinePlayers()) if (settings.includes(player.getWorld()))
+                PlayerThreads.run(this, player, () -> lang.actionBar(player, "countdown", "seconds", remaining));
         boolean celebrate = false;
         if (HolidayRules.crossedNewYear(previous, now)) {
             try {
@@ -862,17 +891,21 @@ public final class WinterPlugin implements WinterBootstrap.Mode {
             }
         }
         if (celebrate) {
-            for (Player player : Bukkit.getOnlinePlayers()) if (settings.includes(player.getWorld())) {
+            for (Player player : Bukkit.getOnlinePlayers()) if (settings.includes(player.getWorld())) PlayerThreads.run(this, player, () -> {
                 // Fireworks and a sound are the cue; the chat line only with event-chat.enabled.
                 if (eventChat()) lang.send(player, "new-year"); else lang.actionBar(player, "new-year");
                 try { player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_FIREWORK_ROCKET_TWINKLE, 0.8F, 1.0F); } catch (RuntimeException | LinkageError noSound) { /* optional cue */ }
-            }
+            });
             if (settings.fireworks()) for (World world : Bukkit.getWorlds()) if (settings.includes(world)) {
                 Location at = world.getSpawnLocation().add(0, 12, 0);
-                if (world.isChunkLoaded(at.getBlockX()>>4, at.getBlockZ()>>4)) {
-                    world.spawnParticle(Particle.FIREWORK, at, 160, 6, 5, 6, 0.12);
-                    world.playSound(at, Sound.ENTITY_FIREWORK_ROCKET_TWINKLE, 2, 1);
-                }
+                // Folia: the spawn area's own thread draws them (at once on Paper)
+                Runnable show = () -> {
+                    if (world.isChunkLoaded(at.getBlockX()>>4, at.getBlockZ()>>4)) {
+                        world.spawnParticle(Particle.FIREWORK, at, 160, 6, 5, 6, 0.12);
+                        world.playSound(at, Sound.ENTITY_FIREWORK_ROCKET_TWINKLE, 2, 1);
+                    }
+                };
+                if (tasks == null || !regionThreaded) show.run(); else tasks.region(at, show);
             }
         }
     }

@@ -613,6 +613,31 @@
         ]
       },
       {
+        "id": "crops",
+        "label": {
+          "en": "Winter crops",
+          "de": "Winterfelder",
+          "fr": "Cultures d’hiver",
+          "it": "Colture invernali",
+          "pt_br": "Plantações de inverno",
+          "ru": "Зимние посевы",
+          "zh_cn": "冬季作物"
+        },
+        "description": {
+          "en": "Field crops under the open sky grow slower in winter (half as fast at the peak); greenhouses and bone meal work as usual.",
+          "de": "Feldfrüchte unter freiem Himmel wachsen im Winter langsamer (auf dem Höhepunkt halb so schnell); Gewächshäuser und Knochenmehl wirken wie gewohnt.",
+          "fr": "Les cultures à ciel ouvert poussent plus lentement en hiver (deux fois moins vite au plus fort) ; serres et poudre d’os fonctionnent comme d’habitude.",
+          "it": "Le colture a cielo aperto crescono più lentamente in inverno (a metà velocità nel pieno); serre e farina d’ossa funzionano come sempre.",
+          "pt_br": "Plantações a céu aberto crescem mais devagar no inverno (metade da velocidade no auge); estufas e farinha de osso funcionam como sempre.",
+          "ru": "Посевы под открытым небом зимой растут медленнее (в разгар зимы вдвое); теплицы и костная мука работают как обычно.",
+          "zh_cn": "露天农作物在冬季生长更慢（隆冬时减半）；温室和骨粉照常有效。"
+        },
+        "recommended": true,
+        "switches": [
+          "crops.enabled"
+        ]
+      },
+      {
         "id": "mobs",
         "label": {
           "en": "Winter mobs",
