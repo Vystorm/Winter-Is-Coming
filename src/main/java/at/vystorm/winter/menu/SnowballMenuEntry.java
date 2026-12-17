@@ -1,4 +1,6 @@
-package at.vystorm.winter;
+package at.vystorm.winter.menu;
+
+import at.vystorm.winter.*;
 
 import Vystorm.vystorm_core.playermenu.PlayerMenu;
 import Vystorm.vystorm_core.playermenu.PlayerMenuInterface;
@@ -6,10 +8,11 @@ import Vystorm.vystorm_core.playermenu.PlayerMenuEntry;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
-/** "Snowball duel" in Core's player menu. */
-final class SnowballMenuEntry {
+/** "Snowball duel" in Core's player menu. Internal, not API. */
+public final class SnowballMenuEntry {
     private SnowballMenuEntry() {}
-    static void register(WinterPlugin plugin,PlayerMenuInterface playerMenu,SnowballFight fight){
+    /** Internal, not API. */
+    public static void register(WinterPlugin plugin,PlayerMenuInterface playerMenu,SnowballFight fight){
         var lang=plugin.lang();
         playerMenu.register(plugin.owner(),PlayerMenuEntry.builder("snowball-duel")
                 .priority(60)

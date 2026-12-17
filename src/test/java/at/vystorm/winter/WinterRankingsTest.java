@@ -46,7 +46,7 @@ class WinterRankingsTest {
     }
 
     private static Throwable declare(PlaceholderTesting placeholders, boolean coreHasRankings, boolean hits, boolean wins, Supplier<List<SnowballScores.Row>> rows) {
-        return WinterPlugin.rankings(coreHasRankings, WINTER, placeholders::placeholders, hits, wins, rows, key -> "ref:" + key);
+        return WinterCoreLinks.rankings(coreHasRankings, WINTER, placeholders::placeholders, hits, wins, rows, key -> "ref:" + key);
     }
 
     @Test void givenAStoredLeaderboard_whenDeclared_thenBothRankingsListTheOfflinePlayersInOrder() {
@@ -129,10 +129,10 @@ class WinterRankingsTest {
 
     @Test void givenACoreWithoutRankings_whenApplied_thenNothingIsDeclaredAndNothingThrows() {
         PlaceholderTesting placeholders = PlaceholderTesting.detached();
-        assertNull(WinterPlugin.rankings(false, WINTER, () -> { throw new AssertionError("an older Core must not be asked"); },
+        assertNull(WinterCoreLinks.rankings(false, WINTER, () -> { throw new AssertionError("an older Core must not be asked"); },
                 true, true, List::of, key -> key));
         assertTrue(placeholders.rankings().isEmpty());
-        assertInstanceOf(NoClassDefFoundError.class, WinterPlugin.rankings(true, WINTER, () -> { throw new NoClassDefFoundError("RankingInfo"); },
+        assertInstanceOf(NoClassDefFoundError.class, WinterCoreLinks.rankings(true, WINTER, () -> { throw new NoClassDefFoundError("RankingInfo"); },
                 true, true, List::of, key -> key));
         PlaceholderTesting taken = PlaceholderTesting.detached();
         taken.register(PlaceholderTesting.plugin("SomeoneElse"), "winter");

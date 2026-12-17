@@ -1,5 +1,7 @@
 package at.vystorm.winter;
 
+import at.vystorm.winter.menu.*;
+
 import at.vystorm.winter.storage.MissionStore;
 import java.util.*;
 import org.bukkit.Bukkit;
@@ -52,7 +54,8 @@ public final class CommunityMissions implements Listener {
         this.plugin = plugin; this.store = store; this.settings = settings;
     }
     void configure(Settings value) { settings = value; }
-    boolean active(Player player) {
+    /** Internal, not API. */
+    public boolean active(Player player) {
         return settings.enabled() && !plugin.faulted() && plugin.state().data().manualDate == null
                 && !plugin.state().data().thaw && player.hasPermission("winter.missions") && plugin.controls(player.getWorld());
     }
@@ -106,8 +109,8 @@ public final class CommunityMissions implements Listener {
         credit(player);
         plugin.lang().send(player,"missions-claim");
     }
-    /** The rows of {@link #show} for the player panel; null when the player may not see the missions (1.28.0). */
-    List<WinterPlayerPanel.Mission> rows(Player player) {
+    /** The rows of {@link #show} for the player panel; null when the player may not see the missions (1.28.0). Internal, not API. */
+    public List<WinterPlayerPanel.Mission> rows(Player player) {
         if (!settings.enabled() || !player.hasPermission("winter.missions")) return null;
         List<WinterPlayerPanel.Mission> rows = new ArrayList<>();
         for (Definition definition : settings.goals()) {

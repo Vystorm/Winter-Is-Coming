@@ -1,4 +1,6 @@
-package at.vystorm.winter;
+package at.vystorm.winter.menu;
+
+import at.vystorm.winter.*;
 
 import Vystorm.vystorm_core.panel.Panel;
 import Vystorm.vystorm_core.panel.PanelContext;
@@ -25,7 +27,8 @@ final class WinterAdminPanel {
         var areas = building.areas();
         return new Building(areas.counted(), areas.settings().maxAreas(), areas.halos());
     }
-    interface Actions {
+    /** Internal, not API. */
+    public interface Actions {
         Result check(Player player);
         Result run(Player player, String action);
         Result thaw(Player player, String worlds);

@@ -1,6 +1,7 @@
-package at.vystorm.winter;
+package at.vystorm.winter.menu;
 
-import Vystorm.vystorm_core.compat.InventoryCompat;
+import at.vystorm.winter.*;
+
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core.CoreApi;
 import Vystorm.vystorm_core._uiMethods.autoGui.GuiCallbacks;
@@ -26,14 +27,16 @@ import org.bukkit.inventory.ItemStack;
  * ({@link WinterPlayerPanel}) where it can be shown, else this 27-slot chest with the same parts. The duel challenge
  * uses Core's player picker when Core has it ({@code player-picker}, 0.71.0, through {@link WinterPicks}), else a typed
  * name. Every button runs the same code as its command.
+ * Internal, not API.
  */
-final class WinterPlayerMenu {
+public final class WinterPlayerMenu {
     static final int SLOT_STATUS = 4, SLOT_WARMTH = 10, SLOT_SNOWFALL = 12, SLOT_MISSIONS = 14, SLOT_CLAIM = 16, SLOT_DUEL = 22, SLOT_BUILD = 20;
     private final WinterPlugin plugin;
     private final API core;
     private Predicate<Player> panelOpener = player -> false;
 
-    WinterPlayerMenu(WinterPlugin plugin, API core) {
+    /** Internal, not API. */
+    public WinterPlayerMenu(WinterPlugin plugin, API core) {
         this.plugin = plugin;
         this.core = core;
     }
@@ -41,7 +44,7 @@ final class WinterPlayerMenu {
     void panelOpener(Predicate<Player> opener) { panelOpener = opener; }
 
     /** Core main menu entry; {@code /winter} works without it. */
-    void register() {
+    public void register() {
         try {
             var lang = plugin.lang();
             core.gui().registerMenu(plugin.owner(), "winter", lang.ref("player-panel-title"), Material.SNOWBALL,
@@ -53,7 +56,7 @@ final class WinterPlayerMenu {
     }
 
     /** {@code /winter} for players: the panel, else the chest. */
-    void open(Player player) {
+    public void open(Player player) {
         if (panelOpener.test(player)) return;
         openChest(player);
     }
@@ -62,18 +65,21 @@ final class WinterPlayerMenu {
         try { return CoreApi.has("player-picker"); } catch (LinkageError olderCore) { return false; }
     }
 
-    enum Link {
+    /** Internal, not API. */
+    public enum Link {
         WARMTH(10, Material.CAMPFIRE, "menu-warmth"), MISSIONS(14, Material.BOOK, "player-panel-missions"),
         STORM(11, Material.PACKED_ICE, "menu-storm"), SCORES(13, Material.SNOWBALL, "menu-scores"),
         SURRENDER(15, Material.WHITE_BANNER, "menu-surrender"), CALENDAR(17, Material.CHEST, "calendar-menu"),
         SLEDS(21, Material.OAK_BOAT, "menu-sled-runs");
-        final int slot;
+        /** Internal, not API. */
+        public final int slot;
         final Material icon;
         final String key;
         Link(int slot, Material icon, String key) { this.slot = slot; this.icon = icon; this.key = key; }
     }
 
-    boolean available(Player p, Link link) {
+    /** Internal, not API. */
+    public boolean available(Player p, Link link) {
         if (plugin.faulted()) return false;
         return switch (link) {
             case WARMTH -> plugin.coldLoop() != null && plugin.cold().enabled();
@@ -92,7 +98,8 @@ final class WinterPlayerMenu {
         return plugin.lang().plain(player, outlook.key(), outlook.args());
     }
 
-    void follow(Player p, Link link) {
+    /** Internal, not API. */
+    public void follow(Player p, Link link) {
         if (!available(p, link)) return;
         switch (link) {
             case WARMTH -> plugin.commandWarmth(p);
@@ -207,10 +214,10 @@ final class WinterPlayerMenu {
         holder[0] = core.gui().createInventory(plugin.owner(), null, player.getUniqueId(), 27, lang.text(player, "player-panel-title"), new GuiCallbacks() {
             @Override public void click(InventoryClickEvent event) {
                 event.setCancelled(true);
-                if (event.getClickedInventory() != InventoryCompat.top(event.getView())) return;
+                if (event.getClickedInventory() != core.compat().inventory().top(event.getView())) return;
                 int slot = event.getRawSlot();
                 PlayerThreads.next(plugin, player, () -> {
-                    if (player.isOnline() && holder[0].equals(InventoryCompat.top(player.getOpenInventory()))) chestAction(player, slot, pickDuel);
+                    if (player.isOnline() && holder[0].equals(core.compat().inventory().top(player.getOpenInventory()))) chestAction(player, slot, pickDuel);
                 });
             }
         });
@@ -230,8 +237,8 @@ final class WinterPlayerMenu {
         player.openInventory(holder[0]);
     }
 
-    /** One chest button; package-private for tests. */
-    void chestAction(Player player, int slot, Consumer<Player> pickDuel) {
+    /** One chest button; package-private for tests. Internal, not API. */
+    public void chestAction(Player player, int slot, Consumer<Player> pickDuel) {
         WinterPlayerPanel.Actions actions = actions();
         switch (slot) {
             case SLOT_SNOWFALL -> {

@@ -1,4 +1,6 @@
-package at.vystorm.winter;
+package at.vystorm.winter.menu;
+
+import at.vystorm.winter.*;
 
 import Vystorm.vystorm_core.panel.PanelOpenResult;
 import Vystorm.vystorm_core.API;
@@ -13,11 +15,12 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-/** Core panels for the calendar and the admin menu; the chest menus stay as fallback. */
-final class WinterPanels {
+/** Core panels for the calendar and the admin menu; the chest menus stay as fallback. Internal, not API. */
+public final class WinterPanels {
     private WinterPanels() {}
 
-    static void register(WinterPlugin plugin, API core, CalendarMenu calendar, WinterAdminMenu admin, WinterPlayerMenu player) {
+    /** Internal, not API. */
+    public static void register(WinterPlugin plugin, API core, CalendarMenu calendar, WinterAdminMenu admin, WinterPlayerMenu player) {
         Panels panels = core.gui().panels().of(plugin.owner());
         PlatformCompatInterface platform = core.compat().platform();
         WinterPlayerPanel.Actions playerActions = player.actions();
@@ -55,8 +58,8 @@ final class WinterPanels {
         try { return Vystorm.vystorm_core.CoreApi.has("panel-fallback-context"); } catch (LinkageError olderCore) { return false; }
     }
 
-    /** admin-menu.enabled (1.24.0); a plugin without switches read yet counts as on. */
-    static boolean adminMenuOn(WinterPlugin plugin) {
+    /** admin-menu.enabled (1.24.0); a plugin without switches read yet counts as on. Internal, not API. */
+    public static boolean adminMenuOn(WinterPlugin plugin) {
         WinterSwitches switches = plugin.switches();
         return switches == null || switches.on(WinterSwitches.Feature.ADMIN_MENU);
     }
@@ -108,7 +111,8 @@ final class WinterPanels {
         };
     }
 
-    static WinterAdminPanel.Actions adminActions(WinterPlugin plugin, ConfigEditorInterface config, WinterAdminMenu menu) {
+    /** Internal, not API. */
+    public static WinterAdminPanel.Actions adminActions(WinterPlugin plugin, ConfigEditorInterface config, WinterAdminMenu menu) {
         return new WinterAdminPanel.Actions() {
             public Result check(Player player) {
                 Result allowed = WinterPanels.check(plugin, player, WinterAdminMenu.PERMISSION, "denied");

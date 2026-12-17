@@ -1,4 +1,6 @@
-package at.vystorm.winter;
+package at.vystorm.winter.menu;
+
+import at.vystorm.winter.*;
 
 import Vystorm.vystorm_core.panel.Panel;
 import Vystorm.vystorm_core.panel.PanelAction;
@@ -15,15 +17,16 @@ import org.bukkit.entity.Player;
  * The player panel "Winter" behind a plain {@code /winter} (1.28.0): season and warmth status, the own falling-snow
  * switch, the community missions with the claim button and a snowball duel challenge. Rendered from a snapshot; every
  * action re-checks the live state and runs the same code as its command.
+ * Internal, not API.
  */
-final class WinterPlayerPanel {
+public final class WinterPlayerPanel {
     static final String NAME = "winter";
 
     /**
      * One community mission row. {@code id} is the config id (used for the panel element id); {@code name} and
      * {@code objective} are already in the player's language and may contain spaces or any script.
      */
-    record Mission(String id, String name, String objective, int progress, int goal) {}
+    public record Mission(String id, String name, String objective, int progress, int goal) {}
 
     /**
      * What the panel shows. {@code snowfall} is null when the falling snow is off on the server or the player may not
@@ -45,7 +48,7 @@ final class WinterPlayerPanel {
      * The snow-free building switch (1.28.0): on, the radius, and while off the minutes the spot stays snow-free (0 =
      * no area). Null in {@link Overview} when it is not offered.
      */
-    record Build(boolean on, int radius, long minutesLeft) {
+    public record Build(boolean on, int radius, long minutesLeft) {
         String text(PanelContext ctx) {
             if (on) return ctx.text("player-panel-build-on-text", "radius", radius);
             if (minutesLeft > 0) return ctx.text("player-panel-build-after-text", "minutes", minutesLeft);
@@ -53,7 +56,8 @@ final class WinterPlayerPanel {
         }
     }
 
-    interface Actions {
+    /** Internal, not API. */
+    public interface Actions {
         Result snowfall(Player player, boolean on);
         /** The snow-free building switch. */
         Result build(Player player, boolean on);

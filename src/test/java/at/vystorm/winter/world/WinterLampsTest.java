@@ -98,11 +98,11 @@ class WinterLampsTest {
         assertEquals(0, new LampStore(dir.resolve("lamps.json"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT).size());
     }
     @Test void snowCoversSmallPlantsButNotTallOnes() {
-        assertTrue(WinterTerrain.smallPlant(Material.SHORT_GRASS));
-        assertTrue(WinterTerrain.smallPlant(Material.POPPY));
-        assertFalse(WinterTerrain.smallPlant(Material.TALL_GRASS));
-        assertFalse(WinterTerrain.smallPlant(Material.ROSE_BUSH));
-        assertFalse(WinterTerrain.smallPlant(Material.WHEAT));
+        assertTrue(TerrainCover.smallPlant(Material.SHORT_GRASS));
+        assertTrue(TerrainCover.smallPlant(Material.POPPY));
+        assertFalse(TerrainCover.smallPlant(Material.TALL_GRASS));
+        assertFalse(TerrainCover.smallPlant(Material.ROSE_BUSH));
+        assertFalse(TerrainCover.smallPlant(Material.WHEAT));
     }
     @Test void deniedLampSkipsColourPacketsAndKeepsRegistration() {
         WinterPlugin plugin = mock(WinterPlugin.class);

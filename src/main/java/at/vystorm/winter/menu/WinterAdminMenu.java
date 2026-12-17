@@ -1,6 +1,7 @@
-package at.vystorm.winter;
+package at.vystorm.winter.menu;
 
-import Vystorm.vystorm_core.compat.InventoryCompat;
+import at.vystorm.winter.*;
+
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core._uiMethods.autoGui.GuiCallbacks;
 import java.util.HashMap;
@@ -13,12 +14,13 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-/** Winter administration with a panel opener and the original chest fallback. */
-final class WinterAdminMenu {
+/** Winter administration with a panel opener and the original chest fallback. Internal, not API. */
+public final class WinterAdminMenu {
     static final String PERMISSION = "winter.admin";
     private final WinterPlugin plugin;
     private final API core;
-    WinterAdminMenu(WinterPlugin plugin, API core) {
+    /** Internal, not API. */
+    public WinterAdminMenu(WinterPlugin plugin, API core) {
         this.plugin = plugin;
         this.core = core;
     }
@@ -27,7 +29,8 @@ final class WinterAdminMenu {
         panelOpener = opener;
     }
 
-    void open(Player player) {
+    /** Internal, not API. */
+    public void open(Player player) {
         if (!player.hasPermission(PERMISSION)) {
             plugin.lang().send(player, "denied");
             return;
@@ -49,7 +52,7 @@ final class WinterAdminMenu {
                 Consumer<Player> action = actions.get(event.getRawSlot());
                 if (action != null) PlayerThreads.next(plugin, player, () -> {
                     if (player.isOnline() && player.hasPermission(PERMISSION) && WinterPanels.adminMenuOn(plugin)
-                            && holder[0].equals(InventoryCompat.top(player.getOpenInventory()))) action.accept(player);
+                            && holder[0].equals(core.compat().inventory().top(player.getOpenInventory()))) action.accept(player);
                 });
             }
         });

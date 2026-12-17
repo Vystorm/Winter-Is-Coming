@@ -1,3 +1,8 @@
+## 1.36.1 — 2026-12-17
+
+- Inside: the code is split into smaller parts by feature, the way Vystorm Core is. Commands, permissions, configs and saved data stay exactly the same.
+- Requires Vystorm Core 0.88.0 or newer.
+
 ## 1.36.0 — 2026-12-16
 
 - Runs on Folia: weather, storms, cold, snowfall, northern lights, blizzard zones, the advent calendar, community missions, snowball duels, sledding and all menus work on the thread of each player. Not on Folia (one console line each says so): snow, ice and frost on the ground, winter lamps and snow-free building areas, because they change blocks all over the world from one timer; Frostbites (Minecraft 26.4) stay off there too. Paper, Purpur and Spigot keep every feature as before.

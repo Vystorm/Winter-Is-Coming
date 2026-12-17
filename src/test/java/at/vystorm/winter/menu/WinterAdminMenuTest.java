@@ -1,4 +1,7 @@
-package at.vystorm.winter;
+package at.vystorm.winter.menu;
+
+import at.vystorm.winter.*;
+
 
 import static org.junit.jupiter.api.Assertions.*;
 

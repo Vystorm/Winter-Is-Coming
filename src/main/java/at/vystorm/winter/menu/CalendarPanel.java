@@ -1,4 +1,6 @@
-package at.vystorm.winter;
+package at.vystorm.winter.menu;
+
+import at.vystorm.winter.*;
 
 import Vystorm.vystorm_core.panel.Panel;
 import Vystorm.vystorm_core.panel.PanelContext;
@@ -33,7 +35,8 @@ final class CalendarPanel {
     }
     record Overview(LocalDate date, List<Row> rows, int opened, int waiting, int pending,
                     boolean preview, String selected) {}
-    interface Actions {
+    /** Internal, not API. */
+    public interface Actions {
         Result check(Player player);
         Result openDoor(Player player, int day);
         Result openAll(Player player);

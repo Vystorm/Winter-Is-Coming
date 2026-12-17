@@ -1,6 +1,7 @@
-package at.vystorm.winter;
+package at.vystorm.winter.menu;
 
-import Vystorm.vystorm_core.compat.InventoryCompat;
+import at.vystorm.winter.*;
+
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core._uiMethods.autoGui.GuiCallbacks;
 import Vystorm.vystorm_core.compat.dialog.*;
@@ -13,13 +14,14 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-/** Inventory browsers shared by the commands, panels and chest menus. */
-final class WinterLists {
+/** Inventory browsers shared by the commands, panels and chest menus. Internal, not API. */
+public final class WinterLists {
     private static final int PAGE_SIZE = 18;
     private final WinterPlugin plugin;
     private final API core;
 
-    WinterLists(WinterPlugin plugin, API core) { this.plugin = plugin; this.core = core; }
+    /** Internal, not API. */
+    public WinterLists(WinterPlugin plugin, API core) { this.plugin = plugin; this.core = core; }
 
     private boolean allowed(Player player, boolean spots) {
         return plugin.isEnabled() && !plugin.faulted() && player.isOnline()
@@ -40,7 +42,7 @@ final class WinterLists {
                     event.setCancelled(true);
                     Runnable action = actions.get(event.getRawSlot());
                     if (action != null) PlayerThreads.next(plugin, player, () -> {
-                        if (allowed(player, spots) && inventory.equals(InventoryCompat.top(player.getOpenInventory()))) action.run();
+                        if (allowed(player, spots) && inventory.equals(core.compat().inventory().top(player.getOpenInventory()))) action.run();
                     });
                 }
             });
@@ -52,10 +54,12 @@ final class WinterLists {
         void show() { player.openInventory(inventory); }
     }
 
-    void sleds(Player player, int page) { browse(player, page, false); }
+    /** Internal, not API. */
+    public void sleds(Player player, int page) { browse(player, page, false); }
     void spots(Player player, int page) { browse(player, page, true); }
 
-    static int lastPage(int size) { return Math.max(0, size - 1) / PAGE_SIZE; }
+    /** Internal, not API. */
+    public static int lastPage(int size) { return Math.max(0, size - 1) / PAGE_SIZE; }
 
     private void browse(Player player, int requested, boolean spots) {
         if (!allowed(player, spots)) return;

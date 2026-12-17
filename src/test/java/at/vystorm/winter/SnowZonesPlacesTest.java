@@ -54,7 +54,7 @@ class SnowZonesPlacesTest {
     @Test void givenABlizzardZone_whenAnnouncedAsCoreRegion_thenItOptsInToWintersSnow() {
         UUID world = UUID.randomUUID();
         var zone = new at.vystorm.winter.world.BlizzardZones.Zone(world, 10, 20, 14, -64, 320, at.vystorm.winter.world.BlizzardZones.Strength.LIGHT);
-        var region = WinterPlugin.blizzardRegion("storm", zone, "WinterIsComing", "winter");
+        var region = WinterLocalSeasons.blizzardRegion("storm", zone, "WinterIsComing", "winter");
         assertEquals(at.vystorm.winter.world.BlizzardZones.REGION_KIND, region.kind());
         assertEquals(java.util.Optional.of(true), region.flag("winter"));
         assertTrue(region.shape().contains(world, 10, 64, 33));

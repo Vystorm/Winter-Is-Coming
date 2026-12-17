@@ -1,4 +1,7 @@
-package at.vystorm.winter;
+package at.vystorm.winter.menu;
+
+import at.vystorm.winter.*;
+
 
 import Vystorm.vystorm_core.panel.PanelTesting;
 import com.google.gson.JsonObject;

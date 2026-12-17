@@ -1,6 +1,7 @@
-package at.vystorm.winter;
+package at.vystorm.winter.menu;
 
-import Vystorm.vystorm_core.compat.InventoryCompat;
+import at.vystorm.winter.*;
+
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core._uiMethods.autoGui.GuiCallbacks;
 import Vystorm.vystorm_core.compat.dialog.*;
@@ -27,14 +28,16 @@ import org.bukkit.inventory.ItemStack;
  * Season settings per world and per season spot, and the permanent blizzard zones (1.32.0): the commands
  * {@code /winter season} and {@code /winter blizzard} and their chest menus (reached from the admin menu and the spot
  * list). Every change applies at once, without a reload.
+ * Internal, not API.
  */
-final class SeasonMenus {
+public final class SeasonMenus {
     static final String PERMISSION = "winter.admin";
     private static final int PAGE_SIZE = 18;
     private final WinterPlugin plugin;
     private final API core;
 
-    SeasonMenus(WinterPlugin plugin, API core) { this.plugin = plugin; this.core = core; }
+    /** Internal, not API. */
+    public SeasonMenus(WinterPlugin plugin, API core) { this.plugin = plugin; this.core = core; }
 
     // ---- shared helpers -------------------------------------------------------------------------------------------
 
@@ -56,7 +59,7 @@ final class SeasonMenus {
                     Consumer<Integer> action = actions.get(event.getRawSlot());
                     int kind = event.isShiftClick() ? 0 : event.isRightClick() ? -1 : 1;
                     if (action != null) PlayerThreads.next(plugin, player, () -> {
-                        if (allowed(player) && inventory.equals(InventoryCompat.top(player.getOpenInventory()))) action.accept(kind);
+                        if (allowed(player) && inventory.equals(core.compat().inventory().top(player.getOpenInventory()))) action.accept(kind);
                     });
                 }
             });
@@ -103,8 +106,8 @@ final class SeasonMenus {
 
     // ---- /winter season ---------------------------------------------------------------------------------------------
 
-    /** {@code /winter season}: the season where the player stands and where it comes from. */
-    void here(CommandSender sender) {
+    /** {@code /winter season}: the season where the player stands and where it comes from. Internal, not API. */
+    public void here(CommandSender sender) {
         if (!(sender instanceof Player player)) { plugin.lang().send(sender, "sled.players-only"); return; }
         LocalSeasons locals = plugin.locals();
         if (locals == null) return;
@@ -117,7 +120,7 @@ final class SeasonMenus {
     }
 
     /** {@code /winter season world|spot NAME KEY VALUE}; VALUE {@code inherit} removes the place's own value. */
-    void set(CommandSender sender, String kind, String name, String keyText, String valueText) {
+    public void set(CommandSender sender, String kind, String name, String keyText, String valueText) {
         if (!allowed(sender)) { plugin.lang().send(sender, "denied"); return; }
         Optional<Key> key = Key.byPath(keyText);
         if (key.isEmpty()) {
@@ -192,8 +195,8 @@ final class SeasonMenus {
 
     // ---- season menus ------------------------------------------------------------------------------------------------
 
-    /** The loaded overworlds with their season now; a click opens the world's settings. */
-    void worlds(Player player) {
+    /** The loaded overworlds with their season now; a click opens the world's settings. Internal, not API. */
+    public void worlds(Player player) {
         if (!allowed(player) || plugin.locals() == null) return;
         var lang = plugin.lang();
         Page menu = new Page(player, lang.text(player, "menu-world-seasons"));
@@ -256,7 +259,8 @@ final class SeasonMenus {
         return plugin.off(sender, plugin.on(WinterSwitches.Feature.BLIZZARD_ZONES)) || plugin.blizzardStore() == null;
     }
 
-    void blizzard(CommandSender sender, String action, String name, String a, String b) {
+    /** Internal, not API. */
+    public void blizzard(CommandSender sender, String action, String name, String a, String b) {
         if (!allowed(sender)) { plugin.lang().send(sender, "denied"); return; }
         if (zonesOff(sender)) return;
         BlizzardZones zones = plugin.blizzardStore();
@@ -339,7 +343,8 @@ final class SeasonMenus {
 
     // ---- blizzard menus -----------------------------------------------------------------------------------------------
 
-    void zones(Player player, int requested) {
+    /** Internal, not API. */
+    public void zones(Player player, int requested) {
         if (!allowed(player) || zonesOff(player)) return;
         var lang = plugin.lang();
         var names = List.copyOf(plugin.blizzardStore().zones().keySet());

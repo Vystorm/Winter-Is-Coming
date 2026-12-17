@@ -1,6 +1,7 @@
-package at.vystorm.winter;
+package at.vystorm.winter.menu;
 
-import Vystorm.vystorm_core.compat.InventoryCompat;
+import at.vystorm.winter.*;
+
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core._uiMethods.autoGui.GuiCallbacks;
 import Vystorm.vystorm_core._uiMethods.menu.MenuCategory;
@@ -19,14 +20,16 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-/** Daily Advent calendar with a panel opener and the original chest fallback. */
-final class CalendarMenu implements Listener {
-    static final String PERMISSION = "winter.calendar";
+/** Daily Advent calendar with a panel opener and the original chest fallback. Internal, not API. */
+public final class CalendarMenu implements Listener {
+    /** Internal, not API. */
+    public static final String PERMISSION = "winter.calendar";
     private static final int INFO_SLOT = 49, GIFTS_SLOT = 53;
     private static final int[] LAYOUT = AdventCalendar.layout();
     private final WinterPlugin plugin;
     private final API core;
-    CalendarMenu(WinterPlugin plugin, API core) {
+    /** Internal, not API. */
+    public CalendarMenu(WinterPlugin plugin, API core) {
         this.plugin = plugin;
         this.core = core;
     }
@@ -36,7 +39,7 @@ final class CalendarMenu implements Listener {
     }
 
     /** Core main menu entry (November and December); /winter calendar works without it. */
-    void register() {
+    public void register() {
         try {
             var lang = plugin.lang();
             core.gui().registerMenu(plugin.owner(), "advent-calendar", lang.ref("calendar-menu"), Material.CHEST,
@@ -48,18 +51,19 @@ final class CalendarMenu implements Listener {
     }
 
     /** Real calendar date: administrative date previews never open real doors. */
-    LocalDate today() {
+    public LocalDate today() {
         return LocalDate.now(plugin.settings().zone());
     }
     /** The calendar follows the real date for everyone, admins included: a fixed admin date only changes the look. */
-    LocalDate today(Player player) {
+    public LocalDate today(Player player) {
         return today();
     }
     Set<Integer> opened(Player player, int year) {
         return plugin.calendarStore().opened(player.getUniqueId(), year);
     }
 
-    void open(Player player) {
+    /** Internal, not API. */
+    public void open(Player player) {
         if (!plugin.calendarSettings().enabled()) {
             plugin.lang().send(player, at.vystorm.winter.WinterSwitches.OFF_MESSAGE);
             return;
@@ -91,14 +95,14 @@ final class CalendarMenu implements Listener {
                         int slot = event.getRawSlot();
                         if (slot == 45 || slot == 52) {
                             PlayerThreads.next(plugin, player, () -> {
-                                if (!player.isOnline() || !holder[0].equals(InventoryCompat.top(player.getOpenInventory()))) return;
+                                if (!player.isOnline() || !holder[0].equals(core.compat().inventory().top(player.getOpenInventory()))) return;
                                 if (slot == 45) WinterPlayerMenu.hub(core, player); else player.closeInventory();
                             });
                             return;
                         }
                         if (slot == 48) {
                             PlayerThreads.next(plugin, player, () -> {
-                                if (player.isOnline() && holder[0].equals(InventoryCompat.top(player.getOpenInventory()))) {
+                                if (player.isOnline() && holder[0].equals(core.compat().inventory().top(player.getOpenInventory()))) {
                                     openAll(player);
                                     if (!plugin.faulted()) fill(holder[0], player);
                                 }
@@ -113,7 +117,7 @@ final class CalendarMenu implements Listener {
                         });
                         else if (slot == GIFTS_SLOT) PlayerThreads.next(plugin, player, () -> {
                             if (!player.isOnline()) return;
-                            if (!holder[0].equals(InventoryCompat.top(player.getOpenInventory()))) return;
+                            if (!holder[0].equals(core.compat().inventory().top(player.getOpenInventory()))) return;
                             if (!plugin.calendarSettings().enabled() || !player.hasPermission(PERMISSION)) return;
                             String feedback = plugin.claim(player);
                             if (!plugin.faulted()) fill(holder[0], player);
@@ -125,8 +129,8 @@ final class CalendarMenu implements Listener {
         player.openInventory(holder[0]);
     }
 
-    /** Door number in a menu slot, 0 for any other slot. */
-    static int dayAt(int slot) {
+    /** Door number in a menu slot, 0 for any other slot. Internal, not API. */
+    public static int dayAt(int slot) {
         for (int i = 0; i < LAYOUT.length; i++) if (LAYOUT[i] == slot) return i + 1;
         return 0;
     }
@@ -161,8 +165,8 @@ final class CalendarMenu implements Listener {
         inventory.setItem(GIFTS_SLOT, lang.lore(lang.name(new ItemStack(pending > 0 ? Material.CHEST_MINECART : Material.MINECART), player, "calendar-gifts", "pending", pending), player, "calendar-gifts-lore"));
     }
 
-    /** Credits the door's gift (stable ID, so it can never be doubled) and delivers it right away. */
-    void openDoor(Player player, int day) {
+    /** Credits the door's gift (stable ID, so it can never be doubled) and delivers it right away. Internal, not API. */
+    public void openDoor(Player player, int day) {
         if (!player.isOnline()) return;
         var lang = plugin.lang();
         var s = plugin.calendarSettings();
@@ -205,7 +209,8 @@ final class CalendarMenu implements Listener {
         if (plugin.missions() != null) plugin.missions().contribute(player, CommunityMissions.Objective.ADVENT_DOOR);
     }
 
-    void openAll(Player player) {
+    /** Internal, not API. */
+    public void openAll(Player player) {
         var settings = plugin.calendarSettings();
         if (!player.isOnline() || plugin.faulted() || !settings.enabled() || !player.hasPermission(PERMISSION)) return;
         LocalDate today = today(player);

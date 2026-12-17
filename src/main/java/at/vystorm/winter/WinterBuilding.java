@@ -1,5 +1,7 @@
 package at.vystorm.winter;
 
+import at.vystorm.winter.menu.*;
+
 import static at.vystorm.winter.WinterFlags.Key.BUILD_HALO;
 
 import Vystorm.vystorm_core.API;
@@ -20,14 +22,15 @@ import org.bukkit.entity.Player;
  * Snow-free building (1.28.0): the player's switch (Winter menu, {@code /winter build}), the halos around fresh blocks
  * and the snow kept under placed blocks. The bookkeeping is {@link BuildAreas}; the clearing runs in the terrain pass
  * ({@link at.vystorm.winter.world.WinterTerrain#clearCircle}). Server thread.
+ * Internal, not API.
  */
-final class WinterBuilding {
+public final class WinterBuilding {
     static final String PERMISSION = "winter.build", UNLIMITED = "winter.build.unlimited";
     /** A block placed or broken this many blocks below the column's top or higher counts as near the surface. */
     static final int SURFACE_DEPTH = 3;
 
     /** The answer of a switch: a language key and its placeholders, and whether the switch changed. */
-    record Answer(boolean changed, String key, Object... placeholders) {}
+    public record Answer(boolean changed, String key, Object... placeholders) {}
 
     private final WinterPlugin plugin;
     private final API core;
@@ -39,21 +42,23 @@ final class WinterBuilding {
         this.areas = areas;
     }
 
-    BuildAreas areas() { return areas; }
+    /** Internal, not API. */
+    public BuildAreas areas() { return areas; }
 
-    boolean enabled() { return plugin.runtimeConfig().getBoolean("build-mode.enabled", true); }
+    /** Internal, not API. */
+    public boolean enabled() { return plugin.runtimeConfig().getBoolean("build-mode.enabled", true); }
 
     /** The menu shows the switch: build mode on and the player may use it. */
-    boolean available(Player player) { return enabled() && player.hasPermission(PERMISSION); }
+    public boolean available(Player player) { return enabled() && player.hasPermission(PERMISSION); }
 
     /** {@code /winter build}: switches the player's area on, or off when it is on. */
-    Answer toggle(Player player) {
+    public Answer toggle(Player player) {
         var area = areas.area(player.getUniqueId());
         return set(player, area.isEmpty() || !area.get().on());
     }
 
-    /** Switches the player's area on (at his position, replacing an earlier one) or off. */
-    Answer set(Player player, boolean on) {
+    /** Switches the player's area on (at his position, replacing an earlier one) or off. Internal, not API. */
+    public Answer set(Player player, boolean on) {
         if (!enabled()) return new Answer(false, WinterSwitches.OFF_MESSAGE);
         UUID id = player.getUniqueId();
         if (!on) {
@@ -151,8 +156,8 @@ final class WinterBuilding {
 
     // ---- what the menu shows -------------------------------------------------------------------------------------------
 
-    /** The switch in the player menu; null when it is not offered to this player. */
-    WinterPlayerPanel.Build overview(Player player) {
+    /** The switch in the player menu; null when it is not offered to this player. Internal, not API. */
+    public WinterPlayerPanel.Build overview(Player player) {
         if (!available(player)) return null;
         var area = areas.area(player.getUniqueId());
         if (area.isEmpty()) return new WinterPlayerPanel.Build(false, areas.settings().radius(), 0);

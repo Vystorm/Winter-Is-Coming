@@ -10,11 +10,12 @@ import Vystorm.vystorm_core._uiMethods.autoGui.GuiInteface;
 import Vystorm.vystorm_core._uiMethods.settings.SettingsInterface;
 import Vystorm.vystorm_core.compat.CompatInterface;
 
-/** A Core hub for tests without a server: the parts the menus use delegate to Core's static code as before. */
-final class TestCore {
+/** A Core hub for tests without a server: the parts the menus use delegate to Core's static code as before. Internal, not API. */
+public final class TestCore {
     private TestCore() {}
 
-    static API api() {
+    /** Internal, not API. */
+    public static API api() {
         API api = mock(API.class);
         when(api.compat()).thenReturn(new CompatInterface() {});
         when(api.message()).thenReturn(mock(MessageInterface.class, CALLS_REAL_METHODS));

@@ -1,5 +1,7 @@
 package at.vystorm.winter;
 
+import at.vystorm.winter.menu.*;
+
 import static at.vystorm.winter.WinterFlags.Key.SNOWBALL_FIGHT;
 
 import Vystorm.vystorm_core.API;
@@ -21,9 +23,11 @@ import org.bukkit.inventory.ItemStack;
  * Snowball fights in winter worlds: hits on other players count for a seasonal leaderboard and chill the target a
  * little; two players can fight a timed duel (first to N hits). Hits are read from the damage event in Core's stage OBSERVE, so
  * PvP protection that cancels the hit also cancels the point.
+ * Internal, not API.
  */
-final class SnowballFight implements Listener, AutoCloseable {
-    static final String PERMISSION = "winter.snowball";
+public final class SnowballFight implements Listener, AutoCloseable {
+    /** Internal, not API. */
+    public static final String PERMISSION = "winter.snowball";
     private static final int TOP = 5;
     private final WinterPlugin plugin;
     private final SnowballScores scores;
@@ -35,18 +39,21 @@ final class SnowballFight implements Listener, AutoCloseable {
         this.scores = scores;
     }
 
-    SnowballScores scores() {
+    /** Internal, not API. */
+    public SnowballScores scores() {
         return scores;
     }
-    SnowballDuels duels() {
+    /** Internal, not API. */
+    public SnowballDuels duels() {
         return duels;
     }
-    int season() {
+    /** Internal, not API. */
+    public int season() {
         return plugin.season().seasonYear();
     }
 
     /** Whether snowball fights count for this player right now. */
-    boolean active(Player player) {
+    public boolean active(Player player) {
         return blocker(player) == null;
     }
 
@@ -146,8 +153,8 @@ final class SnowballFight implements Listener, AutoCloseable {
         plugin.getLogger().fine("Snowball duel " + first + " vs " + second + " ended: " + duel.end());
     }
 
-    /** Challenge (or accept the challenge of) another player; used by /winter duel, the chat button and the player menu. */
-    void challenge(Player from, Player to) { challenge(from, to, null); }
+    /** Challenge (or accept the challenge of) another player; used by /winter duel, the chat button and the player menu. Internal, not API. */
+    public void challenge(Player from, Player to) { challenge(from, to, null); }
 
     void invitations(Player player) {
         var prefs = core.settings().prefs();

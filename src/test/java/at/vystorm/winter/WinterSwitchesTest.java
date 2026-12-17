@@ -1,5 +1,7 @@
 package at.vystorm.winter;
 
+import at.vystorm.winter.menu.*;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -338,9 +340,9 @@ class WinterSwitchesTest {
     }
 
     @Test void givenCountdownOff_whenLastSecondsOfTheYear_thenNoCountdown() {
-        assertTrue(WinterPlugin.countdownShown(5, 12, true));
-        assertFalse(WinterPlugin.countdownShown(5, 12, false));
-        assertFalse(WinterPlugin.countdownShown(30, 12, true));
+        assertTrue(WinterTicks.countdownShown(5, 12, true));
+        assertFalse(WinterTicks.countdownShown(5, 12, false));
+        assertFalse(WinterTicks.countdownShown(30, 12, true));
         assertFalse(WinterSwitches.read(with("holidays.countdown.enabled", false)).on(Feature.COUNTDOWN));
     }
 
@@ -475,7 +477,7 @@ class WinterSwitchesTest {
         YamlConfiguration config = with("snowball-fight.enabled", false);
         config.set("sledding.enabled", false);
         WinterPlugin plugin = plugin(mock(Lang.class), WinterSwitches.read(config));
-        var spec = WinterPlugin.commandSpec(plugin);
+        var spec = WinterCommandTree.commandSpec(plugin);
         for (String name : List.of("duel", "surrender", "sled")) assertTrue(spec.children().get(name).visibleTo(null), name);
         assertFalse(spec.children().get("snowball").visibleTo(null), "snowball follows its own switch");
     }
@@ -571,7 +573,7 @@ class WinterSwitchesTest {
         for (Feature feature : List.of(Feature.ADMIN_MENU, Feature.DATE_TOOLS, Feature.SPOTS, Feature.SLED_RUNS, Feature.DUELS))
             config.set(feature.path(), false);
         WinterPlugin plugin = plugin(mock(Lang.class), WinterSwitches.read(config));
-        var spec = WinterPlugin.commandSpec(plugin);
+        var spec = WinterCommandTree.commandSpec(plugin);
         List<String> switched = List.of("admin", "preview", "setdate", "resume", "spot", "sled", "duel", "surrender", "storm");
         for (String name : switched) {
             assertFalse(spec.children().get(name).visibleTo(null), name);
@@ -588,15 +590,15 @@ class WinterSwitchesTest {
 
     @Test void givenReload_whenASwitchChanged_thenCommandListsAreRefreshedOnce() {
         var commands = mock(Vystorm.vystorm_core.commands.CoreCommandsInterface.class);
-        WinterPlugin.switchesReloaded(commands, WinterSwitches.DEFAULTS, WinterSwitches.read(defaults()));
+        WinterCommandTree.switchesReloaded(commands, WinterSwitches.DEFAULTS, WinterSwitches.read(defaults()));
         verify(commands, never()).refresh();
-        WinterPlugin.switchesReloaded(commands, WinterSwitches.DEFAULTS, WinterSwitches.without(Feature.DUELS));
+        WinterCommandTree.switchesReloaded(commands, WinterSwitches.DEFAULTS, WinterSwitches.without(Feature.DUELS));
         verify(commands, times(1)).refresh();
         verify(commands, never()).register(any(), any(), any());
     }
     @Test void midnightCountdownShowsOnlyTenThroughOne() {
-        for (int seconds = 1; seconds <= 10; seconds++) assertTrue(WinterPlugin.countdownShown(seconds,12,true));
-        assertFalse(WinterPlugin.countdownShown(0,12,true));
-        assertFalse(WinterPlugin.countdownShown(11,12,true));
+        for (int seconds = 1; seconds <= 10; seconds++) assertTrue(WinterTicks.countdownShown(seconds,12,true));
+        assertFalse(WinterTicks.countdownShown(0,12,true));
+        assertFalse(WinterTicks.countdownShown(11,12,true));
     }
 }

@@ -57,7 +57,7 @@ class WinterCommandsTest {
         Plugin owner = mock(Plugin.class);
         when(owner.isEnabled()).thenReturn(true);
         when(owner.getName()).thenReturn("WinterIsComing");
-        return CommandTesting.detached(owner, lang(), WinterPlugin.commandSpec(plugin));
+        return CommandTesting.detached(owner, lang(), WinterCommandTree.commandSpec(plugin));
     }
 
     private Player player(Locale locale, String... permissions) {
@@ -327,7 +327,7 @@ class WinterCommandsTest {
         assertEquals(en, commandKeys("de.yml"));
         assertEquals(en, commandKeys("zh_cn.yml"));
         List<String> paths = new ArrayList<>();
-        collect(WinterPlugin.commandSpec(null), paths);
+        collect(WinterCommandTree.commandSpec(null), paths);
         for (String file : List.of("en.yml", "de.yml", "zh_cn.yml")) {
             YamlConfiguration yaml = YamlConfiguration.loadConfiguration(new StringReader(read(file)));
             for (String path : paths) assertFalse(yaml.getString(path + ".description", "").isBlank(), file + ": " + path);

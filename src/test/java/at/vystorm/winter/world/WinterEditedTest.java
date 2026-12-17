@@ -447,11 +447,11 @@ class WinterEditedTest {
 
     @Test
     void withoutTheCapabilityNothingIsRegisteredAndAFailureIsReturned() {
-        assertNull(at.vystorm.winter.WinterPlugin.editAware(false, () -> fail("must not run without the capability")));
+        assertNull(at.vystorm.winter.WinterCoreLinks.editAware(false, () -> fail("must not run without the capability")));
         boolean[] ran = {false};
-        assertNull(at.vystorm.winter.WinterPlugin.editAware(true, () -> ran[0] = true));
+        assertNull(at.vystorm.winter.WinterCoreLinks.editAware(true, () -> ran[0] = true));
         assertTrue(ran[0]);
-        Throwable refused = at.vystorm.winter.WinterPlugin.editAware(true, () -> { throw new NoClassDefFoundError("Vystorm/vystorm_core/blocks/BlocksEditedEvent"); });
+        Throwable refused = at.vystorm.winter.WinterCoreLinks.editAware(true, () -> { throw new NoClassDefFoundError("Vystorm/vystorm_core/blocks/BlocksEditedEvent"); });
         assertInstanceOf(NoClassDefFoundError.class, refused);
     }
 }

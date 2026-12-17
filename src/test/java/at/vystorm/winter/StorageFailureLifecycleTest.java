@@ -60,10 +60,10 @@ class StorageFailureLifecycleTest {
         set(plugin,"settings",settings);set(plugin,"state",state);
         set(plugin,"previousClock",ZonedDateTime.parse("2026-12-31T23:59:59Z"));
         ZonedDateTime now=ZonedDateTime.parse("2027-01-01T00:00:00Z");
-        var celebration=WinterPlugin.class.getDeclaredMethod("celebration");celebration.setAccessible(true);
+        var celebration=WinterTicks.class.getDeclaredMethod("celebration");celebration.setAccessible(true);
         try(var clock=mockStatic(ZonedDateTime.class,CALLS_REAL_METHODS)) {
             clock.when(()->ZonedDateTime.now(ZoneOffset.UTC)).thenReturn(now);
-            assertDoesNotThrow(()->celebration.invoke(plugin));assertTrue(plugin.faulted());
+            assertDoesNotThrow(()->celebration.invoke(new WinterTicks(plugin)));assertTrue(plugin.faulted());
         }
     }
     private void set(WinterPlugin plugin,String name,Object value) throws Exception {
