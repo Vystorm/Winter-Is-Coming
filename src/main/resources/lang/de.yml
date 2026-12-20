@@ -50,7 +50,7 @@ season-name-winter: 'Winter'
 admin-title: 'Winter-Verwaltung'
 admin-status: '<aqua>Heute: {date}</aqua>'
 admin-status-lore: '<gray>{phase}, {strength}% Schneestärke, Modus {mode}</gray>'
-admin-auto: '<yellow>Echtem Kalender folgen</yellow>'
+admin-auto: "<yellow>Echter Kalender</yellow>"
 admin-auto-lore: '<gray>Zurück zum echten Datum</gray>'
 admin-winter: '<yellow>Jetzt Winter</yellow>'
 admin-winter-lore: '<gray>Springt zum Höhepunkt; so lässt sich auch der Adventskalender testen</gray>'
@@ -60,7 +60,7 @@ admin-thaw: '<yellow>Alles tauen</yellow>'
 admin-thaw-lore: '<gray>Winterschnee und -eis schmelzen</gray>'
 admin-settings: '<yellow>Alle Einstellungen</yellow>'
 admin-settings-lore: '<gray>Schneehöhe, Kälte, Kalender und mehr</gray>'
-admin-lamp: '<yellow>Lampe: Glas anschauen</yellow>'
+admin-lamp: "<yellow>Lampe markieren</yellow>"
 admin-lamp-lore: '<gray>Markiert den angeschauten Glasblock oder entfernt ihn</gray>'
 admin-date-question: 'Datum als JJJJ-MM-TT'
 lamp-disabled: '<yellow>Die Weihnachtslichter sind in der config.yml ausgeschaltet.</yellow>'
@@ -430,7 +430,7 @@ panel-door-ready: 'Bereit zum Öffnen'
 panel-door-opened: 'Geöffnet'
 panel-door-missed: 'Verpasst'
 panel-season: 'Jahreszeit'
-panel-phase: 'Winterphase'
+panel-phase: "Phase"
 panel-mode: 'Datumsmodus'
 panel-strength: 'Schneestärke: {value}%'
 panel-phase-off: 'Außerhalb des Winters'
@@ -696,6 +696,9 @@ menu-hub: "Zurück zum Hub"
 menu-close: "Schließen"
 menu-activities: "Aktivitäten"
 player-panel-status-tab: "Übersicht"
+admin-tab-snow: "Schnee"
+player-panel-cold: "Kälte"
+player-panel-protection: "Schutz"
 
 duel-expired: "Diese Einladung ist abgelaufen."
 

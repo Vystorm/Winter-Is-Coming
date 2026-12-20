@@ -1,3 +1,8 @@
+## 1.37.0 — 2026-12-20
+
+- Menus look cleaner. `/winter`: cold, stored warmth and equipment protection are three short rows instead of one long line; the subtitle and the heading that repeated the Missions tab are gone; the Activities tab no longer repeats the Warmth and Missions buttons when the menu already shows them.
+- `/winter admin`: Real calendar, Winter now and Next season sit side by side, the typed date below them, Thaw everything last. The snow speed and snowfall explanations moved into the fields' tooltips, the tab is now called "Snow", and Season spots appear only once (in Places when that tab is there). Shorter labels: "Phase" instead of "Winter phase", "Real calendar" and "Mark lamp" (with a tooltip that says what it does), so nothing is cut off in any language.
+
 ## 1.36.1 — 2026-12-17
 
 - Inside: the code is split into smaller parts by feature, the way Vystorm Core is. Commands, permissions, configs and saved data stay exactly the same.

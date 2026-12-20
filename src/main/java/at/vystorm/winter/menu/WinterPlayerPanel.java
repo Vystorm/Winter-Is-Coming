@@ -76,7 +76,11 @@ public final class WinterPlayerPanel {
                         .row(ctx.text("panel-phase"), ctx.text("panel-phase-" + o.phase().toLowerCase(Locale.ROOT)))
                         .row(ctx.text("player-panel-date"), o.date().toString()),
                 Ui.progress(o.strength(), 100).id("strength").label(ctx.text("panel-strength", "value", o.strength())));
-        if (o.coldOn()) status.child(Ui.text(ctx.text("warmth-overview", "cold", o.cold(), "seconds", o.warmth(), "protection", o.protection() * 25)).id("warmth"));
+        // 1.37.0: cold, stored warmth and equipment protection as short rows instead of one long line.
+        if (o.coldOn()) status.child(Ui.kv().id("warmth")
+                .row(ctx.text("player-panel-cold"), o.cold() + "%")
+                .row(ctx.text("menu-warmth"), o.warmth() + "s")
+                .row(ctx.text("player-panel-protection"), (o.protection() * 25) + "%"));
         if (o.snowfall() != null) status.child(Ui.toggle("snowfall", ctx.text("player-panel-snowfall")).value(o.snowfall())
                 .description(ctx.text("player-panel-snowfall-text")).onChange((a, on) -> {
                     Result result = actions.snowfall(a.player(), on);
@@ -90,12 +94,12 @@ public final class WinterPlayerPanel {
                     return result;
                 }));
 
-        Panel panel = Panel.page(ctx.text("player-panel-title")).subtitle(ctx.text("player-panel-subtitle"))
+        Panel panel = Panel.page(ctx.text("player-panel-title"))
                 .icon(Ui.item(Material.SNOWBALL)).size(Panel.Size.LARGE);
         var tabs = Ui.tabs("winter-tabs").tab("overview", ctx.text("player-panel-status-tab"), status);
 
         if (o.missions() != null) {
-            Ui.Box missions = Ui.col().id("missions").gap(4).child(Ui.heading(ctx.text("player-panel-missions")).level(2));
+            Ui.Box missions = Ui.col().id("missions").gap(4);
             for (Mission m : o.missions())
                 missions.child(Ui.progress(m.progress(), m.goal()).id("mission-" + m.id())
                         .label(ctx.text("missions-row", "mission", m.name(), "objective", m.objective(),
@@ -120,6 +124,9 @@ public final class WinterPlayerPanel {
         Ui.Box links = Ui.row().wrap().gap(4);
         for (var link : WinterPlayerMenu.Link.values()) {
             if (!menu.available(ctx.player(), link)) continue;
+            // 1.37.0: no link that only repeats what the panel already shows (warmth rows, missions tab).
+            if (link == WinterPlayerMenu.Link.WARMTH && o.coldOn()) continue;
+            if (link == WinterPlayerMenu.Link.MISSIONS && o.missions() != null) continue;
             if (link == WinterPlayerMenu.Link.STORM) activities.child(Ui.text(menu.outlook(ctx.player())));
             links.child(Ui.button(link.name().toLowerCase(Locale.ROOT) + "-action")
                     .label(ctx.text(link.key)).icon(Ui.item(link.icon)).onClick(a -> {

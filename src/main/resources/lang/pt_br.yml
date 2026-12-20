@@ -52,7 +52,7 @@ season-name-winter: 'inverno'
 admin-title: 'Gerenciar inverno'
 admin-status: '<aqua>Hoje: {date}</aqua>'
 admin-status-lore: '<gray>{phase}, neve {strength}%, modo {mode}</gray>'
-admin-auto: '<yellow>Seguir o calendário real</yellow>'
+admin-auto: "<yellow>Calendário real</yellow>"
 admin-auto-lore: '<gray>Voltar à data real</gray>'
 admin-winter: '<yellow>Inverno agora</yellow>'
 admin-winter-lore: '<gray>Vai ao auge; também permite testar o calendário do Advento</gray>'
@@ -62,7 +62,7 @@ admin-thaw: '<yellow>Derreter tudo</yellow>'
 admin-thaw-lore: '<gray>Neve e gelo do inverno derretem</gray>'
 admin-settings: '<yellow>Todas as configurações</yellow>'
 admin-settings-lore: '<gray>Altura da neve, frio, calendário e mais</gray>'
-admin-lamp: '<yellow>Lâmpada: olhe para o vidro</yellow>'
+admin-lamp: "<yellow>Marcar lâmpada</yellow>"
 admin-lamp-lore: '<gray>Marca ou remove o bloco de vidro observado</gray>'
 admin-date-question: 'Data como AAAA-MM-DD'
 lamp-disabled: '<yellow>As luzes de Natal estão desligadas no config.yml.</yellow>'
@@ -431,8 +431,8 @@ panel-door-ready: 'Pronta para abrir'
 panel-door-opened: 'Aberta'
 panel-door-missed: 'Perdida'
 panel-season: 'Estação'
-panel-phase: 'Fase do inverno'
-panel-mode: 'Modo de data'
+panel-phase: "Fase"
+panel-mode: "Modo"
 panel-strength: 'Intensidade da neve: {value}%'
 panel-phase-off: 'Fora do inverno'
 panel-phase-frost: 'Primeiras geadas'
@@ -697,6 +697,9 @@ menu-hub: "Voltar à central"
 menu-close: "Fechar"
 menu-activities: "Atividades"
 player-panel-status-tab: "Visão geral"
+admin-tab-snow: "Neve"
+player-panel-cold: "Frio"
+player-panel-protection: "Defesa"
 
 duel-expired: "Este convite expirou."
 

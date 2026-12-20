@@ -35,7 +35,8 @@ class WinterPlayerPanelTest {
         assertNull(PanelTesting.find(doc, "duel-name"));
         assertTrue(PanelTesting.find(doc, "snowfall").get("value").getAsBoolean());
         String text = doc.toString();
-        assertTrue(text.contains("Snow strength: 80%") && text.contains("Cold: 35%") && text.contains("Equipment protection: 50%"), text);
+        assertTrue(text.contains("Snow strength: 80%") && text.contains("\"Cold\"") && text.contains("35%") && text.contains("\"Armor\"") && text.contains("50%"), text);
+        assertTrue(text.contains("\"12s\""), text);
         assertTrue(text.contains("snowball_festival: Snowball hits") && text.contains("40/100"), text);
         assertTrue(text.contains("Claim (3)") && text.contains("Snowball duel"), text);
     }
@@ -82,6 +83,20 @@ class WinterPlayerPanelTest {
             for (String id : List.of("claim", "duel")) {
                 String label = PanelTesting.find(doc, id).get("label").getAsString();
                 assertTrue(label.length() <= 14, language + " " + id + " " + label);
+            }
+        }
+    }
+
+    /** 1.37.0: no subtitle, no heading that repeats the Missions tab, short kv keys in every language. */
+    @Test void givenEachLanguage_whenRendered_thenNoRepeatedHeadingAndShortKvKeys() throws Exception {
+        for (String language : PanelTestSupport.LANGUAGES) {
+            JsonObject doc = render(overview(true, MISSIONS, true, true), language);
+            String text = doc.toString();
+            assertFalse(text.contains("\"heading\""), language + text);
+            assertFalse(text.contains("Your winter"), language + text);
+            for (String key : List.of("panel-phase", "player-panel-date", "player-panel-cold", "menu-warmth", "player-panel-protection")) {
+                String value = PanelTestSupport.context(mock(Player.class), language).text(key);
+                assertTrue(value.length() <= 11, language + " " + key + " " + value);
             }
         }
     }

@@ -56,6 +56,30 @@ class WinterAdminPanelTest {
         assertTrue(confirm.contains("world, alpine") && confirm.contains("/winter resume"));
     }
 
+    /** 1.37.0: date jumps first, thaw (danger) last, spots only once, short tab and kv labels, lamp explained. */
+    @Test void givenPlacesTab_whenRendered_thenSpotsAppearOnceAndThawIsTheLastControl() throws Exception {
+        Player player = mock(Player.class);
+        var overview = new WinterAdminPanel.Overview(LocalDate.of(2026, 12, 9), "FROST", "MANUAL", 40, 16, true, 60);
+        var doc = PanelTesting.render("winteriscoming:winter-admin", WinterAdminPanel.panel(
+                PanelTestSupport.context(player, "en"), overview, mock(WinterAdminPanel.Actions.class),
+                true, "world", p -> {}, p -> {}, null), player);
+        assertNull(PanelTesting.find(doc, "spots"), "spots live in the Places tab");
+        assertNotNull(PanelTesting.find(doc, "place-spots"));
+        assertNull(PanelTesting.find(doc, "places-text"));
+        List<String> ids = PanelTesting.ids(doc);
+        assertTrue(ids.indexOf("next") < ids.indexOf("set-date") && ids.indexOf("set-date") < ids.indexOf("thaw"), ids.toString());
+        assertTrue(PanelTesting.find(doc, "lamp").toString().contains("glass block you are looking at"));
+        assertTrue(PanelTesting.find(doc, "speed").toString().contains("server time"));
+    }
+
+    @Test void givenEachLanguage_whenRendered_thenTabAndKvLabelsAreShort() throws Exception {
+        for (String language : PanelTestSupport.LANGUAGES) {
+            var ctx = PanelTestSupport.context(mock(Player.class), language);
+            for (String key : List.of("panel-season", "admin-tab-snow", "admin-places", "admin-build", "panel-phase", "panel-mode"))
+                assertTrue(ctx.text(key).length() <= 11, language + " " + key + " " + ctx.text(key));
+        }
+    }
+
     @Test void givenEachLanguage_whenRendered_thenPhaseAndModeAreTranslated() throws Exception {
         for (String language : PanelTestSupport.LANGUAGES) {
             String doc = render(true, language).toString();

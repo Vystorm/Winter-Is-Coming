@@ -50,7 +50,7 @@ season-name-winter: '冬季'
 admin-title: '冬季管理'
 admin-status: '<aqua>今天：{date}</aqua>'
 admin-status-lore: '<gray>{phase}，积雪强度 {strength}%，模式 {mode}</gray>'
-admin-auto: '<yellow>跟随真实日历</yellow>'
+admin-auto: "<yellow>真实日历</yellow>"
 admin-auto-lore: '<gray>恢复真实日期</gray>'
 admin-winter: '<yellow>立即进入冬季</yellow>'
 admin-winter-lore: '<gray>跳到冬季高峰，也可用于测试降临节日历</gray>'
@@ -60,7 +60,7 @@ admin-thaw: '<yellow>全部融化</yellow>'
 admin-thaw-lore: '<gray>冬季积雪和冰全部融化</gray>'
 admin-settings: '<yellow>全部设置</yellow>'
 admin-settings-lore: '<gray>积雪高度、寒冷、日历等</gray>'
-admin-lamp: '<yellow>彩灯：看向玻璃</yellow>'
+admin-lamp: "<yellow>标记彩灯</yellow>"
 admin-lamp-lore: '<gray>标记或移除你看向的玻璃方块</gray>'
 admin-date-question: '日期格式 YYYY-MM-DD'
 lamp-disabled: '<yellow>圣诞彩灯已在 config.yml 中关闭。</yellow>'
@@ -430,7 +430,7 @@ panel-door-ready: '可以开启'
 panel-door-opened: '已开启'
 panel-door-missed: '已错过'
 panel-season: '季节'
-panel-phase: '冬季阶段'
+panel-phase: "阶段"
 panel-mode: '日期模式'
 panel-strength: '积雪强度：{value}%'
 panel-phase-off: '非冬季'
@@ -696,6 +696,9 @@ menu-hub: "返回中心"
 menu-close: "关闭"
 menu-activities: "活动"
 player-panel-status-tab: "概览"
+admin-tab-snow: "降雪"
+player-panel-cold: "寒冷"
+player-panel-protection: "防护"
 
 duel-expired: "邀请已过期。"
 

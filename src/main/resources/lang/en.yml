@@ -50,7 +50,7 @@ season-name-winter: 'winter'
 admin-title: 'Winter admin'
 admin-status: '<aqua>Today: {date}</aqua>'
 admin-status-lore: '<gray>{phase}, {strength}% snow strength, mode {mode}</gray>'
-admin-auto: '<yellow>Follow the real calendar</yellow>'
+admin-auto: "<yellow>Real calendar</yellow>"
 admin-auto-lore: '<gray>Back to the real date</gray>'
 admin-winter: '<yellow>Winter now</yellow>'
 admin-winter-lore: '<gray>Jump to the winter peak; also lets you test the Advent calendar</gray>'
@@ -60,7 +60,7 @@ admin-thaw: '<yellow>Thaw everything</yellow>'
 admin-thaw-lore: '<gray>All winter snow and ice melts</gray>'
 admin-settings: '<yellow>All settings</yellow>'
 admin-settings-lore: '<gray>Snow height, cold, calendar and more</gray>'
-admin-lamp: '<yellow>Lamp: look at glass</yellow>'
+admin-lamp: "<yellow>Mark lamp</yellow>"
 admin-lamp-lore: '<gray>Marks or removes the glass block you are looking at</gray>'
 admin-date-question: 'Date as YYYY-MM-DD'
 lamp-disabled: '<yellow>Christmas lights are switched off in config.yml.</yellow>'
@@ -430,7 +430,7 @@ panel-door-ready: 'Ready to open'
 panel-door-opened: 'Opened'
 panel-door-missed: 'Missed'
 panel-season: 'Season'
-panel-phase: 'Winter phase'
+panel-phase: "Phase"
 panel-mode: 'Date mode'
 panel-strength: 'Snow strength: {value}%'
 panel-phase-off: 'Outside winter'
@@ -696,6 +696,9 @@ menu-hub: "Back to Hub"
 menu-close: "Close"
 menu-activities: "Activities"
 player-panel-status-tab: "Overview"
+admin-tab-snow: "Snow"
+player-panel-cold: "Cold"
+player-panel-protection: "Armor"
 
 duel-expired: "That invitation has expired."
 

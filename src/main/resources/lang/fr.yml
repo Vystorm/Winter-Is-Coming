@@ -52,7 +52,7 @@ season-name-winter: 'hiver'
 admin-title: 'Gestion de l’hiver'
 admin-status: '<aqua>Aujourd’hui : {date}</aqua>'
 admin-status-lore: '<gray>{phase}, neige {strength}%, mode {mode}</gray>'
-admin-auto: '<yellow>Suivre le vrai calendrier</yellow>'
+admin-auto: "<yellow>Vrai calendrier</yellow>"
 admin-auto-lore: '<gray>Retour à la date réelle</gray>'
 admin-winter: '<yellow>Hiver maintenant</yellow>'
 admin-winter-lore: '<gray>Aller au pic de l’hiver ; permet aussi de tester le calendrier de l’Avent</gray>'
@@ -62,7 +62,7 @@ admin-thaw: '<yellow>Tout faire fondre</yellow>'
 admin-thaw-lore: '<gray>Neige et glace de l’hiver fondent</gray>'
 admin-settings: '<yellow>Tous les paramètres</yellow>'
 admin-settings-lore: '<gray>Hauteur de neige, froid, calendrier et plus</gray>'
-admin-lamp: '<yellow>Lampe : regardez du verre</yellow>'
+admin-lamp: "<yellow>Marquer une lampe</yellow>"
 admin-lamp-lore: '<gray>Ajoute ou retire le bloc de verre regardé</gray>'
 admin-date-question: 'Date au format AAAA-MM-JJ'
 lamp-disabled: '<yellow>Les guirlandes sont désactivées dans config.yml.</yellow>'
@@ -432,8 +432,8 @@ panel-door-ready: 'Prête à ouvrir'
 panel-door-opened: 'Ouverte'
 panel-door-missed: 'Manquée'
 panel-season: 'Saison'
-panel-phase: 'Phase hivernale'
-panel-mode: 'Mode de date'
+panel-phase: "Phase"
+panel-mode: "Mode"
 panel-strength: 'Intensité de la neige : {value}%'
 panel-phase-off: 'Hors hiver'
 panel-phase-frost: 'Premières gelées'
@@ -652,7 +652,7 @@ player-panel-build-off-text: "Dégage la neige dans un rayon de {radius} blocs a
 player-panel-build-on: "Construction sans neige : activée, rayon {radius}"
 player-panel-build-off: "Construction sans neige : désactivée"
 status-build: "<gray>Construction sans neige : {areas} zones (limite {max}), {halos} cercles autour de blocs récents, {cleared} positions dégagées"
-admin-build: "Construction"
+admin-build: "Construire"
 admin-build-text: "Construction sans neige : {areas} zones sur {max} utilisées, {halos} cercles autour de blocs récents."
 admin-build-permanent: "Pour un endroit qui reste sans neige pour de bon : un spot de saison (/winter spot) ou une région dont le flag winter vaut false (Vystorm Protect ou régions du Core)."
 
@@ -698,6 +698,9 @@ menu-hub: "Retour au hub"
 menu-close: "Fermer"
 menu-activities: "Activités"
 player-panel-status-tab: "Aperçu"
+admin-tab-snow: "Neige"
+player-panel-cold: "Froid"
+player-panel-protection: "Armure"
 
 duel-expired: "Cette invitation a expiré."
 

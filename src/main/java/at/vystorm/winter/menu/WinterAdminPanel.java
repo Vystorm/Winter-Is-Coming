@@ -54,7 +54,11 @@ final class WinterAdminPanel {
                         .row(ctx.text("panel-phase"), ctx.text("panel-phase-" + o.phase().toLowerCase(Locale.ROOT)))
                         .row(ctx.text("panel-mode"), ctx.text("panel-mode-" + o.mode().toLowerCase(Locale.ROOT))),
                 Ui.progress(o.strength(), 100).id("strength").label(ctx.text("panel-strength", "value", o.strength())));
-        if (dateTools) controls.children(Ui.row().wrap().children(button(ctx, actions, "auto", Material.COMPASS), button(ctx, actions, "winter", Material.SNOW_BLOCK)),
+        // 1.37.0: the date jumps (calendar, winter now, next season) side by side, the typed date below, thaw last.
+        if (dateTools) {
+            Ui.Box jumps = Ui.row().wrap().children(button(ctx, actions, "auto", Material.COMPASS), button(ctx, actions, "winter", Material.SNOW_BLOCK));
+            if (o.seasons()) jumps.child(button(ctx, actions, "next", Material.OAK_SAPLING));
+            controls.children(jumps,
                 Ui.form("set-date", ctx.text("admin-speed-apply")).children(
                         Ui.input("date", ctx.text("admin-date-question")).value(o.date().toString()).maxLength(10))
                         .onSubmit((a, values) -> {
@@ -62,19 +66,21 @@ final class WinterAdminPanel {
                             if (result.success()) a.refresh();
                             return result;
                         }));
+        }
+        boolean places = worldSeasons != null || blizzards != null;
+        // The spots button sits in the Places tab when that tab exists; only without it here.
+        if (spots != null && !places) controls.child(Ui.button("spots").label(ctx.text("menu-season-spots")).icon(Ui.item(Material.MAP)).onClick(a -> {
+            a.closeAndThen(spots); return Result.ok();
+        }));
         controls.child(Ui.button("thaw").label(ctx.text("admin-thaw")).icon(Ui.item(Material.LAVA_BUCKET)).danger()
                 .confirm(ctx.text("admin-thaw"), ctx.text("admin-thaw-confirm", "worlds", worlds)).onClick(a -> {
                     Result result = actions.thaw(a.player(), worlds);
                     a.refresh();
                     return result;
                 }));
-        if (dateTools && o.seasons()) controls.child(button(ctx, actions, "next", Material.OAK_SAPLING));
-        if (spots != null) controls.child(Ui.button("spots").label(ctx.text("menu-season-spots")).onClick(a -> {
-            a.closeAndThen(spots); return Result.ok();
-        }));
+        // 1.37.0: the long explanations moved into the fields' tooltips.
         Ui.Box performance = Ui.col().gap(6).children(
-                Ui.text(ctx.text("admin-speed-text")),
-                Ui.number("speed", ctx.text("admin-speed-label"))
+                Ui.number("speed", ctx.text("admin-speed-label")).tooltip(ctx.text("admin-speed-text"))
                         .range(WinterAdminMenu.MIN_SPEED, WinterAdminMenu.MAX_SPEED, 4)
                         .value(Math.clamp(o.speed(), WinterAdminMenu.MIN_SPEED, WinterAdminMenu.MAX_SPEED)).decimals(0)
                         .onChange((a, value) -> {
@@ -82,8 +88,7 @@ final class WinterAdminPanel {
                             if (result.success()) a.refresh();
                             return result;
                         }),
-                Ui.text(ctx.text("admin-snowfall-text")),
-                Ui.number("snowfall", ctx.text("admin-snowfall-label"))
+                Ui.number("snowfall", ctx.text("admin-snowfall-label")).tooltip(ctx.text("admin-snowfall-text"))
                         .range(0, Snowfall.MAX_AMOUNT, 10)
                         .value(Math.clamp(o.snowfall(), 0, Snowfall.MAX_AMOUNT)).decimals(0)
                         .onChange((a, value) -> {
@@ -92,16 +97,16 @@ final class WinterAdminPanel {
                             return result;
                         }));
         var tabs = Ui.tabs("admin-tabs").tab("season", ctx.text("panel-season"), controls)
-                .tab("performance", ctx.text("admin-speed"), performance);
-        if (worldSeasons != null || blizzards != null) {
-            Ui.Box places = Ui.col().gap(6).children(Ui.text(ctx.text("admin-places-text")).id("places-text"));
-            if (worldSeasons != null) places.child(Ui.button("world-seasons").label(ctx.text("menu-world-seasons")).icon(Ui.item(Material.FILLED_MAP))
+                .tab("performance", ctx.text("admin-tab-snow"), performance);
+        if (places) {
+            Ui.Box placeList = Ui.col().gap(6);
+            if (worldSeasons != null) placeList.child(Ui.button("world-seasons").label(ctx.text("menu-world-seasons")).icon(Ui.item(Material.FILLED_MAP))
                     .onClick(a -> { a.closeAndThen(worldSeasons); return Result.ok(); }));
-            if (spots != null) places.child(Ui.button("place-spots").label(ctx.text("menu-season-spots")).icon(Ui.item(Material.MAP))
+            if (spots != null) placeList.child(Ui.button("place-spots").label(ctx.text("menu-season-spots")).icon(Ui.item(Material.MAP))
                     .onClick(a -> { a.closeAndThen(spots); return Result.ok(); }));
-            if (blizzards != null) places.child(Ui.button("blizzards").label(ctx.text("menu-blizzard-zones")).icon(Ui.item(Material.POWDER_SNOW_BUCKET))
+            if (blizzards != null) placeList.child(Ui.button("blizzards").label(ctx.text("menu-blizzard-zones")).icon(Ui.item(Material.POWDER_SNOW_BUCKET))
                     .onClick(a -> { a.closeAndThen(blizzards); return Result.ok(); }));
-            tabs.tab("places", ctx.text("admin-places"), places);
+            tabs.tab("places", ctx.text("admin-places"), placeList);
         }
         // Snow-free building (1.28.0): what players use now, and where a permanent snow-free place comes from.
         if (o.building() != null) tabs.tab("building", ctx.text("admin-build"), Ui.col().gap(6).children(
@@ -115,7 +120,7 @@ final class WinterAdminPanel {
                     if (!allowed.success()) return allowed;
                     a.closeAndThen(actions::settings);
                     return Result.ok();
-                }), Ui.button("lamp").label(ctx.text("admin-lamp")).icon(Ui.item(Material.YELLOW_STAINED_GLASS)).onClick(a -> {
+                }), Ui.button("lamp").label(ctx.text("admin-lamp")).tooltip(ctx.text("admin-lamp-lore")).icon(Ui.item(Material.YELLOW_STAINED_GLASS)).onClick(a -> {
                     Result allowed = actions.check(a.player());
                     if (!allowed.success()) return allowed;
                     a.closeAndThen(actions::lamp);

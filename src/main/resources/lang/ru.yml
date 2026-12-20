@@ -52,7 +52,7 @@ season-name-winter: 'зима'
 admin-title: 'Управление зимой'
 admin-status: '<aqua>Сегодня: {date}</aqua>'
 admin-status-lore: '<gray>{phase}, снег {strength}%, режим {mode}</gray>'
-admin-auto: '<yellow>Следовать календарю</yellow>'
+admin-auto: "<yellow>По календарю</yellow>"
 admin-auto-lore: '<gray>Вернуться к реальной дате</gray>'
 admin-winter: '<yellow>Зима сейчас</yellow>'
 admin-winter-lore: '<gray>Перейти к пику зимы; так можно проверить адвент-календарь</gray>'
@@ -62,7 +62,7 @@ admin-thaw: '<yellow>Растопить всё</yellow>'
 admin-thaw-lore: '<gray>Зимний снег и лёд растают</gray>'
 admin-settings: '<yellow>Все настройки</yellow>'
 admin-settings-lore: '<gray>Высота снега, холод, календарь и другое</gray>'
-admin-lamp: '<yellow>Лампа: смотрите на стекло</yellow>'
+admin-lamp: "<yellow>Отметить лампу</yellow>"
 admin-lamp-lore: '<gray>Добавляет или убирает блок стекла перед вами</gray>'
 admin-date-question: 'Дата в формате ГГГГ-ММ-ДД'
 lamp-disabled: '<yellow>Гирлянды выключены в config.yml.</yellow>'
@@ -430,7 +430,7 @@ panel-door-ready: 'Можно открыть'
 panel-door-opened: 'Открыто'
 panel-door-missed: 'Пропущено'
 panel-season: 'Время года'
-panel-phase: 'Фаза зимы'
+panel-phase: "Фаза"
 panel-mode: 'Режим даты'
 panel-strength: 'Интенсивность снега: {value}%'
 panel-phase-off: 'Вне зимы'
@@ -696,6 +696,9 @@ menu-hub: "В главное меню"
 menu-close: "Закрыть"
 menu-activities: "Занятия"
 player-panel-status-tab: "Обзор"
+admin-tab-snow: "Снег"
+player-panel-cold: "Холод"
+player-panel-protection: "Защита"
 
 duel-expired: "Срок приглашения истёк."
 
