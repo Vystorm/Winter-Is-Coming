@@ -8,11 +8,17 @@ hub-mode:
 
 # Calendar dates use MM-DD. Only explicitly listed overworlds are changed.
 worlds: [world]
+# Time zone for all dates in this file, e.g. Europe/Vienna, Europe/London or America/New_York.
 timezone: Europe/Vienna
+# The winter of the year, dates as MM-DD in quotes. It grows from start to peak, stays, and melts from thaw to end.
 calendar:
+  # First snow.
   start: '11-15'
+  # Deepest winter from this day on.
   peak: '12-24'
+  # The snow starts to melt.
   thaw: '02-01'
+  # Winter is over.
   end: '03-01'
 snow:
   # Master switch of the plugin's snow and ice. false: no new snow or ice is laid and the snow that is already there
@@ -73,6 +79,7 @@ snow:
     bamboo_jungle: 0.25
     savanna: 0.2
     savanna_plateau: 0.2
+  # Snow also lies on tree crowns. false = leaves stay green.
   cover-leaves: true
   # Single-block grass, ferns and flowers (two-block plants stay visible); original blocks are restored on thaw.
   cover-small-plants: true
@@ -120,12 +127,18 @@ snow:
     share: 0.45
     # Longest icicle in blocks (1..4); full length only in deep winter.
     max-length: 2
+  # Biomes that never get snow or ice. [] = every biome can.
   excluded-biomes: [desert, badlands, eroded_badlands, wooded_badlands]
+  # Snow never lies on these blocks, so paths, fields and rails stay usable.
   clear-materials: [DIRT_PATH, FARMLAND, RAIL, POWERED_RAIL]
 frost:
+  # Water freezes from the shore outwards. false = no new ice.
   enabled: true
+  # How far from the shore the sea freezes, in blocks (0-128). 0 = never.
   ocean-radius: 40
+  # The same for lakes and rivers (0-128).
   inland-radius: 12
+  # Performance limit: blocks checked per cycle to find the shore (1 to 65536). Leave it alone if the ice looks fine.
   search-budget: 8192
   # Only natural soil/rock at the same level with solid support counts as shore.
   shore-materials: [GRASS_BLOCK, DIRT, COARSE_DIRT, PODZOL, SAND, RED_SAND, GRAVEL, STONE, ANDESITE, DIORITE, GRANITE, DEEPSLATE, CLAY, MUD]
@@ -140,6 +153,7 @@ frost:
 protection:
   # All Core regions protected by default; explicit winter flag true opts a region in.
   protect-core-regions: true
+  # Name of the region flag that lets a protected region join the winter when it is set to true.
   region-flag: winter
 performance:
   # Time the snow and ice work may take per server tick, in milliseconds (0..50, default 1.0). The work goes to the
@@ -148,6 +162,7 @@ performance:
   # counts below stay upper bounds; the shipped values (96 columns and 16 changes per 20 ticks) then set no bound.
   # 0 = no time limit and no done chunks: the fixed counts below only, exactly as up to 1.29.
   max-millis-per-tick: 1.0
+  # Ticks between two work cycles, 20 ticks = 1 second (1 to 1200).
   period-ticks: 20
   # Columns checked per cycle (1..8192); the admin menu sets it to six times the changes.
   columns-per-cycle: 96
@@ -159,17 +174,24 @@ performance:
   # /winter status say so. 1..100000000.
   max-tracked-blocks: 2000000
 weather:
+  # Winter decides the weather: after each interval either snow or a clear sky. false = normal weather.
   enabled: true
+  # Chance that it snows after each interval in deepest winter, 0.0-1.0 (0.7 = 70 %). Lower in early and late winter.
   snow-chance-at-peak: 0.7
+  # Seconds between two of these rolls (10 to 86400).
   interval-seconds: 180
   # Uses a client-only snowy biome view where supported; world biome data stays unchanged.
   packet-snow: true
   # Particle fallback for unsupported server runtimes; particles are also used when packet-snow is false.
   warm-biome-particles: true
 spawns:
+  # Changes how often some monsters appear in winter. false = as usual.
   enabled: true
+  # Factor in deepest winter, 0 to 3: 1.0 = as usual, 1.4 = 40 % more, 0.7 = 30 % fewer.
   skeleton-weight-at-peak: 1.4
+  # The same factor for spiders.
   spider-weight-at-peak: 0.7
+  # The same factor for creepers.
   creeper-weight-at-peak: 0.8
 # Frostbites (Minecraft 26.4 and newer; ignored on older servers): a zombie that stays outside under the open sky in deep
 # winter or in a blizzard zone turns into the vanilla frostbite, like a zombie in powder snow. Leather armour keeps it a
@@ -187,6 +209,7 @@ crops:
   # Share of the growth steps that still happen at the peak of winter (0..1): 0.5 = half as fast, 1 = no change.
   growth-at-peak: 0.5
 frostbites:
+  # Zombies left out in the cold turn into frostbites (needs a server version that has them).
   enabled: true
   # Winter strength from which the weeks count as deep winter (0..1); blizzard zones always count.
   min-strength: 0.9
@@ -204,15 +227,21 @@ holidays:
   # New Year countdown on the action bar during the last ten seconds of the year (no chat). Needs holidays.new-year.
   countdown:
     enabled: true
+  # Gifts in the four Advent weeks.
   advent: true
+  # Gifts at Christmas (between the two dates below).
   christmas: true
+  # Gifts at New Year.
   new-year: true
+  # First and last day of Christmas, MM-DD in quotes.
   christmas-start: '12-24'
+  # Last day of Christmas.
   christmas-end: '12-26'
   # Cosmetic particles at loaded world spawn points, no damaging firework entities.
   fireworks: true
   # Claim once per Advent week / Christmas / New Year; no console commands or currency.
   reward-material: COOKIE
+  # How many of this item one gift holds (1 up to a full stack).
   reward-amount: 8
 cold:
   # Players outside in a controlled winter world slowly freeze (vanilla frost overlay and slowdown).
@@ -229,6 +258,7 @@ cold:
   # time and slower walking. A heat source within warm-radius, a roof or full leather end it as they end the cold.
   freezing-effect:
     enabled: true
+  # Distance to a heat source that still warms, in blocks (1-8).
   warm-radius: 4
   # Time outside at full winter during the day until fully cold (0.5..60).
   minutes-to-freeze: 3
@@ -313,6 +343,7 @@ snowball-fight:
     enabled: true
   # Duels (/winter duel <player> or the Core player menu): first to duel-hits hits wins, otherwise the leader after duel-seconds.
   duel-hits: 10
+  # Longest duel in seconds (15 to 1800).
   duel-seconds: 120
   # Both duelists are topped up to this many snowballs at the start (0 = none).
   duel-snowballs: 16
@@ -388,14 +419,17 @@ storms:
   enabled: true
   # Time between storms, drawn between these limits (minutes).
   min-gap-minutes: 60
+  # Longest time between two storms in minutes (up to 2880).
   max-gap-minutes: 150
   # Warning before a storm (0-30 minutes) and how long it lasts (1-60 minutes).
   warning-minutes: 2
+  # Length of a storm in minutes (1-60).
   duration-minutes: 6
   # Share of storms that are blizzards at full winter (0-1).
   blizzard-chance: 0.35
   # How much faster players outside get cold (1-5).
   snowstorm-cold: 1.6
+  # The same for blizzards (1-5).
   blizzard-cold: 2.5
   # Blizzards darken the view of players outside.
   darkness: true

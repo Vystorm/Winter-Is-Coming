@@ -1,3 +1,7 @@
+## 1.37.1 — 2026-12-22
+
+- config.yml: every setting now has a short explanation in plain English, which the config editor (/vadmin config) shows as well. No setting, default or behaviour changed, and an existing config.yml is kept as it is.
+
 ## 1.37.0 — 2026-12-20
 
 - Menus look cleaner. `/winter`: cold, stored warmth and equipment protection are three short rows instead of one long line; the subtitle and the heading that repeated the Missions tab are gone; the Activities tab no longer repeats the Warmth and Missions buttons when the menu already shows them.
