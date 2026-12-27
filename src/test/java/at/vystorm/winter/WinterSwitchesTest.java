@@ -277,7 +277,7 @@ class WinterSwitchesTest {
     }
 
     @Test void givenEverySwitch_whenDescribed_thenAllSevenLanguagesHaveTheLine() {
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn", "nl", "pl", "id", "ja", "ko", "tr", "vi", "el")) {
             YamlConfiguration lang = language(code);
             for (String path : WinterSwitches.allPaths()) {
                 String key = WinterSwitches.descriptionKey(path);

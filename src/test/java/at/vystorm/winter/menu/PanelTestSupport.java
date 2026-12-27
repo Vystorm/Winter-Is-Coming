@@ -11,7 +11,7 @@ import org.bukkit.entity.Player;
 import static org.mockito.Mockito.*;
 
 final class PanelTestSupport {
-    static final String[] LANGUAGES = {"de", "en", "fr", "it", "pt_br", "ru", "zh_cn"};
+    static final String[] LANGUAGES = {"de", "en", "fr", "es", "it", "pt_br", "ru", "zh_cn", "nl", "pl", "id", "ja", "ko", "tr", "vi", "el"};
 
     static PanelContext context(Player player, String code) throws Exception {
         Map<String, String> files = new HashMap<>();

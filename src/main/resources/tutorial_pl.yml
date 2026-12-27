@@ -1,0 +1,11 @@
+title: 'Winter Is Coming'
+pages:
+  - title: 'Zima na serwerze'
+    text: |
+      Zima podąża za kalendarzem: śnieg narasta, woda zamarza i robi się zimno. /winter status pokazuje datę, fazę i twoje zimno.
+  - title: 'Trzymaj ciepło'
+    text: |
+      Ogień, lawa i zapalone ogniska cię ogrzewają; dachy dają schronienie. Każda część skórzanej zbroi blokuje ćwierć zimna, a zupy i gulasze też pomagają.
+  - title: 'Prezenty i bitwy na śnieżki'
+    text: |
+      /winter calendar otwiera kalendarz adwentowy w grudniu. Trafiaj graczy śnieżkami do rankingu lub wyzywaj ich przez /winter duel PLAYER.

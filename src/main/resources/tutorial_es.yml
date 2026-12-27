@@ -1,0 +1,11 @@
+title: 'Winter Is Coming'
+pages:
+  - title: 'El invierno en el servidor'
+    text: |
+      El invierno sigue el calendario: la nieve crece, el agua se congela y hace frío. /winter status muestra la fecha, la fase y tu frío.
+  - title: 'Mantente caliente'
+    text: |
+      El fuego, la lava y las hogueras encendidas te calientan; los techos te resguardan. Cada pieza de armadura de cuero bloquea una cuarta parte del frío, y las sopas y estofados también ayudan.
+  - title: 'Regalos y peleas de bolas de nieve'
+    text: |
+      /winter calendar abre el calendario de Adviento en diciembre. Acierta a jugadores con bolas de nieve para la clasificación o rétalos con /winter duel PLAYER.

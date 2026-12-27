@@ -1,0 +1,840 @@
+status: '<aqua>Kış</aqua> {date} | {phase} {strength}% | {holiday} | {mode} | İzlenen konumlar: {blocks}'
+preview: '<aqua>Önizleme</aqua> {date}: {phase} {strength}% | {holiday}'
+denied: '<red>winter.admin iznine ihtiyacın var.</red>'
+player-only: '<red>Bu komut winter.claim izni olan bir oyuncu gerektirir.</red>'
+faulted: '<red>Kış, bir depolama hatasından sonra duraklatıldı. Yeniden başlatmadan önce sunucu günlüğüne bak.</red>'
+invalid: '<red>Geçersiz ayar: {reason}</red>'
+changed: '<green>Kış modu güncellendi. Yüklü alanlar yavaş yavaş uyum sağlar.</green>'
+reloaded: '<green>Kış yapılandırması yeniden yüklendi.</green>'
+countdown: '<gold>Yeni yıla {seconds} saniye kaldı!</gold>'
+new-year: '<gold>Mutlu yıllar! Yeni yıl hediyen /winter claim ile alınabilir.</gold>'
+no-gift: '<yellow>Burada alınabilecek bir bayram hediyesi yok. Hediyeler yalnızca gerçek takvimi kullanır.</yellow>'
+full: '<yellow>Almadan önce envanterinde bir yuva boşalt.</yellow>'
+claimed: '<yellow>Bu hediye zaten alınmış ya da ayrılmış. Teslimat yarıda kaldıysa bir yöneticiyle iletişime geç.</yellow>'
+gift: '<green>Mevsim hediyen geldi. İyi bayramlar!</green>'
+claims: 'Core ödül kesendeki bekleyen hediyeler: {pending}.'
+claims-console: 'Ödül kayıtları: plugins/WinterIsComing/rewards/winter/. Yarıda kalan teslimatları Core ile incele.'
+gift-busy: '<yellow>Geçici dünyandan ya da envanterinden çıktıktan sonra, hayattayken ve çevrimiçiyken al.</yellow>'
+gift-recovery: '<red>Core yarıda kalan bir hediye teslimatını sakladı. Bir yöneticiden incelemesini iste; ödül defterini silme.</red>'
+invalid-date: '<red>{input} geçerli bir tarih değil. YYYY-MM-DD kullan, örneğin 2026-12-24.</red>'
+next-season: '<gray>Sonraki kış {date} tarihinde başlıyor ({days} gün sonra).</gray>'
+milestone-peak: '<gray>Kış {date} tarihinde zirveye ulaşıyor ({days} gün sonra).</gray>'
+milestone-thaw: '<gray>Erime {date} tarihinde başlıyor ({days} gün sonra).</gray>'
+milestone-end: '<gray>Kış {date} tarihinde bitiyor ({days} gün sonra).</gray>'
+cold-warning: '<aqua>Üşüyorsun! Kamp ateşinde ısın, içeri gir, deri giy ya da fener tut.</aqua>'
+cold-warming: '<gold>Ateş seni ısıtıyor.</gold>'
+cold-status: '<aqua>Soğuğun: %{percent}</aqua>'
+cold-food: '<gold>Sıcak yemek seni ısıtıyor.</gold>'
+calendar-menu: 'Advent takvimi'
+calendar-menu-desc: '1-24 Aralık arasında her kapının ardında küçük bir hediye'
+calendar-title: 'Advent takvimi {year}'
+calendar-disabled: '<yellow>Advent takvimi bu sunucuda kapalı.</yellow>'
+calendar-denied: '<red>winter.calendar iznine ihtiyacın var.</red>'
+calendar-world: '<yellow>Kapılar yalnızca bir kış dünyasında açılabilir.</yellow>'
+calendar-door-locked: '<gray>Kapı {day}</gray>'
+calendar-door-locked-click: '<yellow>Kapı {day} hâlâ kilitli. {date} tarihinde açılır.</yellow>'
+admin-speed: '<yellow>Kar hızı</yellow>'
+admin-speed-lore: '<gray>Saniyedeki değişiklik: {value}. Ayarlamak için tıkla</gray>'
+admin-speed-label: 'Saniyedeki değişiklik'
+admin-speed-text: 'Saniyede kaç kar ve buz değişikliği olacağı. Yüksek olan daha hızlıdır; çok yüksek değerler daha fazla sunucu zamanı harcar.'
+admin-speed-apply: 'Uygula'
+admin-speed-set: '<green>Kar hızı saniyede {value} değişikliğe ayarlandı.</green>'
+admin-back: 'Geri'
+admin-next: '<yellow>Sonraki mevsim</yellow>'
+admin-next-lore: '<gray>Sonraki mevsimin ilk gününe atla</gray>'
+season-now: '<green>Şu an {season}.</green>'
+season-name-spring: 'ilkbahar'
+season-name-summer: 'yaz'
+season-name-autumn: 'sonbahar'
+season-name-winter: 'kış'
+admin-title: 'Kış yönetimi'
+admin-status: '<aqua>Bugün: {date}</aqua>'
+admin-status-lore: '<gray>{phase}, %{strength} kar gücü, mod {mode}</gray>'
+admin-auto: "<yellow>Gerçek takvim</yellow>"
+admin-auto-lore: '<gray>Gerçek tarihe dön</gray>'
+admin-winter: '<yellow>Şimdi kış</yellow>'
+admin-winter-lore: '<gray>Kışın zirvesine atla; Advent takvimini test etmeni de sağlar</gray>'
+admin-date: '<yellow>Tarih seç</yellow>'
+admin-date-lore: '<gray>Kışı o günmüş gibi çalıştır</gray>'
+admin-thaw: '<yellow>Her şeyi erit</yellow>'
+admin-thaw-lore: '<gray>Tüm kış karı ve buzu erir</gray>'
+admin-settings: '<yellow>Tüm ayarlar</yellow>'
+admin-settings-lore: '<gray>Kar yüksekliği, soğuk, takvim ve daha fazlası</gray>'
+admin-lamp: "<yellow>Lamba işaretle</yellow>"
+admin-lamp-lore: '<gray>Baktığın cam bloğu işaretler veya kaldırır</gray>'
+admin-date-question: 'YYYY-MM-DD biçiminde tarih'
+lamp-disabled: '<yellow>Noel ışıkları config.yml içinde kapalı.</yellow>'
+lamp-not-glass: '<yellow>Önce bir cam bloğa bak.</yellow>'
+lamp-full: '<yellow>Sınıra ulaşıldı: en fazla {max} lamba.</yellow>'
+lamp-added: '<green>Lamba eklendi (toplam {count}). Kış boyunca renk değiştirir.</green>'
+lamp-removed: '<gray>Lamba kaldırıldı ({count} kaldı).</gray>'
+calendar-test-note: '<gold>Test modu: takvim {date} tarihini kullanıyor. Kapılar bir şey vermez ve sayılmaz.</gold>'
+calendar-test-opened: '<gold>Test: {day}. kapı {amount}x {item} verirdi.</gold>'
+thaw-hint: '<gray>Kış <white>/winter resume</white> veya <white>/winter setdate YYYY-MM-DD</white> ile geri getirilene kadar kar erir.</gray>'
+resume-off-season: '<yellow>Kış dışındaki gerçek tarihe dönüldü, bu yüzden kar yok. Kış {date} tarihinde başlıyor ({days} gün sonra). Şimdi test etmek için: <white>/winter setdate YYYY-12-24</white>.</yellow>'
+calendar-door-locked-lore: '<dark_gray>{date} tarihinde açılır</dark_gray>'
+calendar-door-ready: '<gold><bold>Kapı {day}</bold></gold>'
+calendar-door-ready-lore: '<yellow>Açmak için tıkla!</yellow>'
+calendar-door-opened: '<green>Kapı {day}</green>'
+calendar-door-opened-lore: '<gray>Açıldı: {amount}x {item}</gray>'
+calendar-door-missed: '<dark_gray>Kapı {day}</dark_gray>'
+calendar-door-missed-lore: '<dark_gray>Kaçırıldı</dark_gray>'
+calendar-info: '<aqua>Bugün: {date}</aqua>'
+calendar-info-lore: '<gray>{doors} kapıdan {opened} tanesi açıldı, {waiting} bekliyor</gray>'
+calendar-gifts: '<gold>Bekleyen hediyeler: {pending}</gold>'
+calendar-gifts-lore: '<gray>Ödül kesendeki hediyeleri almak için tıkla</gray>'
+calendar-opened: '<green>Kapı {day} açıldı. Ödül kesendeki bekleyen bir hediye teslim edildi.</green>'
+calendar-kept: '<yellow>Kapı {day} açıldı. Hediyen ödül kesende bekliyor: bir yuva boşalt ve /winter claim kullan.</yellow>'
+calendar-reminder: '<gold>Advent takvimi: seni bekleyen {count} kapı var.</gold>'
+calendar-open-button: '<green>[Aç]</green>'
+calendar-open-hover: 'Advent takvimini aç'
+snowball-disabled: '<yellow>Kar topu savaşları bu sunucuda kapalı.</yellow>'
+snowball-denied: '<red>winter.snowball iznine ihtiyacın var.</red>'
+snowball-offline: '<yellow>O oyuncu çevrimiçi değil.</yellow>'
+snowball-hit: '<aqua>İsabet! Bu kış {hits} kar topu isabeti</aqua> · Sonraki puan 1s sonra'
+snowball-stats: '<aqua>Bu kış kar topu savaşın: {hits} isabet, {wins} düello zaferi, sıra {rank}</aqua>'
+snowball-top-header: '<gold>{season} kışının en iyi kar topu atıcıları:</gold>'
+snowball-top-line: '<gray>{rank}. <white>{name}</white> {hits} isabet, {wins} zafer</gray>'
+snowball-top-empty: '<gray>Bu kış henüz kimse kimseye kar topu isabet ettirmedi.</gray>'
+snowball-duel-world: '<yellow>Kar topu düelloları yalnızca sen ve {player} bir kış dünyasındayken çalışır.</yellow>'
+snowball-duel-self: '<yellow>Kendine meydan okuyamazsın.</yellow>'
+snowball-duel-busy: '<yellow>İkinizden biri zaten bir kar topu düellosunda.</yellow>'
+snowball-duel-pending: '<yellow>{player} oyuncusuna zaten meydan okudun. Cevabı bekle.</yellow>'
+snowball-duel-sent: '<aqua>{player} oyuncusuna kar topu düellosu daveti gönderildi. {seconds} saniye sonra sona erer.</aqua>'
+snowball-duel-invite: '<aqua>{player} seni kar topu düellosuna davet ediyor ({hits} isabete ilk ulaşan)! Sunucudan ayrılmak yenilgi sayılır.</aqua>'
+snowball-accept-button: '<green>[Kabul et]</green>'
+snowball-accept-hover: 'Kar topu düellosunu başlat'
+snowball-accept-command: '<gray>/winter duel {player}</gray>'
+snowball-duel-start: '<gold>{player} ile kar topu düellosu! {hits} isabete ilk ulaşan kazanır, {seconds} saniye.</gold>'
+snowball-duel-score: '<aqua>Sen {you} : {them} {player}</aqua>'
+snowball-duel-point: '<aqua>Sen {you} : {them} {player}</aqua> · Sonraki puan 1s sonra'
+snowball-duel-running: '<gray>{player} ile süren düello: {you}:{them}, {seconds} saniye kaldı.</gray>'
+snowball-duel-won: '<green>{player} karşısında kar topu düellosunu kazandın ({score})!</green>'
+snowball-duel-lost: '<yellow>{player} kar topu düellosunu kazandı ({score}). Rövanş?</yellow>'
+snowball-duel-draw: '<yellow>{player} ile kar topu düellosu berabere bitti ({score}).</yellow>'
+snowball-duel-forfeit: '<yellow>{player} ile kar topu düellosu bir oyuncu ayrıldığı için sona erdi.</yellow>'
+snowball-menu: '<aqua>{player} ile kar topu düellosu</aqua>'
+snowball-menu-accept: '<green>{player} oyuncusunun kar topu düellosunu kabul et</green>'
+snowball-menu-lore: "<gray>{player}: bu kış {hits} isabet, {wins} düello zaferi</gray>\n<gray>{goal} isabete ilk ulaşan kazanır</gray>"
+
+# Vystorm Core üzerinden /winter: oyuncu başına açıklama, yardım ve sekme tamamlama. commands.winter altındaki "aliases" ek
+# kök komutlardır (sunucu genelinde, yönetici dilleri seçer: Core config commands.localized-aliases); bir alt komutun "name" ve
+# "aliases" değerleri her dilde kabul edilir, İngilizce her zaman çalışır.
+snowball-surrender-won: '<green>{player} kar topu düellosunu bıraktı. Sen kazandın!</green>'
+snowball-surrender-lost: '<yellow>Kar topu düellosunu bıraktın. {player} kazandı.</yellow>'
+snowball-no-duel: '<yellow>Bir kar topu düellosunda değilsin.</yellow>'
+commands:
+  winter:
+    description: "Kış mevsimi: durum, hediyeler, Advent takvimi, kar topu savaşları ve mevsim yönetimi"
+    aliases: []
+    sub:
+      missions:
+        name: "missions"
+        aliases: []
+        description: "Ortak kış hedefleri ve ödülleri"
+      status:
+        sub:
+          damaged:
+            name: damaged
+            description: "Hasarlı kış chunk'larını listele"
+        name: status
+        aliases: []
+        description: "Tarih, mevsim evresi, kar gücü, bayram ve senin soğuğun"
+      warmth:
+        name: warmth
+        aliases: []
+        description: "Senin soğuğun, depolanmış sıcaklık ve ekipman koruması"
+      preview:
+        name: preview
+        aliases: []
+        description: "Hiçbir şeyi değiştirmeden bir tarihin mevsim evresini göster"
+        args:
+          date: YYYY-MM-DD
+      setdate:
+        name: setdate
+        aliases: []
+        description: "Kışı bu tarihmiş gibi çalıştır"
+        args:
+          date: YYYY-MM-DD
+      resume:
+        name: resume
+        aliases: []
+        description: "Yeniden gerçek takvimi izle"
+      thaw:
+        name: thaw
+        aliases: []
+        description: "Tüm yönetilen dünyalarda erimeyi onayla"
+      admin:
+        name: admin
+        aliases: []
+        description: "Kış yönetim menüsünü aç"
+      lamp:
+        sub:
+          add:
+            name: add
+            description: "İlk köşe kaydedildi. Karşı köşeye nişan al ve komutu tekrarla."
+          remove:
+            name: remove
+            description: "İlk köşe kaydedildi. Karşı köşeye nişan al ve komutu tekrarla."
+        name: lamp
+        aliases: []
+        description: "Baktığın cam bloğu bir Noel ışığına çevir"
+      reload:
+        name: reload
+        aliases: []
+        description: "Yapılandırmayı yeniden yükle"
+      claim:
+        name: claim
+        aliases: []
+        description: "Bugünün bayram hediyesini ve bekleyen hediyeleri al"
+      claims:
+        name: claims
+        aliases: []
+        description: "Seni kaç hediyenin beklediği"
+      calendar:
+        name: calendar
+        aliases: []
+        description: "Advent takvimini aç"
+      snowball:
+        sub:
+          invites:
+            name: invites
+            description: "Düello davetlerini aç/kapat"
+        name: snowball
+        aliases: []
+        description: "Kar topu isabetlerin, düello zaferlerin, sıran ve ilk 5"
+      storm:
+        name: storm
+        aliases: []
+        description: "Dünyandaki sonraki kar fırtınası veya tipi"
+        sub:
+          effects:
+            name: effects
+            description: "Fırtına parçacıklarını ve karanlığı aç/kapat"
+          pause:
+            name: pause
+            description: "Mevsimsel hava kontrolünü duraklat"
+          snowstorm:
+            name: snowstorm
+            aliases: []
+            description: "Yönetici: şimdi bir kar fırtınası başlat"
+          blizzard:
+            name: blizzard
+            aliases: []
+            description: "Yönetici: şimdi bir tipi başlat"
+          stop:
+            name: stop
+            aliases: []
+            description: "Yönetici: fırtınayı bitir"
+      build:
+        name: build
+        aliases: []
+        description: 'Çevrendeki eklenti karı olmadan inşa et'
+      snowfall:
+        name: snowfall
+        aliases: []
+        description: 'Etrafındaki yağan karı aç veya kapat'
+      spot:
+        name: spot
+        aliases: []
+        description: 'Mevsim noktaları: karın yağdığı alanlar'
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Nokta dünyalarını, merkezlerini ve yarıçaplarını listele"
+          add:
+            name: add
+            aliases: []
+            description: 'Buraya bir mevsim noktası ekle'
+            args:
+              spot: 'SPOT'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: 'Bir mevsim noktasını kaldır'
+            args:
+              spot: 'SPOT'
+      season:
+        name: season
+        aliases: []
+        description: "Dünya ve nokta başına mevsim ayarları; argümansız: durduğun yerin mevsimi"
+        sub:
+          menu:
+            name: menu
+            aliases: []
+            description: "Dünyaların mevsim ayarlarını aç"
+          world:
+            name: world
+            aliases: []
+            description: "Bir dünyanın mevsim ayarını belirle (VALUE inherit kaldırır)"
+            args:
+              world: 'WORLD'
+              key: 'KEY'
+              value: 'VALUE'
+          spot:
+            name: spot
+            aliases: []
+            description: "Bir noktanın mevsim ayarını belirle (VALUE inherit kaldırır)"
+            args:
+              spot: 'SPOT'
+              key: 'KEY'
+              value: 'VALUE'
+      blizzard:
+        name: blizzard
+        aliases: []
+        description: "Kalıcı tipi bölgeleri"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Tipi bölgelerini listele"
+          menu:
+            name: menu
+            aliases: []
+            description: "Tipi bölgesi menüsünü aç"
+          add:
+            name: add
+            aliases: []
+            description: "Durduğun yere bir tipi bölgesi ekle"
+            args:
+              zone: 'ZONE'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: "Bir tipi bölgesini kaldır"
+            args:
+              zone: 'ZONE'
+          set:
+            name: set
+            aliases: []
+            description: "Bir bölgenin tek bir güç ayarını değiştir"
+            args:
+              zone: 'ZONE'
+              key: 'KEY'
+              value: 'VALUE'
+          preset:
+            name: preset
+            aliases: []
+            description: "Bir bölgeye hazır güç ver: light, strong veya extreme"
+            args:
+              zone: 'ZONE'
+              preset: 'PRESET'
+      sled:
+        name: sled
+        aliases: []
+        description: "Kızak parkurları ve en iyi süreler"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Kızak parkurlarına ve en iyi sürelere göz at"
+          top:
+            name: top
+            aliases: []
+            description: "Bir parkurun en iyi süreleri"
+            args:
+              run: "RUN"
+          create:
+            name: create
+            aliases: []
+            description: "Parkurun başlangıcını buraya ayarla"
+            args:
+              run: "RUN"
+          finish:
+            name: finish
+            aliases: []
+            description: "Parkurun bitişini buraya ayarla"
+            args:
+              run: "RUN"
+          delete:
+            name: delete
+            aliases: []
+            description: "Parkurun ve sürelerinin silinmesini onayla"
+            args:
+              run: "RUN"
+      surrender:
+        name: surrender
+        aliases: []
+        description: "Kar topu düellonu bırak; rakibin kazanır"
+      duel:
+        name: duel
+        aliases: []
+        description: "Bir oyuncuya kar topu düellosu için meydan oku"
+        args:
+          player: PLAYER
+warmth-ready: '<gold>Sıcaklık depolandı! Kış soğuğuna karşı {seconds} saniye korunuyorsun.</gold>'
+warmth-empty: '<gray>Depolanmış sıcaklığın bitti.</gray>'
+warmth-status: '<gold>Depolanmış sıcaklık: {seconds} saniye</gold>'
+
+warmth-overview: "Soğuk: %{cold} · Depolanmış sıcaklık: {seconds}s · Ekipman koruması: %{protection}"
+warmth-tip: "Yanan bir ısı kaynağının yakınında ya da çatı altında ısın. Deri ve el ısıtıcıları ortam soğuğunu azaltır; vanilya tozlaşmış kardan korumaz."
+warmth-disabled: "Kış soğuğu kapalı."
+
+# Ücretsiz özellik sürümü: görevler
+missions-title: "Topluluk kış görevleri — mevsim {season}"
+missions-row: "{mission}: {objective} — {progress}/{goal}"
+missions-complete: "Topluluk hedefi tamamlandı: {mission}! Ödülünü /winter claim ile al."
+missions-denied: "Kış görevlerine katılamazsın."
+missions-disabled: "Topluluk görevleri kapalı."
+missions-paused: "İlerleme yalnızca etkin bir dünyada gerçek ve etkin bir kış sırasında sayılır."
+missions-claim: "Tamamlanan hedefler, uygun her oyuncuya mevsimde bir kez ödül verir. /winter claim kullan."
+missions-objective-snowball_hit: "Kar topu isabetleri"
+missions-objective-hot_meal: "Yenen sıcak yemekler"
+missions-objective-advent_door: "Açılan Advent kapıları"
+storm:
+  warning: "<aqua>❄ {minutes} dk içinde {kind} geliyor – bir çatı altına ya da ateşin yanına geç!"
+  started: "<white>❄ {kind} başladı ({minutes} dk). Korunaklı ve sıcak kal."
+  ended: "<gray>❄ {kind} bitti."
+  shelter: "<white>❄ {kind}! Bir sığınak bul: çatı ya da ateş."
+  status-active: "<white>❄ Şu an {kind}, {minutes} dk sonra bitiyor."
+  status-next: "<aqua>❄ Sonraki fırtına yaklaşık {minutes} dk içinde geliyor."
+  status-none: "<gray>❄ Burada planlanmış bir fırtına yok."
+  not-here: "<red>Fırtınalar yalnızca fırtınalar açıkken kış dünyalarında olur."
+  admin-started: "<green>{kind} başlatıldı."
+  admin-stopped: "<green>Fırtına bitti."
+  none-active: "<gray>Burada süren bir fırtına yok."
+  kind:
+    snowstorm: "Kar fırtınası"
+    blizzard: "Tipi"
+sled:
+  started: "<aqua>🛷 Parkur {run} – başla!"
+  finished: "<aqua>🛷 {run}: {time} (sıra {rank})."
+  outside: "<gold>{run} · {time} · İlk onun dışında"
+  outside-best: "<gold>{run} · {time} · Kişisel rekor · İlk onun dışında"
+  finished-best: "<gold>🛷 {run}: {time} – kişisel rekor! Sıra {rank}."
+  cancelled: "<gray>🛷 Yarış iptal edildi – kızaktan ayrıldın."
+  timeout: "<gray>🛷 {run} yarışı çok uzun sürdü ve iptal edildi."
+  none: "<gray>Henüz kızak parkuru yok. Yöneticiler: /winter sled create NAME"
+  list: "<aqua>Kızak parkurları: <white>{runs}</white> <gray>– /winter sled top RUN"
+  unknown: "<red>{run} adında bir kızak parkuru yok."
+  top-empty: "<gray>{run} üzerinde henüz süre yok – ilk sen ol!"
+  top-header: "<aqua>🛷 {run} üzerindeki en iyi süreler:"
+  top-line: "<gray>{rank}. <white>{player}</white> – {time}"
+  start-set: "<green>{run} başlangıcı buraya ayarlandı. Şimdi bitişe git ve /winter sled finish {run} kullan."
+  finish-set: "<green>{run} bitişi buraya ayarlandı. Parkur hazır."
+  finish-first: "<red>Önce bu dünyada {run} oluştur: /winter sled create {run}"
+  limit: "<red>Zaten 64 kızak parkuru var."
+  deleted: "<green>{run} kızak parkuru silindi."
+  bad-name: "<red>1-24 harf, rakam, - veya _ kullan."
+  no-permission: "<red>Kızak parkurlarını yalnızca yöneticiler değiştirebilir."
+  players-only: "<red>Noktanın olması gereken yerde dur – yalnızca oyuncular."
+  unavailable: "<red>Kızak parkurları şu an kullanılamıyor."
+  usage: "<gray>/winter sled [list|top RUN|create RUN|finish RUN|delete RUN]"
+panel-unavailable: 'Bu işlem artık kullanılamıyor. Menüyü yeniden aç.'
+panel-days: 'Kapılar {first}–{last}'
+panel-door-locked: 'Kilitli'
+panel-door-ready: 'Açılmaya hazır'
+panel-door-opened: 'Açıldı'
+panel-door-missed: 'Kaçırıldı'
+panel-season: 'Mevsim'
+panel-phase: "Evre"
+panel-mode: 'Tarih modu'
+panel-strength: 'Kar gücü: %{value}'
+panel-phase-off: 'Kış dışı'
+panel-phase-frost: 'İlk don'
+panel-phase-winter: 'Kış'
+panel-phase-thaw: 'Erime'
+panel-mode-faulted: 'Depolama hatası'
+panel-mode-thaw: 'Zorunlu erime'
+panel-mode-calendar: 'Gerçek takvim'
+panel-mode-manual: 'Elle tarih'
+build-on: "<aqua>🧱 Karsız inşa açık: bu noktanın {radius} blok çevresindeki eklenti karı temizlendi ve açık kaldığı sürece geri gelmez. /winter build veya Kış menüsü kapatır."
+build-off: "<gray>Karsız inşa kapalı: bu nokta {minutes} dakika daha karsız kalır, sonra kar yavaşça döner."
+build-active: '<dark_aqua>🧱 İnşa modu açık (/winter build)'
+build-disabled: '<yellow>İnşa modu config.yml içinde kapalı.'
+spot-added: '<green>{name} mevsim noktası eklendi: kar buradan {radius} blok içinde yağar.'
+spot-removed: '<gray>{name} mevsim noktası kaldırıldı.'
+spot-missing: '<red>{name} adında bir mevsim noktası yok.'
+spot-none: '<gray>Mevsim noktası yok: kar kış dünyalarının her yerine yağar. /winter spot add NAME RADIUS'
+spot-list: '<aqua>Mevsim noktaları: <white>{spots}'
+status-spots: '<gray>Mevsim noktaları: kar yalnızca {count} noktanın içine yağar. /winter spot list onları gösterir.'
+status-tracking-limit: '<red>Kış kar koymayı durdurdu: {limit} izleme sınırına ulaşıldı; performance.max-tracked-blocks değerini yükselt</red>'
+status-terrain: '<gray>Arazi: yüklü {loaded} chunk''ın {settled} tanesi oturdu{left}</gray>'
+status-terrain-left: ', yaklaşık {seconds} sn kaldı'
+status-terrain-work: '<gray>İş: {visits} ziyaret/sn, {changes} değişiklik/sn, tick başına {millis} ms (değişiklik başına uygulama {apply} µs, kayıt {write} µs)</gray>'
+status-old-journal: '<gray>Eski günlükten (blocks.jsonl) {count} konum, chunk''ları yüklenince onlara taşınır.'
+snowfall-on: '<aqua>❄ Etrafında yağan kar açık. /winter snowfall kapatır.'
+snowfall-off: '<gray>Senin için yağan kar kapalı. /winter snowfall geri açar.'
+snowfall-disabled: '<yellow>Yağan kar bu sunucuda kapalı (config.yml içinde snowfall.enabled).'
+status-snowfall-on: '<gray>Kar yağışı: açık (saniyede {amount} kar tanesi, yarıçap {radius})'
+status-snowfall-off: '<gray>Kar yağışı: kapalı'
+status-wind-blown-on: '<gray>Rüzgârla savrulan kar: açık (rüzgâr {from}° yönünden, dikeyden {angle}°; {rays} ışın izlendi, {reads} blok okuması)'
+status-wind-blown-off: '<gray>Rüzgârla savrulan kar: kapalı'
+status-snow-cover: '<gray>Kar örtüsü: {mode} (smooth ile biyom derinliği, rampalar ve yuvarlak basamaklar; classic = 1.26.0''a kadarki görünüm)'
+admin-snowfall: '<yellow>Kar yağışı</yellow>'
+admin-snowfall-label: 'Kar yağışı miktarı (0 = kapalı)'
+admin-snowfall-text: 'Hava durumundan bağımsız olarak her oyuncunun çevresine saniyede düşen kar tanesi sayısı. 0 etkiyi kapatır. Yalnızca yerde karın ne kadar hızlı biriktiğini değiştiren kar hızından ayrıdır.'
+admin-snowfall-set: '<green>Kar yağışı saniyede {value} kar tanesine ayarlandı.</green>'
+admin-snowfall-unset: '<green>Kar yağışı kapatıldı.</green>'
+spot-invalid: '<red>Ad için 1–32 küçük harf, rakam, alt çizgi veya tire kullan.'
+feature-off: "<yellow>Bu özellik bu sunucuda kapalı."
+feature-needs: "<yellow>Bunun için bu sunucuda kapalı olan “{name}” ({switch}) gerekiyor."
+features:
+  hub-mode: "Kar, bayramlar ve Advent takvimiyle hafif bir lobi çalıştır. Yeniden başlatma gerektirir."
+  snow: "Eklenti karı ve buzu. Kapalı: yeni bir şey oluşmaz, olanlar /winter thaw'a kadar kalır."
+  snow-spring-thaw: "calendar.thaw'dan itibaren ilkbahar erimesi. Kapalı: kar /winter thaw'a veya sonraki kışa kadar kalır."
+  snow-drifts: "Farklı derinlikte kar yığınları. Kapalı: eşit derinlik."
+  snow-soft-edges: "Korunan bölgelerde ve hariç tutulan biyomlarda yumuşak kar kenarları."
+  snow-wind-blown: "Kar, rüzgâra açık çatı kenarlarının ve ağaç tepelerinin altına da yerleşir. Kapalı odaların içine asla."
+  season-spots: "Mevsim noktaları: kar yalnızca /winter spot ile ayarlanan dairelerin içinde yağar."
+  holidays: "Bayramlar: hediyeler, yeni yıl geri sayımı ve havai fişekler."
+  holidays-countdown: "Eylem çubuğunda yeni yıl geri sayımı."
+  cold-hot-meals: "Güveçler ve çorbalar soğuğu giderir."
+  cold-warm-hands: "Elde tutulan fener soğuğu engeller."
+  snowball-fight-duels: "Kar topu düelloları (/winter duel ve oyuncu menüsü)."
+  snowball-fight-hit-chill: "Kar topu isabeti hedefi daha çok üşütür."
+  sledding-runs: "En iyi sürelerle zamanlı kızak parkurları (/winter sled)."
+  admin-menu: "Kış yönetim menüsü (/winter admin)."
+  date-tools: "Tarih araçları: /winter preview, setdate ve resume."
+  world-events: "Core etkinlik kataloğunda kış etkinlikleri ve durumu."
+  tutorial: "Core menüsünde kış öğreticisi. /winter reload ile uygula."
+  rankings: "Panolar ve yer tutucular için winter:snowball-hits ve winter:snowball-wins sıralamaları (Vystorm Core 0.67.0 gerekir)."
+  frost: "Kıyı donu: su kıyıdan itibaren donar."
+  weather: "Kış havası ve karlı gökyüzü."
+  spawns: "SpawnDirector için mevsimsel yaratık ağırlıkları."
+  cold: "Soğuk: don katmanı ve yavaş yürüme, ateşle sıcaklık."
+  cold-reserve: "Ateşten sonraki bir gezi için depolanan sıcaklık."
+  advent-calendar: "24 kapılı Advent takvimi."
+  snowball-fight: "Kar topu isabetleri ve mevsimlik sıralama."
+  community-missions: "Ortak ödüllü topluluk görevleri."
+  lamps: "Cam bloklarda Noel ışıkları."
+  seasons: "Yıl boyu mevsimler: bitkiler ilkbahar, yaz ve sonbaharda değişir."
+  storms: "Uyarılı kar fırtınaları ve tipiler."
+  sledding: "Tekneler karda daha hızlıdır."
+  build-mode: "Karsız inşa: oyuncular çevrelerindeki eklenti karını temizler (/winter build veya Kış menüsü)."
+  build-mode-halo: "Yüzeyin yakınında oyuncuların koyduğu veya kırdığı blokların çevresinde karsız hale."
+  build-mode-under-blocks: "Eklenti karının üstüne konan blok, erime boyunca altındaki karı korur, böylece asla havada kalmaz."
+  snowfall: "Oyuncuların çevresinde yağan kar parçacıkları."
+  snow-cover-leaves: "Ağaç yapraklarında kar."
+  snow-cover-small-plants: "Kar küçük bitkileri örter; erimede geri gelirler."
+  snow-remove-tall-plants: "Uzun bitkiler kışın kaybolur, erimede geri gelir."
+  snow-ramps: "Tek blokluk basamaklara doğru kar rampaları."
+  snow-cover-stairs-and-slabs: "Merdivenlerde ve alt yarım bloklarda kar."
+  protection-protect-core-regions: "Bir bölge winter bayrağını ayarlamadıkça Core bölgelerinde kar yok."
+  weather-packet-snow: "İstemcide karlı biyom görünümü."
+  weather-warm-biome-particles: "Yedek olarak sıcak biyomlarda kar parçacıkları."
+  holidays-advent: "Her Advent haftasında bir hediye."
+  holidays-christmas: "Bir Noel hediyesi."
+  holidays-new-year: "Yeni yıl hediyesi ve geri sayım."
+  holidays-fireworks: "Yeni yılda havai fişek parçacıkları."
+  cold-damage: "Tamamen donan oyuncular don hasarı alır."
+  cold-breath: "Soğukta görünen nefes."
+  cold-warnings: "Soğuk ve sıcaklık hakkında eylem çubuğu ipuçları."
+  advent-calendar-catch-up: "Kaçırılan kapılar Aralık içinde daha sonra açılabilir."
+  advent-calendar-join-reminder: "Bir kapı beklerken girişte sohbet ipucu."
+  storms-darkness: "Tipiler dışarıdaki görüşü karartır."
+  blizzard-zones: "Kalıcı tipi bölgeleri: her zaman tam kış ve kendi güçlü bir tipi (/winter blizzard)."
+  event-chat: "Etkinlikler (fırtınalar, topluluk görevleri, yeni yıl) ayrıca sohbet satırı olarak; kapalıysa dünyada ve eylem çubuğunda görünür."
+  frost-brittle-ice: "Minecraft 26.4: göletler önce kırılgan buza dönüşür ve sonra sertleşir; erime de aynı yoldan geri döner."
+  snow-icicles: "Minecraft 26.4: rüzgârla savrulan karlı çatı kenarlarının altında buz saçakları; erimede damlar ve erir."
+  cold-freezing-effect: "Minecraft 26.4: tamamen donan oyuncular vanilya Freezing etkisi alır (don hasarı gerekir)."
+  frostbites: "Minecraft 26.4: derin kışta veya bir tipi bölgesinde dışarıdaki zombiler frostbite'a dönüşür."
+  aurora: "Bazı açık kış gecelerinde kuzey ışıkları (yalnızca parçacıklar)."
+  crops: "Açık gökyüzü altındaki tarla ürünleri kışın daha yavaş büyür; seralar her zamanki gibi."
+  advent-calendar-deep-freeze: "Minecraft 26.4: bazı kapıların ardında kar tuğlaları, sert buz tuğlaları, buz kristalleri ve Flurry plağı."
+switch-names:
+  hub-mode: "Hub modu"
+  snow: "Kar ve buz"
+  snow-spring-thaw: "İlkbahar erimesi"
+  snow-drifts: "Kar yığınları"
+  snow-soft-edges: "Yumuşak kar kenarları"
+  snow-wind-blown: "Rüzgârla savrulan kar"
+  season-spots: "Mevsim noktaları"
+  holidays: "Bayramlar"
+  holidays-countdown: "Yeni yıl geri sayımı"
+  cold-hot-meals: "Sıcak yemekler"
+  cold-warm-hands: "Sıcak eller"
+  snowball-fight-duels: "Kar topu düelloları"
+  snowball-fight-hit-chill: "Kar topu isabetinde üşüme"
+  sledding-runs: "Zamanlı kızak parkurları"
+  admin-menu: "Yönetici menüsü"
+  date-tools: "Tarih araçları"
+  world-events: "Dünya etkinlikleri"
+  tutorial: "Öğretici"
+  rankings: "Sıralamalar"
+  frost: "Kıyı donu"
+  weather: "Kış havası"
+  spawns: "Mevsimsel yaratık doğuşları"
+  cold: "Soğuk"
+  cold-reserve: "Depolanmış sıcaklık"
+  advent-calendar: "Advent takvimi"
+  snowball-fight: "Kar topu savaşları"
+  community-missions: "Topluluk görevleri"
+  lamps: "Noel ışıkları"
+  seasons: "Yıl boyu mevsimler"
+  storms: "Kar fırtınaları"
+  sledding: "Kızak"
+  build-mode: "İnşa modu"
+  build-mode-halo: "Karsız hale"
+  build-mode-under-blocks: "Blokların altında kar"
+  snowfall: "Yağan kar"
+  snow-cover-leaves: "Yapraklarda kar"
+  snow-cover-small-plants: "Küçük bitkilerde kar"
+  snow-remove-tall-plants: "Kışın gizlenen uzun bitkiler"
+  snow-ramps: "Kar rampaları"
+  snow-cover-stairs-and-slabs: "Merdiven ve yarım bloklarda kar"
+  protection-protect-core-regions: "Core bölgelerinde kar yok"
+  weather-packet-snow: "Karlı biyom görünümü"
+  weather-warm-biome-particles: "Sıcak biyomlarda kar parçacıkları"
+  holidays-advent: "Advent hediyeleri"
+  holidays-christmas: "Noel hediyesi"
+  holidays-new-year: "Yeni yıl hediyesi"
+  holidays-fireworks: "Yeni yıl havai fişekleri"
+  cold-damage: "Don hasarı"
+  cold-breath: "Görünen nefes"
+  cold-warnings: "Soğuk ipuçları"
+  advent-calendar-catch-up: "Kaçırılan kapıları telafi et"
+  advent-calendar-join-reminder: "Girişte sohbet ipucu (Advent kapısı bekliyor)"
+  storms-darkness: "Daha karanlık tipiler"
+  blizzard-zones: "Tipi bölgeleri"
+  event-chat: "Etkinlik sohbet satırları"
+  frost-brittle-ice: "Kırılgan buz"
+  snow-icicles: "Buz saçakları"
+  cold-freezing-effect: "Freezing etkisi"
+  frostbites: "Frostbite"
+  aurora: "Kuzey ışıkları"
+  crops: "Kış ürünleri"
+  advent-calendar-deep-freeze: "Deep Freeze hediyeleri"
+placeholder:
+  phase: "Mevsim evresi: OFF, FROST, WINTER veya THAW"
+  strength: "Yüzde olarak kar gücü, 0 ile 100 arası"
+  holiday: "Bugünkü bayram: NONE, ADVENT, CHRISTMAS veya NEW_YEAR; bayramlar kapalıysa boş"
+  season_year: "Mevcut mevsimin başladığı yıl"
+  date: "Kış tarihi (yıl-ay-gün); ayarlıysa test tarihi"
+  days_to_next_milestone: "Sonraki zirve, erime veya bitişe kalan gün; yoksa boş"
+  active: "true veya false: oyuncunun dünyasında kış etkin"
+  cold: "Oyuncunun yüzde olarak soğuğu; soğuk kapalıysa boş"
+  warmth_seconds: "Depolanmış sıcaklık saniyesi; soğuk veya sıcaklık yedeği kapalıysa boş"
+  cold_protection: "Deri ve el ısıtıcılarından yüzde olarak soğuk koruması"
+  snowball_hits: "Bu mevsimdeki kar topu isabetleri; kar topu savaşları kapalıysa boş"
+  snowball_wins: "Bu mevsimdeki düello zaferleri"
+  snowball_rank: "Kar topu sıralamasındaki yer, isabet yoksa 0"
+  calendar_opened: "Bu yıl açılan Advent kapıları; takvim kapalıysa boş"
+  calendar_waiting: "Bugün bekleyen Advent kapıları"
+rankings:
+  snowball-hits:
+    label: "Kar topu isabetleri"
+    description: "Bu kış mevsimindeki kar topu isabetleri"
+  snowball-wins:
+    label: "Kar topu düello zaferleri"
+    description: "Bu kış mevsiminde kazanılan kar topu düelloları"
+player-panel-title: "Kış"
+player-panel-subtitle: "Senin kışın: sıcaklık, yağan kar, görevler ve kar topu düelloları"
+player-panel-date: "Tarih"
+player-panel-status: "{phase} · %{value}"
+player-panel-status-lore: "Tarih: {date}"
+player-panel-snowfall: "Yağan kar"
+player-panel-snowfall-text: "Etrafında yağan kar taneleri (yalnızca senin için)"
+player-panel-snowfall-on: "Yağan kar: açık"
+player-panel-snowfall-off: "Yağan kar: kapalı"
+player-panel-missions: "Görevler"
+player-panel-claim: "Al ({pending})"
+player-panel-claim-text: "Hediyelerini ve görev ödüllerini al"
+player-panel-duel: "Kar düellosu"
+player-panel-duel-text: "Bir oyuncuya kar topu düellosu için meydan oku"
+player-panel-duel-name: "Oyuncu adı"
+player-panel-duel-not-here: "Şu an kar topu savaşında değilsin"
+build-limit: "<yellow>Sunucunun {max} karsız alanının hepsi kullanımda. Daha sonra tekrar dene."
+build-cooldown: "<yellow>Karsız alanını yeniden taşımadan önce {seconds} sn bekle."
+build-protected: "<yellow>Burada inşa etmene izin yok, bu yüzden kar kalıyor."
+build-started: "🧱 {radius} blok içindeki kar temizleniyor…"
+build-cleared: "🧱 Karsız: {seconds} sn içinde {blocks} blok temizlendi"
+build-ended: "❄ Karsız alanın sona erdi: kar yavaşça geri dönüyor."
+player-panel-build: "Karsız"
+player-panel-build-on-text: "Açık: açtığın yerin {radius} blok çevresinde eklenti karı yok"
+player-panel-build-after-text: "Kapalı: {minutes} dk daha karsız, sonra kar geri döner"
+player-panel-build-off-text: "İnşa edebilmen için çevrendeki {radius} blok içindeki karı temizler"
+player-panel-build-on: "Karsız inşa: açık, yarıçap {radius}"
+player-panel-build-off: "Karsız inşa: kapalı"
+status-build: "<gray>Karsız inşa: {areas} alan (sınır {max}), yeni blokların çevresinde {halos} hale, {cleared} konum temizlendi"
+admin-build: "İnşa"
+admin-build-text: "Karsız inşa: {max} alandan {areas} tanesi kullanımda, yeni blokların çevresinde {halos} hale."
+admin-build-permanent: "Kalıcı olarak karsız kalacak bir yer için bir mevsim noktası (/winter spot) ya da winter bayrağı false olan bir bölge kullan (Vystorm Protect veya Core bölgeleri)."
+
+area-flag:
+  cold: "Kış soğuğu"
+  cold-desc: "Burada oyuncular kış soğuğundan donamaz."
+  storms: "Kış fırtınaları"
+  storms-desc: "Kış fırtınalarının burada yerel etkisi yok."
+  sledding: "Kızak"
+  sledding-desc: "Tekne hızlandırmaları ve zamanlı kızak parkurları burada kapalı."
+  snowball-fight: "Kar topu savaşları"
+  snowball-fight-desc: "Kar topu isabetleri ve düello meydan okumaları burada kapalı."
+  build-halo: "Karsız inşa halesi"
+  build-halo-desc: "Yüzey düzenlemeleri burada karsız hale oluşturamaz veya yenileyemez."
+  lamps: "Kış lambaları"
+  lamps-desc: "Kış lambaları burada özgün cam rengini korur."
+admin-confirm: "Değişikliği onayla"
+admin-thaw-confirm: "{worlds} içindeki tüm kış karı ve buzu erir. Takvime dönmek için /winter resume kullan."
+snowball-target-permission: "{player} düello yapmak için winter.snowball iznine ihtiyaç duyar."
+snowball-target-mode: "{player} Hayatta Kalma veya Macera modunda olmalı."
+snowball-paused: "Kar topu savaşları duraklatıldı."
+spot-confirm-remove: "{old} konumundaki {spot} kaldırılsın mı?"
+spot-confirm-replace: "{spot}, {old} konumundan {new} konumuna taşınsın mı?"
+sled-confirm-delete: "{run} ve kayıtlı {count} süresi silinsin mi?"
+sled-confirm-reset: "{run} değiştirilsin ve kayıtlı {count} süresi temizlensin mi?"
+menu-season-spots: "Mevsim noktaları"
+menu-sled-runs: "Kızak parkurları"
+menu-spot-row: "{spot} · {location} · Kaldır"
+menu-run-row: "Parkur {run}"
+menu-previous: "Önceki sayfa"
+menu-next: "Sonraki sayfa"
+menu-add-spot: "Buraya nokta ekle"
+menu-set-start: "Başlangıcı buraya ayarla"
+menu-set-finish: "Bitişi buraya ayarla"
+menu-name: "Ad"
+menu-radius: "Yarıçap"
+menu-warmth: "Sıcaklık"
+menu-storm: "Fırtına görünümü"
+menu-scores: "Mevsim puanları"
+menu-surrender: "Düelloyu bırak"
+menu-surrender-confirm: "Bu düello bırakılsın mı? Rakibin zafer alır."
+menu-hub: "Hub'a dön"
+menu-close: "Kapat"
+menu-activities: "Etkinlikler"
+player-panel-status-tab: "Genel bakış"
+admin-tab-snow: "Kar"
+player-panel-cold: "Soğuk"
+player-panel-protection: "Zırh"
+
+duel-expired: "O davetin süresi doldu."
+
+duel-cancelled: "Düello iptal edildi. Sonuç kaydedilmedi."
+
+duel-space: "Düello kar topları için {slots} envanter yuvası boşalt."
+
+duel-decline: "Reddet"
+
+duel-mute: "Davetleri sessize al"
+
+duel-muted: "Davetler sessize alındı. Açmak için /winter snowball invites kullan."
+
+duel-unmuted: "Davetler açıldı."
+
+duel-unavailable: "Bu oyuncu davetler için uygun değil."
+
+recovery-complete: "Yeniden ısındın."
+
+seasonal-harvest: "Mevsimsel örtü eşya düşürmez. Doğal kar ve buz yine de normal şekilde toplanabilir."
+
+holiday-credit: "Bir bayram hediyesi kesende bekliyor. /winter claim kullan."
+
+calendar-dismiss: "Sonraki Advent'e kadar sessize al"
+
+calendar-all: "Hazır tüm kapıları aç"
+
+calendar-batch: "{count} kapı açıldı. Kalan hediyeler kesende."
+
+spot-first: "Bu noktanın dışındaki kar {world} genelinde erir."
+
+spot-last: "Kar yeniden {world} genelinde yayılır."
+
+state-none: "Yok"
+
+state-advent: "Advent"
+
+state-christmas: "Noel"
+
+state-new_year: "Yeni yıl"
+
+goal-warm_supper: "Sıcak akşam yemeği"
+
+goal-advent_together: "Birlikte Advent"
+
+goal-snowball_festival: "Kar topu festivali"
+
+lamp-first: "İlk köşe kaydedildi. Karşı köşeye nişan al ve komutu tekrarla."
+
+lamp-bounds: "Tek bir dünyanın yüklü chunk'larında en fazla 256 blok seç."
+
+lamp-changed: "{count} lamba kaydı değiştirildi."
+
+weather-pause: "Mevsimsel hava {world} dünyasında {minutes} dakika duraklatıldı."
+
+weather-resumed: "Mevsimsel hava kontrolü {world} dünyasında sürdürüldü."
+
+storm-effects-full: "Tam fırtına görselleri açıldı."
+
+storm-effects-reduced: "Azaltılmış fırtına görselleri açıldı."
+
+damaged-list: "Hasarlı chunk kayıtları: {chunks}"
+
+
+status-hub-mode: "Hub modu: açık - yalnızca kar, bayramlar ve Advent takvimi"
+status-hub-mode-keep: "Hub modu: açık - kar, bayramlar ve Advent takvimi, ayrıca {features}"
+hub-snowfall-required: "Hub modu yağan karı açar. Oyuncular kar tanelerini /winter snowfall ile gizleyebilir."
+
+# 1.32.0: dünya ve nokta başına mevsim ayarları, kalıcı tipi bölgeleri
+season-here: "<aqua>Buradaki mevsim: <white>{season}</white>, kış gücü %{strength}, kar derinliği %{snow} <gray>({source})"
+season-source-global: "genel ayarlar"
+season-source-world: "dünya {name}"
+season-source-spot: "nokta {name}"
+season-source-blizzard: "tipi bölgesi {name}"
+season-set: "<green>{target}: {key} = {value}"
+season-unset: "<gray>{target}: {key} yeniden devralındı ({value})."
+season-bad-key: "<red>Bilinmeyen ayar {key}. Şunlardan birini kullan: {keys}"
+season-bad-value: "<red>{value}, {key} için uygun değil."
+season-no-world: "<red>{name} adında yüklü bir dünya yok."
+season-target-world: "Dünya {name}"
+season-target-spot: "Nokta {name}"
+season-key-active: "Mevsim etkin"
+season-key-season: "Mevsim"
+season-key-mode: "Döngü"
+season-key-length-days: "Mevsim başına gün"
+season-key-offset-days: "Gün cinsinden takvim kayması"
+season-key-plants: "Yıl boyu bitkiler"
+season-key-snow: "Kar ve buz"
+season-key-snow-strength: "Kar derinliği"
+season-key-cold: "Soğuk"
+season-key-cold-strength: "Soğuk gücü"
+season-value-true: "açık"
+season-value-false: "kapalı"
+season-value-cycle: "takvime göre"
+season-value-spring: "hep ilkbahar"
+season-value-summer: "hep yaz"
+season-value-autumn: "hep sonbahar"
+season-value-winter: "hep kış"
+season-value-real: "gerçek yıl"
+season-value-monthly: "ayda bir mevsim"
+season-value-weekly: "haftada bir mevsim"
+menu-world-seasons: "Dünya mevsimleri"
+menu-world-row: "{world} · {season} · %{strength} kış"
+menu-world-row-lore: "<gray>Tıkla: {world} mevsim ayarları"
+menu-season-title: "Mevsimler: {target}"
+menu-rule-row: "{name}: {value}"
+menu-rule-own: "{value} (burada ayarlı)"
+menu-rule-inherited: "{value} (devralınan)"
+menu-rule-lore: "<gray>Sol: sonraki · Sağ: geri · Shift: devral"
+menu-zone-lore: "<gray>Sol: daha çok · Sağ: daha az · Shift: kapalı"
+menu-season-now: "Şu an burada: {season}, %{strength} kış, %{snow} kar"
+menu-spot-row-edit: "{spot} · {location}"
+menu-spot-remove: "Noktayı kaldır"
+admin-places: "Yerler"
+admin-places-text: "Dünya ve nokta başına mevsim ayarları ile kalıcı tipi bölgeleri."
+blizzard-added: "<green>{name} tipi bölgesi buraya ayarlandı: yarıçap {radius}."
+blizzard-removed: "<gray>{name} tipi bölgesi kaldırıldı."
+blizzard-missing: "<red>{name} adında bir tipi bölgesi yok."
+blizzard-none: "<gray>Henüz tipi bölgesi yok. /winter blizzard add NAME RADIUS"
+blizzard-list: "<aqua>Tipi bölgeleri: <white>{zones}"
+blizzard-set: "<green>{name}: {key} = {value}"
+blizzard-preset: "<green>{name}: {preset}."
+blizzard-bad-key: "<red>Bilinmeyen ayar {key}. Şunlardan birini kullan: {keys}"
+blizzard-bad-value: "<red>{value}, {key} için uygun değil."
+blizzard-confirm-remove: "{zone} tipi bölgesi kaldırılsın mı?"
+blizzard-key-density: "Kar yoğunluğu"
+blizzard-key-wind: "Rüzgâr"
+blizzard-key-fog: "Zayıf görüş"
+blizzard-key-damage: "Don hasarı"
+blizzard-key-buildup: "Kar birikmesi"
+blizzard-key-sound: "Rüzgâr sesi"
+menu-blizzard-zones: "Tipi bölgeleri"
+menu-blizzard-row: "{zone} · {location}"
+menu-blizzard-title: "Tipi bölgesi {zone}"
+menu-add-blizzard: "Buraya bölge ekle"
+menu-blizzard-remove: "Bölgeyi kaldır"
+menu-preset-light: "Hafif tipi"
+menu-preset-strong: "Güçlü tipi"
+menu-preset-extreme: "Aşırı tipi"

@@ -1,0 +1,11 @@
+title: 'Winter Is Coming'
+pages:
+  - title: 'Winter op de server'
+    text: |
+      De winter volgt de kalender: sneeuw groeit, water bevriest en het wordt koud. /winter status toont de datum, de fase en jouw kou.
+  - title: 'Blijf warm'
+    text: |
+      Vuur, lava en brandende kampvuren warmen je op; daken geven beschutting. Elk leren pantserstuk houdt een kwart van de kou tegen, en soepen en stoofpotten helpen ook.
+  - title: 'Cadeaus en sneeuwballengevechten'
+    text: |
+      /winter calendar opent in december de adventskalender. Raak spelers met sneeuwballen voor het klassement of daag ze uit met /winter duel PLAYER.

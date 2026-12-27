@@ -24,7 +24,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** The rankings winter:snowball-hits and winter:snowball-wins in Core's placeholders (Winter 1.26.0, Core 0.67.0). */
 class WinterRankingsTest {
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn", "nl", "pl", "id", "ja", "ko", "tr", "vi", "el");
     private static final Plugin WINTER = PlaceholderTesting.plugin("WinterIsComing");
     private static final UUID ALEX = UUID.nameUUIDFromBytes("alex".getBytes()), SAM = UUID.nameUUIDFromBytes("sam".getBytes()),
             KIM = UUID.nameUUIDFromBytes("kim".getBytes()), LEE = UUID.nameUUIDFromBytes("lee".getBytes());

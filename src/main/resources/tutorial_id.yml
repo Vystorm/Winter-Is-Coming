@@ -1,0 +1,11 @@
+title: 'Winter Is Coming'
+pages:
+  - title: 'Musim dingin di server'
+    text: |
+      Musim dingin mengikuti kalender: salju menumpuk, air membeku, dan udara menjadi dingin. /winter status menampilkan tanggal, fase, dan dinginmu.
+  - title: 'Tetap hangat'
+    text: |
+      Api, lava, dan api unggun yang menyala menghangatkanmu; atap melindungimu. Setiap potong armor kulit menahan seperempat dingin, dan sup serta semur juga membantu.
+  - title: 'Hadiah dan perang bola salju'
+    text: |
+      /winter calendar membuka kalender Adven di bulan Desember. Lempar pemain dengan bola salju untuk papan peringkat atau tantang mereka dengan /winter duel PLAYER.

@@ -8,7 +8,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import static org.junit.jupiter.api.Assertions.*;
 
 class LanguageRegressionTest {
-    @ParameterizedTest @ValueSource(strings={"en","de","zh_cn","fr","pt_br","it","ru"})
+    @ParameterizedTest @ValueSource(strings={"en","de","zh_cn","fr","es","pt_br","it","ru","nl","pl","id","ja","ko","tr","vi","el"})
     void recoveryPathIsLiteralAndButtonsAreLocalized(String language) throws Exception {
         try(var reader=new InputStreamReader(getClass().getResourceAsStream("/lang/"+language+".yml"),StandardCharsets.UTF_8)) {
             YamlConfiguration texts=new YamlConfiguration();texts.load(reader);

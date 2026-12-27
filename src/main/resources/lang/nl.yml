@@ -1,0 +1,840 @@
+status: '<aqua>Winter</aqua> {date} | {phase} {strength}% | {holiday} | {mode} | Gevolgde posities: {blocks}'
+preview: '<aqua>Voorbeeld</aqua> {date}: {phase} {strength}% | {holiday}'
+denied: '<red>Je hebt winter.admin nodig.</red>'
+player-only: '<red>Dit commando vereist een speler met winter.claim.</red>'
+faulted: '<red>Winter is gepauzeerd na een opslagfout. Controleer het serverlog voordat je herstart.</red>'
+invalid: '<red>Ongeldige instelling: {reason}</red>'
+changed: '<green>Wintermodus bijgewerkt. Geladen gebieden passen zich geleidelijk aan.</green>'
+reloaded: '<green>Winterconfiguratie herladen.</green>'
+countdown: '<gold>Nieuwjaar over {seconds} seconden!</gold>'
+new-year: '<gold>Gelukkig nieuwjaar! Je nieuwjaarscadeau is beschikbaar met /winter claim.</gold>'
+no-gift: '<yellow>Hier is geen feestdagcadeau beschikbaar. Cadeaus gebruiken alleen de echte kalender.</yellow>'
+full: '<yellow>Maak één inventarisvak vrij voordat je claimt.</yellow>'
+claimed: '<yellow>Dit cadeau is al geclaimd of gereserveerd. Neem contact op met een beheerder als de levering is onderbroken.</yellow>'
+gift: '<green>Je seizoenscadeau is aangekomen. Fijne feestdagen!</green>'
+claims: 'Openstaande cadeaus in je Core-beloningszakje: {pending}.'
+claims-console: 'Beloningsgegevens: plugins/WinterIsComing/rewards/winter/. Controleer onderbroken leveringen met Core.'
+gift-busy: '<yellow>Claim nadat je je tijdelijke wereld of inventaris hebt verlaten, terwijl je leeft en online bent.</yellow>'
+gift-recovery: '<red>Core heeft een onderbroken cadeaulevering bewaard. Vraag een beheerder die te controleren; verwijder het beloningsgrootboek niet.</red>'
+invalid-date: '<red>{input} is geen geldige datum. Gebruik YYYY-MM-DD, bijvoorbeeld 2026-12-24.</red>'
+next-season: '<gray>De volgende winter begint op {date} (over {days} dagen).</gray>'
+milestone-peak: '<gray>De winter bereikt zijn hoogtepunt op {date} (over {days} dagen).</gray>'
+milestone-thaw: '<gray>De dooi begint op {date} (over {days} dagen).</gray>'
+milestone-end: '<gray>De winter eindigt op {date} (over {days} dagen).</gray>'
+cold-warning: '<aqua>Je krijgt het koud! Warm je op bij een kampvuur, ga naar binnen, draag leer of houd een lantaarn vast.</aqua>'
+cold-warming: '<gold>Het vuur warmt je op.</gold>'
+cold-status: '<aqua>Je kou: {percent}%</aqua>'
+cold-food: '<gold>De hete maaltijd warmt je op.</gold>'
+calendar-menu: 'Adventskalender'
+calendar-menu-desc: 'Een klein cadeau achter elk deurtje van 1 tot 24 december'
+calendar-title: 'Adventskalender {year}'
+calendar-disabled: '<yellow>De adventskalender staat uit op deze server.</yellow>'
+calendar-denied: '<red>Je hebt winter.calendar nodig.</red>'
+calendar-world: '<yellow>Deurtjes kunnen alleen in een winterwereld worden geopend.</yellow>'
+calendar-door-locked: '<gray>Deurtje {day}</gray>'
+calendar-door-locked-click: '<yellow>Deurtje {day} is nog dicht. Het gaat open op {date}.</yellow>'
+admin-speed: '<yellow>Sneeuwsnelheid</yellow>'
+admin-speed-lore: '<gray>Wijzigingen per seconde: {value}. Klik om aan te passen</gray>'
+admin-speed-label: 'Wijzigingen per seconde'
+admin-speed-text: 'Hoeveel sneeuw- en ijswijzigingen per seconde. Hoger is sneller; zeer hoge waarden kosten meer servertijd.'
+admin-speed-apply: 'Toepassen'
+admin-speed-set: '<green>Sneeuwsnelheid ingesteld op {value} wijzigingen per seconde.</green>'
+admin-back: 'Terug'
+admin-next: '<yellow>Volgend seizoen</yellow>'
+admin-next-lore: '<gray>Spring naar de eerste dag van het volgende seizoen</gray>'
+season-now: '<green>Het is nu {season}.</green>'
+season-name-spring: 'lente'
+season-name-summer: 'zomer'
+season-name-autumn: 'herfst'
+season-name-winter: 'winter'
+admin-title: 'Winterbeheer'
+admin-status: '<aqua>Vandaag: {date}</aqua>'
+admin-status-lore: '<gray>{phase}, {strength}% sneeuwsterkte, modus {mode}</gray>'
+admin-auto: "<yellow>Echte kalender</yellow>"
+admin-auto-lore: '<gray>Terug naar de echte datum</gray>'
+admin-winter: '<yellow>Nu winter</yellow>'
+admin-winter-lore: '<gray>Spring naar het hoogtepunt van de winter; zo kun je ook de adventskalender testen</gray>'
+admin-date: '<yellow>Kies een datum</yellow>'
+admin-date-lore: '<gray>Laat de winter lopen alsof het die dag is</gray>'
+admin-thaw: '<yellow>Alles laten dooien</yellow>'
+admin-thaw-lore: '<gray>Alle wintersneeuw en alle winterijs smelt</gray>'
+admin-settings: '<yellow>Alle instellingen</yellow>'
+admin-settings-lore: '<gray>Sneeuwhoogte, kou, kalender en meer</gray>'
+admin-lamp: "<yellow>Lamp markeren</yellow>"
+admin-lamp-lore: '<gray>Markeert of verwijdert het glasblok waar je naar kijkt</gray>'
+admin-date-question: 'Datum als YYYY-MM-DD'
+lamp-disabled: '<yellow>Kerstverlichting staat uit in config.yml.</yellow>'
+lamp-not-glass: '<yellow>Kijk eerst naar een glasblok.</yellow>'
+lamp-full: '<yellow>Limiet bereikt: maximaal {max} lampen.</yellow>'
+lamp-added: '<green>Lamp toegevoegd ({count} in totaal). Hij verandert van kleur tijdens de winter.</green>'
+lamp-removed: '<gray>Lamp verwijderd ({count} over).</gray>'
+calendar-test-note: '<gold>Testmodus: de kalender gebruikt {date}. Deurtjes geven niets en tellen niet mee.</gold>'
+calendar-test-opened: '<gold>Test: deurtje {day} zou {amount}x {item} geven.</gold>'
+thaw-hint: '<gray>De sneeuw smelt tot je de winter terugbrengt met <white>/winter resume</white> of <white>/winter setdate YYYY-MM-DD</white>.</gray>'
+resume-off-season: '<yellow>Terug op de echte datum, die buiten de winter valt, dus er is geen sneeuw. De winter begint op {date} (over {days} dagen). Om nu te testen: <white>/winter setdate YYYY-12-24</white>.</yellow>'
+calendar-door-locked-lore: '<dark_gray>Opent op {date}</dark_gray>'
+calendar-door-ready: '<gold><bold>Deurtje {day}</bold></gold>'
+calendar-door-ready-lore: '<yellow>Klik om te openen!</yellow>'
+calendar-door-opened: '<green>Deurtje {day}</green>'
+calendar-door-opened-lore: '<gray>Geopend: {amount}x {item}</gray>'
+calendar-door-missed: '<dark_gray>Deurtje {day}</dark_gray>'
+calendar-door-missed-lore: '<dark_gray>Gemist</dark_gray>'
+calendar-info: '<aqua>Vandaag: {date}</aqua>'
+calendar-info-lore: '<gray>{opened}/{doors} deurtjes geopend, {waiting} wachtend</gray>'
+calendar-gifts: '<gold>Openstaande cadeaus: {pending}</gold>'
+calendar-gifts-lore: '<gray>Klik om cadeaus uit je beloningszakje op te halen</gray>'
+calendar-opened: '<green>Deurtje {day} geopend. Een openstaand cadeau uit je beloningszakje is bezorgd.</green>'
+calendar-kept: '<yellow>Deurtje {day} geopend. Je cadeau wacht in je beloningszakje: maak een vak vrij en gebruik /winter claim.</yellow>'
+calendar-reminder: '<gold>Adventskalender: {count} deurtje(s) wachten op je.</gold>'
+calendar-open-button: '<green>[Openen]</green>'
+calendar-open-hover: 'Open de adventskalender'
+snowball-disabled: '<yellow>Sneeuwballengevechten staan uit op deze server.</yellow>'
+snowball-denied: '<red>Je hebt winter.snowball nodig.</red>'
+snowball-offline: '<yellow>Die speler is niet online.</yellow>'
+snowball-hit: '<aqua>Raak! {hits} sneeuwbaltreffers deze winter</aqua> · Volgend punt over 1s'
+snowball-stats: '<aqua>Jouw sneeuwballengevecht deze winter: {hits} treffers, {wins} duelzeges, rang {rank}</aqua>'
+snowball-top-header: '<gold>Beste sneeuwballengooiers van winter {season}:</gold>'
+snowball-top-line: '<gray>{rank}. <white>{name}</white> {hits} treffers, {wins} zeges</gray>'
+snowball-top-empty: '<gray>Niemand heeft deze winter al iemand met een sneeuwbal geraakt.</gray>'
+snowball-duel-world: '<yellow>Sneeuwbalduels werken alleen als jij en {player} in een winterwereld zijn.</yellow>'
+snowball-duel-self: '<yellow>Je kunt jezelf niet uitdagen.</yellow>'
+snowball-duel-busy: '<yellow>Een van jullie zit al in een sneeuwbalduel.</yellow>'
+snowball-duel-pending: '<yellow>Je hebt {player} al uitgedaagd. Wacht op een antwoord.</yellow>'
+snowball-duel-sent: '<aqua>Sneeuwbalduel-uitdaging gestuurd naar {player}. Ze verloopt over {seconds} seconden.</aqua>'
+snowball-duel-invite: '<aqua>{player} daagt je uit voor een sneeuwbalduel (eerste tot {hits} treffers)! De server verlaten betekent opgeven.</aqua>'
+snowball-accept-button: '<green>[Accepteren]</green>'
+snowball-accept-hover: 'Start het sneeuwbalduel'
+snowball-accept-command: '<gray>/winter duel {player}</gray>'
+snowball-duel-start: '<gold>Sneeuwbalduel tegen {player}! Eerste tot {hits} treffers wint, {seconds} seconden.</gold>'
+snowball-duel-score: '<aqua>Jij {you} : {them} {player}</aqua>'
+snowball-duel-point: '<aqua>Jij {you} : {them} {player}</aqua> · Volgend punt over 1s'
+snowball-duel-running: '<gray>Lopend duel tegen {player}: {you}:{them}, nog {seconds} seconden.</gray>'
+snowball-duel-won: '<green>Je hebt het sneeuwbalduel tegen {player} gewonnen ({score})!</green>'
+snowball-duel-lost: '<yellow>{player} won het sneeuwbalduel ({score}). Revanche?</yellow>'
+snowball-duel-draw: '<yellow>Het sneeuwbalduel tegen {player} eindigde in een gelijkspel ({score}).</yellow>'
+snowball-duel-forfeit: '<yellow>Het sneeuwbalduel tegen {player} is geëindigd omdat een speler wegging.</yellow>'
+snowball-menu: '<aqua>Sneeuwbalduel met {player}</aqua>'
+snowball-menu-accept: '<green>Sneeuwbalduel van {player} accepteren</green>'
+snowball-menu-lore: "<gray>{player}: {hits} treffers, {wins} duelzeges deze winter</gray>\n<gray>Eerste tot {goal} treffers wint</gray>"
+
+# /winter via Vystorm Core: beschrijving, hulp en tab-aanvulling per speler. "aliases" onder commands.winter zijn
+# extra rootcommando's (voor de hele server, de beheerder kiest de talen: Core config commands.localized-aliases); "name" en
+# "aliases" van een subcommando worden in elke taal geaccepteerd, Engels werkt altijd.
+snowball-surrender-won: '<green>{player} gaf het sneeuwbalduel op. Jij wint!</green>'
+snowball-surrender-lost: '<yellow>Je gaf het sneeuwbalduel op. {player} wint.</yellow>'
+snowball-no-duel: '<yellow>Je zit niet in een sneeuwbalduel.</yellow>'
+commands:
+  winter:
+    description: "Winterseizoen: status, cadeaus, adventskalender, sneeuwballengevechten en seizoensbeheer"
+    aliases: []
+    sub:
+      missions:
+        name: "missions"
+        aliases: []
+        description: "Gedeelde winterdoelen en beloningen"
+      status:
+        sub:
+          damaged:
+            name: damaged
+            description: "Beschadigde winterchunks tonen"
+        name: status
+        aliases: []
+        description: "Datum, seizoensfase, sneeuwsterkte, feestdag en jouw kou"
+      warmth:
+        name: warmth
+        aliases: []
+        description: "Jouw kou, opgeslagen warmte en uitrustingsbescherming"
+      preview:
+        name: preview
+        aliases: []
+        description: "Toon de seizoensfase van een datum zonder iets te veranderen"
+        args:
+          date: YYYY-MM-DD
+      setdate:
+        name: setdate
+        aliases: []
+        description: "Laat de winter lopen alsof het deze datum is"
+        args:
+          date: YYYY-MM-DD
+      resume:
+        name: resume
+        aliases: []
+        description: "Volg weer de echte kalender"
+      thaw:
+        name: thaw
+        aliases: []
+        description: "Bevestig een dooi in alle beheerde werelden"
+      admin:
+        name: admin
+        aliases: []
+        description: "Open het winterbeheermenu"
+      lamp:
+        sub:
+          add:
+            name: add
+            description: "Eerste hoek opgeslagen. Richt op de tegenoverliggende hoek en herhaal het commando."
+          remove:
+            name: remove
+            description: "Eerste hoek opgeslagen. Richt op de tegenoverliggende hoek en herhaal het commando."
+        name: lamp
+        aliases: []
+        description: "Verander het glasblok waar je naar kijkt in een kerstlampje"
+      reload:
+        name: reload
+        aliases: []
+        description: "Herlaad de configuratie"
+      claim:
+        name: claim
+        aliases: []
+        description: "Claim het feestdagcadeau van vandaag en openstaande cadeaus"
+      claims:
+        name: claims
+        aliases: []
+        description: "Hoeveel cadeaus er op je wachten"
+      calendar:
+        name: calendar
+        aliases: []
+        description: "Open de adventskalender"
+      snowball:
+        sub:
+          invites:
+            name: invites
+            description: "Dueluitnodigingen aan- of uitzetten"
+        name: snowball
+        aliases: []
+        description: "Je sneeuwbaltreffers, duelzeges, rang en de top 5"
+      storm:
+        name: storm
+        aliases: []
+        description: "De volgende sneeuwstorm of blizzard in jouw wereld"
+        sub:
+          effects:
+            name: effects
+            description: "Stormdeeltjes en duisternis aan- of uitzetten"
+          pause:
+            name: pause
+            description: "Seizoensweerbeheer pauzeren"
+          snowstorm:
+            name: snowstorm
+            aliases: []
+            description: "Beheerder: start nu een sneeuwstorm"
+          blizzard:
+            name: blizzard
+            aliases: []
+            description: "Beheerder: start nu een blizzard"
+          stop:
+            name: stop
+            aliases: []
+            description: "Beheerder: beëindig de storm"
+      build:
+        name: build
+        aliases: []
+        description: 'Bouw zonder de sneeuw van de plugin om je heen'
+      snowfall:
+        name: snowfall
+        aliases: []
+        description: 'Zet de vallende sneeuw om je heen aan of uit'
+      spot:
+        name: spot
+        aliases: []
+        description: 'Seizoensplekken: gebieden waar sneeuw valt'
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Toon werelden, middelpunten en stralen van plekken"
+          add:
+            name: add
+            aliases: []
+            description: 'Voeg hier een seizoensplek toe'
+            args:
+              spot: 'SPOT'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: 'Verwijder een seizoensplek'
+            args:
+              spot: 'SPOT'
+      season:
+        name: season
+        aliases: []
+        description: "Seizoensinstellingen per wereld en plek; zonder argumenten: het seizoen waar je staat"
+        sub:
+          menu:
+            name: menu
+            aliases: []
+            description: "Open de seizoensinstellingen van de werelden"
+          world:
+            name: world
+            aliases: []
+            description: "Stel een seizoensinstelling van een wereld in (VALUE inherit verwijdert hem)"
+            args:
+              world: 'WORLD'
+              key: 'KEY'
+              value: 'VALUE'
+          spot:
+            name: spot
+            aliases: []
+            description: "Stel een seizoensinstelling van een plek in (VALUE inherit verwijdert hem)"
+            args:
+              spot: 'SPOT'
+              key: 'KEY'
+              value: 'VALUE'
+      blizzard:
+        name: blizzard
+        aliases: []
+        description: "Permanente blizzardzones"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Toon de blizzardzones"
+          menu:
+            name: menu
+            aliases: []
+            description: "Open het blizzardzonemenu"
+          add:
+            name: add
+            aliases: []
+            description: "Voeg een blizzardzone toe waar je staat"
+            args:
+              zone: 'ZONE'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: "Verwijder een blizzardzone"
+            args:
+              zone: 'ZONE'
+          set:
+            name: set
+            aliases: []
+            description: "Wijzig één sterkte-instelling van een zone"
+            args:
+              zone: 'ZONE'
+              key: 'KEY'
+              value: 'VALUE'
+          preset:
+            name: preset
+            aliases: []
+            description: "Geef een zone een vooraf ingestelde sterkte: light, strong of extreme"
+            args:
+              zone: 'ZONE'
+              preset: 'PRESET'
+      sled:
+        name: sled
+        aliases: []
+        description: "Sleeparen en besttijden"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Bekijk sleeparen en besttijden"
+          top:
+            name: top
+            aliases: []
+            description: "Besttijden van een baan"
+            args:
+              run: "RUN"
+          create:
+            name: create
+            aliases: []
+            description: "Stel hier de start van een baan in"
+            args:
+              run: "RUN"
+          finish:
+            name: finish
+            aliases: []
+            description: "Stel hier de finish van een baan in"
+            args:
+              run: "RUN"
+          delete:
+            name: delete
+            aliases: []
+            description: "Bevestig het verwijderen van de baan en haar tijden"
+            args:
+              run: "RUN"
+      surrender:
+        name: surrender
+        aliases: []
+        description: "Geef je sneeuwbalduel op; je tegenstander wint"
+      duel:
+        name: duel
+        aliases: []
+        description: "Daag een speler uit voor een sneeuwbalduel"
+        args:
+          player: PLAYER
+warmth-ready: '<gold>Warmte opgeslagen! Je hebt {seconds} seconden bescherming tegen de winterkou.</gold>'
+warmth-empty: '<gray>Je opgeslagen warmte is op.</gray>'
+warmth-status: '<gold>Opgeslagen warmte: {seconds} seconden</gold>'
+
+warmth-overview: "Kou: {cold}% · Opgeslagen warmte: {seconds}s · Uitrustingsbescherming: {protection}%"
+warmth-tip: "Warm je op bij een brandende warmtebron of onder een dak. Leer en handwarmers verminderen de omgevingskou; dit beschermt niet tegen vanilla-poedersneeuw."
+warmth-disabled: "Winterkou is uitgeschakeld."
+
+# Gratis functie: missies
+missions-title: "Gemeenschapsmissies van de winter — seizoen {season}"
+missions-row: "{mission}: {objective} — {progress}/{goal}"
+missions-complete: "Gemeenschapsdoel behaald: {mission}! Haal je beloning op met /winter claim."
+missions-denied: "Je kunt niet meedoen aan wintermissies."
+missions-disabled: "Gemeenschapsmissies zijn uitgeschakeld."
+missions-paused: "Voortgang telt alleen tijdens een echte actieve winter in een ingeschakelde wereld."
+missions-claim: "Behaalde doelen belonen elke gerechtigde speler eenmaal per seizoen. Gebruik /winter claim."
+missions-objective-snowball_hit: "Sneeuwbaltreffers"
+missions-objective-hot_meal: "Hete maaltijden gegeten"
+missions-objective-advent_door: "Adventsdeurtjes geopend"
+storm:
+  warning: "<aqua>❄ Over {minutes} min komt er een {kind} – ga onder een dak of bij een vuur staan!"
+  started: "<white>❄ De {kind} is begonnen ({minutes} min). Blijf beschut of warm."
+  ended: "<gray>❄ De {kind} is voorbij."
+  shelter: "<white>❄ {kind}! Zoek beschutting: een dak of een vuur."
+  status-active: "<white>❄ Nu {kind}, eindigt over {minutes} min."
+  status-next: "<aqua>❄ De volgende storm komt over ongeveer {minutes} min."
+  status-none: "<gray>❄ Hier is geen storm gepland."
+  not-here: "<red>Stormen komen alleen voor in winterwerelden als stormen zijn ingeschakeld."
+  admin-started: "<green>{kind} gestart."
+  admin-stopped: "<green>Storm beëindigd."
+  none-active: "<gray>Hier woedt geen storm."
+  kind:
+    snowstorm: "Sneeuwstorm"
+    blizzard: "Blizzard"
+sled:
+  started: "<aqua>🛷 Baan {run} – ga!"
+  finished: "<aqua>🛷 {run}: {time} (rang {rank})."
+  outside: "<gold>{run} · {time} · Buiten de top tien"
+  outside-best: "<gold>{run} · {time} · Persoonlijk record · Buiten de top tien"
+  finished-best: "<gold>🛷 {run}: {time} – persoonlijk record! Rang {rank}."
+  cancelled: "<gray>🛷 Rit geannuleerd – je verliet de slee."
+  timeout: "<gray>🛷 Rit {run} duurde te lang en is geannuleerd."
+  none: "<gray>Er zijn nog geen sleeparen. Beheerders: /winter sled create NAME"
+  list: "<aqua>Sleeparen: <white>{runs}</white> <gray>– /winter sled top RUN"
+  unknown: "<red>Er is geen sleebaan {run}."
+  top-empty: "<gray>Nog geen tijden op {run} – wees de eerste!"
+  top-header: "<aqua>🛷 Besttijden op {run}:"
+  top-line: "<gray>{rank}. <white>{player}</white> – {time}"
+  start-set: "<green>Start van {run} hier ingesteld. Ga nu naar de finish en gebruik /winter sled finish {run}."
+  finish-set: "<green>Finish van {run} hier ingesteld. De baan is klaar."
+  finish-first: "<red>Maak eerst {run} aan in deze wereld: /winter sled create {run}"
+  limit: "<red>Er zijn al 64 sleebanen."
+  deleted: "<green>Sleebaan {run} verwijderd."
+  bad-name: "<red>Gebruik 1-24 letters, cijfers, - of _."
+  no-permission: "<red>Alleen beheerders kunnen sleebanen wijzigen."
+  players-only: "<red>Ga staan waar het punt moet komen – alleen spelers."
+  unavailable: "<red>Sleebanen zijn nu niet beschikbaar."
+  usage: "<gray>/winter sled [list|top RUN|create RUN|finish RUN|delete RUN]"
+panel-unavailable: 'Deze actie is niet meer beschikbaar. Open het menu opnieuw.'
+panel-days: 'Deurtjes {first}–{last}'
+panel-door-locked: 'Dicht'
+panel-door-ready: 'Klaar om te openen'
+panel-door-opened: 'Geopend'
+panel-door-missed: 'Gemist'
+panel-season: 'Seizoen'
+panel-phase: "Fase"
+panel-mode: 'Datummodus'
+panel-strength: 'Sneeuwsterkte: {value}%'
+panel-phase-off: 'Buiten de winter'
+panel-phase-frost: 'Eerste vorst'
+panel-phase-winter: 'Winter'
+panel-phase-thaw: 'Dooi'
+panel-mode-faulted: 'Opslagfout'
+panel-mode-thaw: 'Geforceerde dooi'
+panel-mode-calendar: 'Echte kalender'
+panel-mode-manual: 'Handmatige datum'
+build-on: "<aqua>🧱 Sneeuwvrij bouwen aan: de sneeuw van de plugin binnen {radius} blokken van deze plek is nu weggehaald en blijft weg zolang het aan staat. /winter build of het wintermenu zet het uit."
+build-off: "<gray>Sneeuwvrij bouwen uit: deze plek blijft nog {minutes} minuten sneeuwvrij, daarna keert de sneeuw langzaam terug."
+build-active: '<dark_aqua>🧱 Bouwmodus staat aan (/winter build)'
+build-disabled: '<yellow>Bouwmodus staat uit in config.yml.'
+spot-added: '<green>Seizoensplek {name} toegevoegd: sneeuw valt binnen {radius} blokken van hier.'
+spot-removed: '<gray>Seizoensplek {name} verwijderd.'
+spot-missing: '<red>Geen seizoensplek met de naam {name}.'
+spot-none: '<gray>Geen seizoensplekken: sneeuw valt overal in de winterwerelden. /winter spot add NAME RADIUS'
+spot-list: '<aqua>Seizoensplekken: <white>{spots}'
+status-spots: '<gray>Seizoensplekken: sneeuw valt alleen binnen {count} plek(ken). /winter spot list toont ze.'
+status-tracking-limit: '<red>Winter plaatst geen sneeuw meer: volglimiet {limit} bereikt; verhoog performance.max-tracked-blocks</red>'
+status-terrain: '<gray>Terrein: {settled} van {loaded} geladen chunks gesetteld{left}</gray>'
+status-terrain-left: ', nog ongeveer {seconds} s'
+status-terrain-work: '<gray>Werk: {visits} bezoeken/s, {changes} wijzigingen/s, {millis} ms per tick (per wijziging {apply} µs om toe te passen, {write} µs om vast te leggen)</gray>'
+status-old-journal: '<gray>{count} posities uit het oude journaal (blocks.jsonl) verhuizen naar hun chunks zodra die laden.'
+snowfall-on: '<aqua>❄ Vallende sneeuw staat aan om je heen. /winter snowfall zet het uit.'
+snowfall-off: '<gray>Vallende sneeuw staat uit voor jou. /winter snowfall zet het weer aan.'
+snowfall-disabled: '<yellow>Vallende sneeuw staat uit op deze server (snowfall.enabled in config.yml).'
+status-snowfall-on: '<gray>Sneeuwval: aan ({amount} vlokken per seconde, straal {radius})'
+status-snowfall-off: '<gray>Sneeuwval: uit'
+status-wind-blown-on: '<gray>Door wind verwaaide sneeuw: aan (wind uit {from}°, {angle}° vanaf de verticaal; {rays} stralen getraceerd, {reads} bloklezingen)'
+status-wind-blown-off: '<gray>Door wind verwaaide sneeuw: uit'
+status-snow-cover: '<gray>Sneeuwdek: {mode} (biomediepte, hellingen en afgeronde treden met smooth; classic = de look tot 1.26.0)'
+admin-snowfall: '<yellow>Sneeuwval</yellow>'
+admin-snowfall-label: 'Hoeveelheid sneeuwval (0 = uit)'
+admin-snowfall-text: 'Vlokken per seconde die rond elke speler vallen, ongeacht het weer. 0 schakelt het effect uit. Dit staat los van de sneeuwsnelheid, die alleen bepaalt hoe snel sneeuw op de grond aangroeit.'
+admin-snowfall-set: '<green>Sneeuwval ingesteld op {value} vlokken per seconde.</green>'
+admin-snowfall-unset: '<green>Sneeuwval uitgeschakeld.</green>'
+spot-invalid: '<red>Gebruik 1–32 kleine letters, cijfers, underscores of koppeltekens voor de naam.'
+feature-off: "<yellow>Deze functie staat uit op deze server."
+feature-needs: "<yellow>Hiervoor is “{name}” ({switch}) nodig, en dat staat uit op deze server."
+features:
+  hub-mode: "Draai een lichte lobby met sneeuw, feestdagen en de adventskalender. Vereist een herstart."
+  snow: "Plugin-sneeuw en -ijs. Uit: er vormt zich niets nieuws, wat ligt blijft tot /winter thaw."
+  snow-spring-thaw: "Lentedooi vanaf calendar.thaw. Uit: sneeuw blijft tot /winter thaw of de volgende winter."
+  snow-drifts: "Sneeuwduinen van verschillende diepte. Uit: gelijkmatige diepte."
+  snow-soft-edges: "Zachte sneeuwranden bij beschermde regio's en uitgesloten biomen."
+  snow-wind-blown: "Sneeuw blijft ook liggen onder dakranden en bladerdaken die open zijn voor de wind. Nooit in gesloten ruimtes."
+  season-spots: "Seizoensplekken: sneeuw alleen binnen de cirkels die met /winter spot zijn ingesteld."
+  holidays: "Feestdagen: cadeaus, nieuwjaarsaftelling en vuurwerk."
+  holidays-countdown: "Nieuwjaarsaftelling in de actiebalk."
+  cold-hot-meals: "Stoofpotten en soepen verwijderen kou."
+  cold-warm-hands: "Een lantaarn in de hand houdt kou tegen."
+  snowball-fight-duels: "Sneeuwbalduels (/winter duel en het spelermenu)."
+  snowball-fight-hit-chill: "Een sneeuwbaltreffer maakt het doelwit kouder."
+  sledding-runs: "Tijdritten met de slee en besttijden (/winter sled)."
+  admin-menu: "Winterbeheermenu (/winter admin)."
+  date-tools: "Datumhulpmiddelen: /winter preview, setdate en resume."
+  world-events: "Winterevenementen en status in de Core-evenementencatalogus."
+  tutorial: "Wintertutorial in het Core-menu. Toepassen met /winter reload."
+  rankings: "Ranglijsten winter:snowball-hits en winter:snowball-wins voor borden en placeholders (vereist Vystorm Core 0.67.0)."
+  frost: "Kustvorst: water bevriest vanaf de oever."
+  weather: "Winterweer en besneeuwde lucht."
+  spawns: "Seizoensgebonden mobgewichten voor SpawnDirector."
+  cold: "Kou: vorstoverlay en langzamer lopen, warmte bij vuur."
+  cold-reserve: "Opgeslagen warmte voor een tocht na een vuur."
+  advent-calendar: "Adventskalender met 24 deurtjes."
+  snowball-fight: "Sneeuwbaltreffers en het seizoensklassement."
+  community-missions: "Gemeenschapsmissies met gedeelde beloningen."
+  lamps: "Kerstverlichting op glasblokken."
+  seasons: "Jaarrondseizoenen: planten veranderen in lente, zomer en herfst."
+  storms: "Sneeuwstormen en blizzards met een waarschuwing."
+  sledding: "Boten zijn sneller op sneeuw."
+  build-mode: "Sneeuwvrij bouwen: spelers ruimen de sneeuw van de plugin om zich heen op (/winter build of het wintermenu)."
+  build-mode-halo: "Sneeuwvrije halo rond blokken die spelers bij het oppervlak plaatsen of breken."
+  build-mode-under-blocks: "Een blok op de sneeuw van de plugin houdt die sneeuw eronder tijdens de dooi, zodat het nooit zweeft."
+  snowfall: "Vallende sneeuwdeeltjes rond spelers."
+  snow-cover-leaves: "Sneeuw op boombladeren."
+  snow-cover-small-plants: "Sneeuw bedekt kleine planten; ze komen terug bij de dooi."
+  snow-remove-tall-plants: "Hoge planten verdwijnen in de winter en komen terug bij de dooi."
+  snow-ramps: "Sneeuwhellingen naar treden van één blok."
+  snow-cover-stairs-and-slabs: "Sneeuw op trappen en onderste halve blokken."
+  protection-protect-core-regions: "Geen sneeuw in Core-regio's, tenzij een regio de winter-vlag zet."
+  weather-packet-snow: "Besneeuwde bioomweergave op de client."
+  weather-warm-biome-particles: "Sneeuwdeeltjes in warme biomen als terugvaloptie."
+  holidays-advent: "Een cadeau in elke adventsweek."
+  holidays-christmas: "Een kerstcadeau."
+  holidays-new-year: "Nieuwjaarscadeau en aftelling."
+  holidays-fireworks: "Vuurwerkdeeltjes bij nieuwjaar."
+  cold-damage: "Volledig bevroren spelers krijgen vorstschade."
+  cold-breath: "Zichtbare adem bij kou."
+  cold-warnings: "Actiebalktips over kou en warmte."
+  advent-calendar-catch-up: "Gemiste deurtjes kunnen later in december worden geopend."
+  advent-calendar-join-reminder: "Chattip bij het inloggen als er een deurtje wacht."
+  storms-darkness: "Blizzards verduisteren het zicht buiten."
+  blizzard-zones: "Permanente blizzardzones: altijd volle winter met een blizzard van eigen sterkte (/winter blizzard)."
+  event-chat: "Evenementen (stormen, gemeenschapsmissies, nieuwjaar) ook als chatregel; anders verschijnen ze in de wereld en de actiebalk."
+  frost-brittle-ice: "Minecraft 26.4: vijvers bevriezen eerst tot broos ijs en harden later uit; de dooi gaat op dezelfde manier terug."
+  snow-icicles: "Minecraft 26.4: ijspegels onder dakranden met door wind verwaaide sneeuw; ze druppelen en smelten bij de dooi."
+  cold-freezing-effect: "Minecraft 26.4: volledig bevroren spelers krijgen het vanilla Freezing-effect (vereist vorstschade)."
+  frostbites: "Minecraft 26.4: zombies buiten in de diepe winter of in een blizzardzone veranderen in frostbites."
+  aurora: "Noorderlicht op sommige heldere winternachten (alleen deeltjes)."
+  crops: "Veldgewassen onder de open hemel groeien in de winter langzamer; kassen zoals gewoonlijk."
+  advent-calendar-deep-freeze: "Minecraft 26.4: sneeuwstenen, pakijsstenen, ijskristallen en de plaat Flurry achter sommige deurtjes."
+switch-names:
+  hub-mode: "Hubmodus"
+  snow: "Sneeuw en ijs"
+  snow-spring-thaw: "Lentedooi"
+  snow-drifts: "Sneeuwduinen"
+  snow-soft-edges: "Zachte sneeuwranden"
+  snow-wind-blown: "Door wind verwaaide sneeuw"
+  season-spots: "Seizoensplekken"
+  holidays: "Feestdagen"
+  holidays-countdown: "Nieuwjaarsaftelling"
+  cold-hot-meals: "Hete maaltijden"
+  cold-warm-hands: "Warme handen"
+  snowball-fight-duels: "Sneeuwbalduels"
+  snowball-fight-hit-chill: "Kou bij sneeuwbaltreffers"
+  sledding-runs: "Tijdritten met de slee"
+  admin-menu: "Beheermenu"
+  date-tools: "Datumhulpmiddelen"
+  world-events: "Wereldevenementen"
+  tutorial: "Tutorial"
+  rankings: "Ranglijsten"
+  frost: "Kustvorst"
+  weather: "Winterweer"
+  spawns: "Seizoensgebonden mobspawns"
+  cold: "Kou"
+  cold-reserve: "Opgeslagen warmte"
+  advent-calendar: "Adventskalender"
+  snowball-fight: "Sneeuwballengevechten"
+  community-missions: "Gemeenschapsmissies"
+  lamps: "Kerstverlichting"
+  seasons: "Jaarrondseizoenen"
+  storms: "Sneeuwstormen"
+  sledding: "Sleeën"
+  build-mode: "Bouwmodus"
+  build-mode-halo: "Sneeuwvrije halo"
+  build-mode-under-blocks: "Sneeuw onder blokken"
+  snowfall: "Vallende sneeuw"
+  snow-cover-leaves: "Sneeuw op bladeren"
+  snow-cover-small-plants: "Sneeuw op kleine planten"
+  snow-remove-tall-plants: "Hoge planten verborgen in de winter"
+  snow-ramps: "Sneeuwhellingen"
+  snow-cover-stairs-and-slabs: "Sneeuw op trappen en halve blokken"
+  protection-protect-core-regions: "Geen sneeuw in Core-regio's"
+  weather-packet-snow: "Besneeuwde bioomweergave"
+  weather-warm-biome-particles: "Sneeuwdeeltjes in warme biomen"
+  holidays-advent: "Adventscadeaus"
+  holidays-christmas: "Kerstcadeau"
+  holidays-new-year: "Nieuwjaarscadeau"
+  holidays-fireworks: "Nieuwjaarsvuurwerk"
+  cold-damage: "Vorstschade"
+  cold-breath: "Zichtbare adem"
+  cold-warnings: "Koutips"
+  advent-calendar-catch-up: "Gemiste deurtjes inhalen"
+  advent-calendar-join-reminder: "Chattip bij inloggen (adventsdeurtje wacht)"
+  storms-darkness: "Donkerdere blizzards"
+  blizzard-zones: "Blizzardzones"
+  event-chat: "Evenementchatregels"
+  frost-brittle-ice: "Broos ijs"
+  snow-icicles: "IJspegels"
+  cold-freezing-effect: "Freezing-effect"
+  frostbites: "Frostbites"
+  aurora: "Noorderlicht"
+  crops: "Wintergewassen"
+  advent-calendar-deep-freeze: "Deep Freeze-cadeaus"
+placeholder:
+  phase: "Seizoensfase: OFF, FROST, WINTER of THAW"
+  strength: "Sneeuwsterkte in procenten, 0 tot 100"
+  holiday: "Feestdag vandaag: NONE, ADVENT, CHRISTMAS of NEW_YEAR; leeg als feestdagen uit staan"
+  season_year: "Jaar waarin het huidige seizoen begon"
+  date: "Winterdatum (jaar-maand-dag); de testdatum zolang er een is ingesteld"
+  days_to_next_milestone: "Dagen tot de volgende piek, dooi of het einde; leeg als er geen is"
+  active: "true of false: winter is actief in de wereld van de speler"
+  cold: "Kou van de speler in procenten; leeg als kou uit staat"
+  warmth_seconds: "Seconden opgeslagen warmte; leeg als kou of de warmtereserve uit staat"
+  cold_protection: "Koubescherming van leer en handwarmers in procenten"
+  snowball_hits: "Sneeuwbaltreffers dit seizoen; leeg als sneeuwballengevechten uit staan"
+  snowball_wins: "Duelzeges dit seizoen"
+  snowball_rank: "Plaats op het sneeuwbalklassement, 0 zonder treffers"
+  calendar_opened: "Dit jaar geopende adventsdeurtjes; leeg als de kalender uit staat"
+  calendar_waiting: "Adventsdeurtjes die vandaag wachten"
+rankings:
+  snowball-hits:
+    label: "Sneeuwbaltreffers"
+    description: "Sneeuwbaltreffers in dit winterseizoen"
+  snowball-wins:
+    label: "Sneeuwbalduelzeges"
+    description: "In dit winterseizoen gewonnen sneeuwbalduels"
+player-panel-title: "Winter"
+player-panel-subtitle: "Jouw winter: warmte, vallende sneeuw, missies en sneeuwbalduels"
+player-panel-date: "Datum"
+player-panel-status: "{phase} · {value}%"
+player-panel-status-lore: "Datum: {date}"
+player-panel-snowfall: "Vallende sneeuw"
+player-panel-snowfall-text: "Sneeuwvlokken die om je heen vallen (alleen voor jou)"
+player-panel-snowfall-on: "Vallende sneeuw: aan"
+player-panel-snowfall-off: "Vallende sneeuw: uit"
+player-panel-missions: "Missies"
+player-panel-claim: "Claimen ({pending})"
+player-panel-claim-text: "Haal je cadeaus en missiebeloningen op"
+player-panel-duel: "Sneeuwbalduel"
+player-panel-duel-text: "Daag een speler uit voor een sneeuwbalduel"
+player-panel-duel-name: "Spelersnaam"
+player-panel-duel-not-here: "Nu niet in een sneeuwballengevecht"
+build-limit: "<yellow>Alle {max} sneeuwvrije gebieden van de server zijn in gebruik. Probeer het later opnieuw."
+build-cooldown: "<yellow>Wacht {seconds} s voordat je je sneeuwvrije gebied weer verplaatst."
+build-protected: "<yellow>Je mag hier niet bouwen, dus de sneeuw blijft."
+build-started: "🧱 Sneeuw binnen {radius} blokken wordt weggehaald…"
+build-cleared: "🧱 Sneeuwvrij: {blocks} blokken opgeruimd in {seconds} s"
+build-ended: "❄ Je sneeuwvrije gebied is afgelopen: de sneeuw komt langzaam terug."
+player-panel-build: "Sneeuwvrij"
+player-panel-build-on-text: "Aan: geen plugin-sneeuw binnen {radius} blokken van waar je het aanzette"
+player-panel-build-after-text: "Uit: nog {minutes} min sneeuwvrij, daarna keert de sneeuw terug"
+player-panel-build-off-text: "Haalt de sneeuw binnen {radius} blokken om je heen weg zodat je kunt bouwen"
+player-panel-build-on: "Sneeuwvrij bouwen: aan, straal {radius}"
+player-panel-build-off: "Sneeuwvrij bouwen: uit"
+status-build: "<gray>Sneeuwvrij bouwen: {areas} gebieden (limiet {max}), {halos} halo's rond verse blokken, {cleared} posities opgeruimd"
+admin-build: "Bouwen"
+admin-build-text: "Sneeuwvrij bouwen: {areas} van {max} gebieden in gebruik, {halos} halo's rond verse blokken."
+admin-build-permanent: "Gebruik voor een plek die voorgoed sneeuwvrij blijft een seizoensplek (/winter spot) of een regio waarvan de vlag winter false is (Vystorm Protect of Core-regio's)."
+
+area-flag:
+  cold: "Winterkou"
+  cold-desc: "Spelers kunnen hier niet bevriezen door winterkou."
+  storms: "Winterstormen"
+  storms-desc: "Winterstormen hebben hier geen lokale effecten."
+  sledding: "Sleeën"
+  sledding-desc: "Botenboosts en tijdritten met de slee zijn hier uitgeschakeld."
+  snowball-fight: "Sneeuwballengevechten"
+  snowball-fight-desc: "Sneeuwbaltreffers en dueluitdagingen zijn hier uitgeschakeld."
+  build-halo: "Sneeuwvrije bouwhalo"
+  build-halo-desc: "Oppervlaktewijzigingen kunnen hier geen sneeuwvrije halo maken of verversen."
+  lamps: "Winterlampen"
+  lamps-desc: "Winterlampen behouden hier hun oorspronkelijke glaskleur."
+admin-confirm: "Wijziging bevestigen"
+admin-thaw-confirm: "Alle wintersneeuw en alle winterijs smelt in {worlds}. Gebruik /winter resume om terug te keren naar de kalender."
+snowball-target-permission: "{player} heeft winter.snowball nodig om te duelleren."
+snowball-target-mode: "{player} moet in Survival- of Adventure-modus zijn."
+snowball-paused: "Sneeuwballengevechten zijn gepauzeerd."
+spot-confirm-remove: "{spot} bij {old} verwijderen?"
+spot-confirm-replace: "{spot} van {old} naar {new} verplaatsen?"
+sled-confirm-delete: "{run} en de {count} opgeslagen tijden verwijderen?"
+sled-confirm-reset: "{run} wijzigen en de {count} opgeslagen tijden wissen?"
+menu-season-spots: "Seizoensplekken"
+menu-sled-runs: "Sleeparen"
+menu-spot-row: "{spot} · {location} · Verwijderen"
+menu-run-row: "Baan {run}"
+menu-previous: "Vorige pagina"
+menu-next: "Volgende pagina"
+menu-add-spot: "Plek hier toevoegen"
+menu-set-start: "Start hier instellen"
+menu-set-finish: "Finish hier instellen"
+menu-name: "Naam"
+menu-radius: "Straal"
+menu-warmth: "Warmte"
+menu-storm: "Stormvooruitzicht"
+menu-scores: "Seizoensscores"
+menu-surrender: "Duel opgeven"
+menu-surrender-confirm: "Dit duel opgeven? Je tegenstander krijgt een zege."
+menu-hub: "Terug naar Hub"
+menu-close: "Sluiten"
+menu-activities: "Activiteiten"
+player-panel-status-tab: "Overzicht"
+admin-tab-snow: "Sneeuw"
+player-panel-cold: "Kou"
+player-panel-protection: "Pantser"
+
+duel-expired: "Die uitnodiging is verlopen."
+
+duel-cancelled: "Duel geannuleerd. Er is geen resultaat vastgelegd."
+
+duel-space: "Maak {slots} inventarisvakken vrij voor de duelsneeuwballen."
+
+duel-decline: "Weigeren"
+
+duel-mute: "Uitnodigingen dempen"
+
+duel-muted: "Uitnodigingen gedempt. Gebruik /winter snowball invites om ze weer in te schakelen."
+
+duel-unmuted: "Uitnodigingen ingeschakeld."
+
+duel-unavailable: "Deze speler is niet beschikbaar voor uitnodigingen."
+
+recovery-complete: "Je bent weer warm."
+
+seasonal-harvest: "Seizoensbedekking geeft geen drops. Natuurlijke sneeuw en natuurlijk ijs kunnen nog gewoon worden geoogst."
+
+holiday-credit: "Een feestdagcadeau wacht in je zakje. Gebruik /winter claim."
+
+calendar-dismiss: "Dempen tot de volgende advent"
+
+calendar-all: "Alle klare deurtjes openen"
+
+calendar-batch: "{count} deurtjes geopend. Overige cadeaus zitten in je zakje."
+
+spot-first: "Sneeuw buiten deze plek smelt overal in {world}."
+
+spot-last: "Sneeuw verspreidt zich weer overal in {world}."
+
+state-none: "Geen"
+
+state-advent: "Advent"
+
+state-christmas: "Kerstmis"
+
+state-new_year: "Nieuwjaar"
+
+goal-warm_supper: "Warm avondeten"
+
+goal-advent_together: "Samen advent vieren"
+
+goal-snowball_festival: "Sneeuwbalfeest"
+
+lamp-first: "Eerste hoek opgeslagen. Richt op de tegenoverliggende hoek en herhaal het commando."
+
+lamp-bounds: "Selecteer maximaal 256 blokken in geladen chunks van één wereld."
+
+lamp-changed: "{count} lampregistraties gewijzigd."
+
+weather-pause: "Seizoensweer gepauzeerd in {world} voor {minutes} minuten."
+
+weather-resumed: "Seizoensweerbeheer hervat in {world}."
+
+storm-effects-full: "Volledige stormvisuals ingeschakeld."
+
+storm-effects-reduced: "Verminderde stormvisuals ingeschakeld."
+
+damaged-list: "Records van beschadigde chunks: {chunks}"
+
+
+status-hub-mode: "Hubmodus: aan - alleen sneeuw, feestdagen en adventskalender"
+status-hub-mode-keep: "Hubmodus: aan - sneeuw, feestdagen en adventskalender, plus {features}"
+hub-snowfall-required: "De hubmodus schakelt vallende sneeuw in. Spelers kunnen hun vlokken verbergen met /winter snowfall."
+
+# 1.32.0: seizoensinstellingen per wereld en plek, permanente blizzardzones
+season-here: "<aqua>Seizoen hier: <white>{season}</white>, winterkracht {strength}%, sneeuwdiepte {snow}% <gray>({source})"
+season-source-global: "globale instellingen"
+season-source-world: "wereld {name}"
+season-source-spot: "plek {name}"
+season-source-blizzard: "blizzardzone {name}"
+season-set: "<green>{target}: {key} = {value}"
+season-unset: "<gray>{target}: {key} wordt weer overgenomen ({value})."
+season-bad-key: "<red>Onbekende instelling {key}. Gebruik een van: {keys}"
+season-bad-value: "<red>{value} past niet bij {key}."
+season-no-world: "<red>Geen geladen wereld met de naam {name}."
+season-target-world: "Wereld {name}"
+season-target-spot: "Plek {name}"
+season-key-active: "Seizoen actief"
+season-key-season: "Seizoen"
+season-key-mode: "Cyclus"
+season-key-length-days: "Dagen per seizoen"
+season-key-offset-days: "Kalenderverschuiving in dagen"
+season-key-plants: "Jaarrondplanten"
+season-key-snow: "Sneeuw en ijs"
+season-key-snow-strength: "Sneeuwdiepte"
+season-key-cold: "Kou"
+season-key-cold-strength: "Koudesterkte"
+season-value-true: "aan"
+season-value-false: "uit"
+season-value-cycle: "volgens de kalender"
+season-value-spring: "altijd lente"
+season-value-summer: "altijd zomer"
+season-value-autumn: "altijd herfst"
+season-value-winter: "altijd winter"
+season-value-real: "echt jaar"
+season-value-monthly: "één seizoen per maand"
+season-value-weekly: "één seizoen per week"
+menu-world-seasons: "Wereldseizoenen"
+menu-world-row: "{world} · {season} · {strength}% winter"
+menu-world-row-lore: "<gray>Klik: seizoensinstellingen van {world}"
+menu-season-title: "Seizoenen: {target}"
+menu-rule-row: "{name}: {value}"
+menu-rule-own: "{value} (hier ingesteld)"
+menu-rule-inherited: "{value} (overgenomen)"
+menu-rule-lore: "<gray>Links: volgende · Rechts: terug · Shift: overnemen"
+menu-zone-lore: "<gray>Links: meer · Rechts: minder · Shift: uit"
+menu-season-now: "Nu hier: {season}, {strength}% winter, {snow}% sneeuw"
+menu-spot-row-edit: "{spot} · {location}"
+menu-spot-remove: "Plek verwijderen"
+admin-places: "Plekken"
+admin-places-text: "Seizoensinstellingen per wereld en per plek, en permanente blizzardzones."
+blizzard-added: "<green>Blizzardzone {name} hier ingesteld: straal {radius}."
+blizzard-removed: "<gray>Blizzardzone {name} verwijderd."
+blizzard-missing: "<red>Geen blizzardzone met de naam {name}."
+blizzard-none: "<gray>Nog geen blizzardzones. /winter blizzard add NAME RADIUS"
+blizzard-list: "<aqua>Blizzardzones: <white>{zones}"
+blizzard-set: "<green>{name}: {key} = {value}"
+blizzard-preset: "<green>{name}: {preset}."
+blizzard-bad-key: "<red>Onbekende instelling {key}. Gebruik een van: {keys}"
+blizzard-bad-value: "<red>{value} past niet bij {key}."
+blizzard-confirm-remove: "Blizzardzone {zone} verwijderen?"
+blizzard-key-density: "Sneeuwdichtheid"
+blizzard-key-wind: "Wind"
+blizzard-key-fog: "Slecht zicht"
+blizzard-key-damage: "Vorstschade"
+blizzard-key-buildup: "Sneeuwophoping"
+blizzard-key-sound: "Windgeluid"
+menu-blizzard-zones: "Blizzardzones"
+menu-blizzard-row: "{zone} · {location}"
+menu-blizzard-title: "Blizzardzone {zone}"
+menu-add-blizzard: "Zone hier toevoegen"
+menu-blizzard-remove: "Zone verwijderen"
+menu-preset-light: "Lichte blizzard"
+menu-preset-strong: "Sterke blizzard"
+menu-preset-extreme: "Extreme blizzard"

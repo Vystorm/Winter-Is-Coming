@@ -1,0 +1,11 @@
+title: 'Winter Is Coming'
+pages:
+  - title: '서버의 겨울'
+    text: |
+      겨울은 달력을 따라 눈이 쌓이고, 물이 얼고, 추워집니다. /winter status로 날짜, 단계, 내 추위를 확인하세요.
+  - title: '따뜻하게 지내기'
+    text: |
+      불, 용암, 켜진 모닥불이 몸을 녹여 주고 지붕이 막아 줍니다. 가죽 방어구 한 부위마다 추위의 4분의 1을 막아 주며 수프와 스튜도 도움이 됩니다.
+  - title: '선물과 눈싸움'
+    text: |
+      /winter calendar로 12월에 강림절 달력을 엽니다. 눈덩이로 플레이어를 맞혀 순위표에 오르거나 /winter duel PLAYER로 도전하세요.

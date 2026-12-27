@@ -1,0 +1,840 @@
+status: '<aqua>겨울</aqua> {date} | {phase} {strength}% | {holiday} | {mode} | 추적 위치: {blocks}'
+preview: '<aqua>미리 보기</aqua> {date}: {phase} {strength}% | {holiday}'
+denied: '<red>winter.admin 권한이 필요합니다.</red>'
+player-only: '<red>winter.claim 권한이 있는 플레이어가 필요합니다.</red>'
+faulted: '<red>저장 오류로 겨울이 일시 중지되었습니다. 재시작 전에 서버 로그를 확인하세요.</red>'
+invalid: '<red>잘못된 설정: {reason}</red>'
+changed: '<green>겨울 모드를 갱신했습니다. 불러온 구역은 점차 반영됩니다.</green>'
+reloaded: '<green>겨울 설정을 다시 불러왔습니다.</green>'
+countdown: '<gold>새해까지 {seconds}초!</gold>'
+new-year: '<gold>새해 복 많이 받으세요! 새해 선물은 /winter claim으로 받을 수 있습니다.</gold>'
+no-gift: '<yellow>여기서는 받을 수 있는 명절 선물이 없습니다. 선물은 실제 달력만 사용합니다.</yellow>'
+full: '<yellow>받기 전에 인벤토리 칸을 하나 비우세요.</yellow>'
+claimed: '<yellow>이 선물은 이미 받았거나 예약되었습니다. 배송이 중단되었다면 관리자에게 문의하세요.</yellow>'
+gift: '<green>계절 선물이 도착했습니다. 즐거운 명절 보내세요!</green>'
+claims: 'Core 보상 주머니의 대기 중인 선물: {pending}개.'
+claims-console: '보상 기록: plugins/WinterIsComing/rewards/winter/. 중단된 배송은 Core에서 확인하세요.'
+gift-busy: '<yellow>임시 월드나 인벤토리를 벗어나 살아 있고 온라인일 때 받으세요.</yellow>'
+gift-recovery: '<red>Core가 중단된 선물 배송을 보관했습니다. 관리자에게 확인을 요청하세요. 보상 장부는 삭제하지 마세요.</red>'
+invalid-date: '<red>{input}은(는) 올바른 날짜가 아닙니다. YYYY-MM-DD 형식으로 입력하세요. 예: 2026-12-24.</red>'
+next-season: '<gray>다음 겨울은 {date}에 시작합니다 ({days}일 후).</gray>'
+milestone-peak: '<gray>겨울의 절정은 {date}입니다 ({days}일 후).</gray>'
+milestone-thaw: '<gray>눈 녹음은 {date}에 시작합니다 ({days}일 후).</gray>'
+milestone-end: '<gray>겨울은 {date}에 끝납니다 ({days}일 후).</gray>'
+cold-warning: '<aqua>몸이 차가워지고 있습니다! 모닥불 곁에서 몸을 녹이거나, 실내로 들어가거나, 가죽 방어구를 입거나 랜턴을 드세요.</aqua>'
+cold-warming: '<gold>불이 몸을 따뜻하게 해 줍니다.</gold>'
+cold-status: '<aqua>추위: {percent}%</aqua>'
+cold-food: '<gold>따뜻한 음식이 몸을 녹여 줍니다.</gold>'
+calendar-menu: '강림절 달력'
+calendar-menu-desc: '12월 1일부터 24일까지 문마다 작은 선물'
+calendar-title: '강림절 달력 {year}'
+calendar-disabled: '<yellow>이 서버에서는 강림절 달력이 꺼져 있습니다.</yellow>'
+calendar-denied: '<red>winter.calendar 권한이 필요합니다.</red>'
+calendar-world: '<yellow>문은 겨울 월드에서만 열 수 있습니다.</yellow>'
+calendar-door-locked: '<gray>문 {day}</gray>'
+calendar-door-locked-click: '<yellow>문 {day}은(는) 아직 잠겨 있습니다. {date}에 열립니다.</yellow>'
+admin-speed: '<yellow>눈 속도</yellow>'
+admin-speed-lore: '<gray>초당 변화: {value}. 클릭하여 조정</gray>'
+admin-speed-label: '초당 변화'
+admin-speed-text: '초당 눈과 얼음 변화 수. 높을수록 빠르며, 매우 높으면 서버 시간을 더 씁니다.'
+admin-speed-apply: '적용'
+admin-speed-set: '<green>눈 속도를 초당 {value}회 변화로 설정했습니다.</green>'
+admin-back: '뒤로'
+admin-next: '<yellow>다음 계절</yellow>'
+admin-next-lore: '<gray>다음 계절의 첫날로 이동</gray>'
+season-now: '<green>지금은 {season}입니다.</green>'
+season-name-spring: '봄'
+season-name-summer: '여름'
+season-name-autumn: '가을'
+season-name-winter: '겨울'
+admin-title: '겨울 관리'
+admin-status: '<aqua>오늘: {date}</aqua>'
+admin-status-lore: '<gray>{phase}, 눈 세기 {strength}%, 모드 {mode}</gray>'
+admin-auto: "<yellow>실제 달력</yellow>"
+admin-auto-lore: '<gray>실제 날짜로 돌아가기</gray>'
+admin-winter: '<yellow>지금 겨울</yellow>'
+admin-winter-lore: '<gray>겨울 절정으로 이동. 강림절 달력 테스트에도 쓸 수 있습니다</gray>'
+admin-date: '<yellow>날짜 선택</yellow>'
+admin-date-lore: '<gray>그날인 것처럼 겨울을 실행</gray>'
+admin-thaw: '<yellow>모두 녹이기</yellow>'
+admin-thaw-lore: '<gray>모든 겨울 눈과 얼음이 녹습니다</gray>'
+admin-settings: '<yellow>모든 설정</yellow>'
+admin-settings-lore: '<gray>눈 높이, 추위, 달력 등</gray>'
+admin-lamp: "<yellow>램프 표시</yellow>"
+admin-lamp-lore: '<gray>보고 있는 유리 블록을 표시하거나 해제</gray>'
+admin-date-question: 'YYYY-MM-DD 형식의 날짜'
+lamp-disabled: '<yellow>크리스마스 조명이 config.yml에서 꺼져 있습니다.</yellow>'
+lamp-not-glass: '<yellow>먼저 유리 블록을 바라보세요.</yellow>'
+lamp-full: '<yellow>한도에 도달했습니다: 램프는 최대 {max}개.</yellow>'
+lamp-added: '<green>램프를 추가했습니다 (총 {count}개). 겨울 동안 색이 바뀝니다.</green>'
+lamp-removed: '<gray>램프를 삭제했습니다 ({count}개 남음).</gray>'
+calendar-test-note: '<gold>테스트 모드: 달력이 {date}을(를) 사용합니다. 문은 아무것도 주지 않으며 집계되지 않습니다.</gold>'
+calendar-test-opened: '<gold>테스트: 문 {day}은(는) {item} {amount}개를 줄 것입니다.</gold>'
+thaw-hint: '<gray>눈은 <white>/winter resume</white> 또는 <white>/winter setdate YYYY-MM-DD</white>로 겨울을 되돌릴 때까지 녹습니다.</gray>'
+resume-off-season: '<yellow>겨울이 아닌 실제 날짜로 돌아와서 눈이 없습니다. 겨울은 {date}에 시작합니다 ({days}일 후). 지금 테스트하려면 <white>/winter setdate YYYY-12-24</white>.</yellow>'
+calendar-door-locked-lore: '<dark_gray>{date}에 열림</dark_gray>'
+calendar-door-ready: '<gold><bold>문 {day}</bold></gold>'
+calendar-door-ready-lore: '<yellow>클릭하여 열기!</yellow>'
+calendar-door-opened: '<green>문 {day}</green>'
+calendar-door-opened-lore: '<gray>열림: {item} x{amount}</gray>'
+calendar-door-missed: '<dark_gray>문 {day}</dark_gray>'
+calendar-door-missed-lore: '<dark_gray>놓침</dark_gray>'
+calendar-info: '<aqua>오늘: {date}</aqua>'
+calendar-info-lore: '<gray>{doors}개 중 {opened}개 열림, {waiting}개 대기</gray>'
+calendar-gifts: '<gold>대기 중인 선물: {pending}</gold>'
+calendar-gifts-lore: '<gray>클릭하여 보상 주머니의 선물 받기</gray>'
+calendar-opened: '<green>문 {day}을(를) 열었습니다. 보상 주머니의 대기 선물이 전달되었습니다.</green>'
+calendar-kept: '<yellow>문 {day}을(를) 열었습니다. 선물은 보상 주머니에 있습니다. 칸을 비우고 /winter claim을 쓰세요.</yellow>'
+calendar-reminder: '<gold>강림절 달력: 문 {count}개가 기다리고 있습니다.</gold>'
+calendar-open-button: '<green>[열기]</green>'
+calendar-open-hover: '강림절 달력 열기'
+snowball-disabled: '<yellow>이 서버에서는 눈싸움이 꺼져 있습니다.</yellow>'
+snowball-denied: '<red>winter.snowball 권한이 필요합니다.</red>'
+snowball-offline: '<yellow>그 플레이어는 온라인이 아닙니다.</yellow>'
+snowball-hit: '<aqua>명중! 이번 겨울 눈덩이 적중 {hits}회</aqua> · 다음 점수까지 1s'
+snowball-stats: '<aqua>이번 겨울 눈싸움: 적중 {hits}회, 결투 승리 {wins}회, 순위 {rank}</aqua>'
+snowball-top-header: '<gold>{season} 겨울 최고의 눈덩이 투수:</gold>'
+snowball-top-line: '<gray>{rank}. <white>{name}</white> 적중 {hits}회, 승리 {wins}회</gray>'
+snowball-top-empty: '<gray>이번 겨울에는 아직 아무도 눈덩이를 맞히지 못했습니다.</gray>'
+snowball-duel-world: '<yellow>눈덩이 결투는 당신과 {player}님이 모두 겨울 월드에 있을 때만 가능합니다.</yellow>'
+snowball-duel-self: '<yellow>자기 자신과는 결투할 수 없습니다.</yellow>'
+snowball-duel-busy: '<yellow>둘 중 한 명이 이미 눈덩이 결투 중입니다.</yellow>'
+snowball-duel-pending: '<yellow>이미 {player}님에게 도전했습니다. 답을 기다리세요.</yellow>'
+snowball-duel-sent: '<aqua>{player}님에게 눈덩이 결투를 신청했습니다. {seconds}초 후 만료됩니다.</aqua>'
+snowball-duel-invite: '<aqua>{player}님이 눈덩이 결투를 신청했습니다 ({hits}회 선취)! 서버를 나가면 기권입니다.</aqua>'
+snowball-accept-button: '<green>[수락]</green>'
+snowball-accept-hover: '눈덩이 결투 시작'
+snowball-accept-command: '<gray>/winter duel {player}</gray>'
+snowball-duel-start: '<gold>{player}님과 눈덩이 결투! {hits}회 먼저 맞히면 승리, {seconds}초.</gold>'
+snowball-duel-score: '<aqua>나 {you} : {them} {player}</aqua>'
+snowball-duel-point: '<aqua>나 {you} : {them} {player}</aqua> · 다음 점수까지 1s'
+snowball-duel-running: '<gray>{player}님과 결투 중: {you}:{them}, {seconds}초 남음.</gray>'
+snowball-duel-won: '<green>{player}님과의 눈덩이 결투에서 승리했습니다 ({score})!</green>'
+snowball-duel-lost: '<yellow>{player}님이 눈덩이 결투에서 이겼습니다 ({score}). 재대결할까요?</yellow>'
+snowball-duel-draw: '<yellow>{player}님과의 눈덩이 결투가 무승부로 끝났습니다 ({score}).</yellow>'
+snowball-duel-forfeit: '<yellow>플레이어가 나가서 {player}님과의 눈덩이 결투가 종료되었습니다.</yellow>'
+snowball-menu: '<aqua>{player}님과 눈덩이 결투</aqua>'
+snowball-menu-accept: '<green>{player}님의 눈덩이 결투 수락</green>'
+snowball-menu-lore: "<gray>{player}: 이번 겨울 적중 {hits}회, 결투 승리 {wins}회</gray>\n<gray>{goal}회 먼저 맞히면 승리</gray>"
+
+# Vystorm Core를 통한 /winter: 플레이어별 설명, 도움말, 탭 완성. commands.winter 아래의 "aliases"는
+# 추가 루트 명령어 (서버 전체, 관리자가 Core 설정 commands.localized-aliases에서 언어 선택). 하위 명령어의 "name"과
+# "aliases"는 모든 언어에서 인식되며 영어는 항상 작동합니다.
+snowball-surrender-won: '<green>{player}님이 눈덩이 결투를 포기했습니다. 당신의 승리!</green>'
+snowball-surrender-lost: '<yellow>눈덩이 결투를 포기했습니다. {player}님이 승리합니다.</yellow>'
+snowball-no-duel: '<yellow>눈덩이 결투 중이 아닙니다.</yellow>'
+commands:
+  winter:
+    description: "겨울 계절: 상태, 선물, 강림절 달력, 눈싸움, 계절 관리"
+    aliases: []
+    sub:
+      missions:
+        name: "missions"
+        aliases: []
+        description: "공동 겨울 목표와 보상"
+      status:
+        sub:
+          damaged:
+            name: damaged
+            description: "손상된 겨울 청크 목록"
+        name: status
+        aliases: []
+        description: "날짜, 계절 단계, 눈 세기, 명절, 내 추위"
+      warmth:
+        name: warmth
+        aliases: []
+        description: "내 추위, 저장된 온기, 장비 보호"
+      preview:
+        name: preview
+        aliases: []
+        description: "아무것도 바꾸지 않고 날짜의 계절 단계 표시"
+        args:
+          date: YYYY-MM-DD
+      setdate:
+        name: setdate
+        aliases: []
+        description: "이 날짜인 것처럼 겨울 실행"
+        args:
+          date: YYYY-MM-DD
+      resume:
+        name: resume
+        aliases: []
+        description: "다시 실제 달력 따르기"
+      thaw:
+        name: thaw
+        aliases: []
+        description: "관리 중인 모든 월드의 눈 녹음 확정"
+      admin:
+        name: admin
+        aliases: []
+        description: "겨울 관리 메뉴 열기"
+      lamp:
+        sub:
+          add:
+            name: add
+            description: "첫 모서리를 저장했습니다. 반대쪽 모서리를 조준하고 명령어를 다시 실행하세요."
+          remove:
+            name: remove
+            description: "첫 모서리를 저장했습니다. 반대쪽 모서리를 조준하고 명령어를 다시 실행하세요."
+        name: lamp
+        aliases: []
+        description: "바라보는 유리 블록을 크리스마스 조명으로 바꾸기"
+      reload:
+        name: reload
+        aliases: []
+        description: "설정 다시 불러오기"
+      claim:
+        name: claim
+        aliases: []
+        description: "오늘의 명절 선물과 대기 선물 받기"
+      claims:
+        name: claims
+        aliases: []
+        description: "기다리는 선물 수"
+      calendar:
+        name: calendar
+        aliases: []
+        description: "강림절 달력 열기"
+      snowball:
+        sub:
+          invites:
+            name: invites
+            description: "결투 초대 전환"
+        name: snowball
+        aliases: []
+        description: "내 눈덩이 적중, 결투 승리, 순위, 상위 5명"
+      storm:
+        name: storm
+        aliases: []
+        description: "내 월드의 다음 눈보라 또는 폭설"
+        sub:
+          effects:
+            name: effects
+            description: "폭풍 입자와 어둠 전환"
+          pause:
+            name: pause
+            description: "계절 날씨 제어 일시 중지"
+          snowstorm:
+            name: snowstorm
+            aliases: []
+            description: "관리자: 지금 눈보라 시작"
+          blizzard:
+            name: blizzard
+            aliases: []
+            description: "관리자: 지금 폭설 시작"
+          stop:
+            name: stop
+            aliases: []
+            description: "관리자: 폭풍 종료"
+      build:
+        name: build
+        aliases: []
+        description: '주변의 플러그인 눈 없이 건축'
+      snowfall:
+        name: snowfall
+        aliases: []
+        description: '주변에 내리는 눈 켜기/끄기'
+      spot:
+        name: spot
+        aliases: []
+        description: '계절 지점: 눈이 내리는 구역'
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "지점의 월드, 중심, 반경 목록"
+          add:
+            name: add
+            aliases: []
+            description: '여기에 계절 지점 추가'
+            args:
+              spot: 'SPOT'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: '계절 지점 삭제'
+            args:
+              spot: 'SPOT'
+      season:
+        name: season
+        aliases: []
+        description: "월드와 지점별 계절 설정. 인수 없이: 서 있는 곳의 계절"
+        sub:
+          menu:
+            name: menu
+            aliases: []
+            description: "월드의 계절 설정 열기"
+          world:
+            name: world
+            aliases: []
+            description: "월드의 계절 설정 지정 (VALUE inherit이면 해제)"
+            args:
+              world: 'WORLD'
+              key: 'KEY'
+              value: 'VALUE'
+          spot:
+            name: spot
+            aliases: []
+            description: "지점의 계절 설정 지정 (VALUE inherit이면 해제)"
+            args:
+              spot: 'SPOT'
+              key: 'KEY'
+              value: 'VALUE'
+      blizzard:
+        name: blizzard
+        aliases: []
+        description: "영구 폭설 구역"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "폭설 구역 목록"
+          menu:
+            name: menu
+            aliases: []
+            description: "폭설 구역 메뉴 열기"
+          add:
+            name: add
+            aliases: []
+            description: "서 있는 곳에 폭설 구역 추가"
+            args:
+              zone: 'ZONE'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: "폭설 구역 삭제"
+            args:
+              zone: 'ZONE'
+          set:
+            name: set
+            aliases: []
+            description: "구역의 세기 설정 하나 변경"
+            args:
+              zone: 'ZONE'
+              key: 'KEY'
+              value: 'VALUE'
+          preset:
+            name: preset
+            aliases: []
+            description: "구역에 프리셋 세기 지정: light, strong 또는 extreme"
+            args:
+              zone: 'ZONE'
+              preset: 'PRESET'
+      sled:
+        name: sled
+        aliases: []
+        description: "썰매 코스와 최고 기록"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "썰매 코스와 최고 기록 둘러보기"
+          top:
+            name: top
+            aliases: []
+            description: "코스의 최고 기록"
+            args:
+              run: "RUN"
+          create:
+            name: create
+            aliases: []
+            description: "여기를 코스의 출발점으로 설정"
+            args:
+              run: "RUN"
+          finish:
+            name: finish
+            aliases: []
+            description: "여기를 코스의 결승점으로 설정"
+            args:
+              run: "RUN"
+          delete:
+            name: delete
+            aliases: []
+            description: "코스와 기록 삭제 확인"
+            args:
+              run: "RUN"
+      surrender:
+        name: surrender
+        aliases: []
+        description: "눈덩이 결투 포기; 상대가 승리"
+      duel:
+        name: duel
+        aliases: []
+        description: "플레이어에게 눈덩이 결투 신청"
+        args:
+          player: PLAYER
+warmth-ready: '<gold>온기를 저장했습니다! 겨울 추위로부터 {seconds}초 동안 보호됩니다.</gold>'
+warmth-empty: '<gray>저장된 온기가 다 떨어졌습니다.</gray>'
+warmth-status: '<gold>저장된 온기: {seconds}초</gold>'
+
+warmth-overview: "추위: {cold}% · 저장된 온기: {seconds}s · 장비 보호: {protection}%"
+warmth-tip: "불이 붙은 열원 근처나 지붕 아래에서 몸을 녹이세요. 가죽과 손난로는 주변 추위를 줄여 주지만 기본 게임의 가루눈은 막지 못합니다."
+warmth-disabled: "겨울 추위가 꺼져 있습니다."
+
+# 무료 기능: 미션
+missions-title: "공동 겨울 미션 — {season} 계절"
+missions-row: "{mission}: {objective} — {progress}/{goal}"
+missions-complete: "공동 목표 달성: {mission}! /winter claim으로 보상을 받으세요."
+missions-denied: "겨울 미션에 참여할 수 없습니다."
+missions-disabled: "공동 미션이 꺼져 있습니다."
+missions-paused: "진행도는 활성화된 월드에서 실제 겨울이 활성인 동안만 집계됩니다."
+missions-claim: "달성한 목표는 자격 있는 모든 플레이어에게 계절당 한 번 보상합니다. /winter claim을 사용하세요."
+missions-objective-snowball_hit: "눈덩이 적중"
+missions-objective-hot_meal: "먹은 따뜻한 음식"
+missions-objective-advent_door: "연 강림절 문"
+storm:
+  warning: "<aqua>❄ {minutes}분 후 {kind}이(가) 옵니다 – 지붕 아래나 불 가까이로 가세요!"
+  started: "<white>❄ {kind}이(가) 시작되었습니다 ({minutes}분). 안전하고 따뜻하게 계세요."
+  ended: "<gray>❄ {kind}이(가) 끝났습니다."
+  shelter: "<white>❄ {kind}! 대피처를 찾으세요: 지붕이나 불."
+  status-active: "<white>❄ 지금 {kind}, {minutes}분 후 종료."
+  status-next: "<aqua>❄ 다음 폭풍은 약 {minutes}분 후입니다."
+  status-none: "<gray>❄ 여기서는 폭풍이 예정되어 있지 않습니다."
+  not-here: "<red>폭풍은 폭풍이 켜진 겨울 월드에서만 발생합니다."
+  admin-started: "<green>{kind}을(를) 시작했습니다."
+  admin-stopped: "<green>폭풍이 끝났습니다."
+  none-active: "<gray>여기에는 진행 중인 폭풍이 없습니다."
+  kind:
+    snowstorm: "눈보라"
+    blizzard: "폭설"
+sled:
+  started: "<aqua>🛷 코스 {run} – 출발!"
+  finished: "<aqua>🛷 {run}: {time} ({rank}위)."
+  outside: "<gold>{run} · {time} · 10위 밖"
+  outside-best: "<gold>{run} · {time} · 개인 최고 · 10위 밖"
+  finished-best: "<gold>🛷 {run}: {time} – 개인 최고! {rank}위."
+  cancelled: "<gray>🛷 썰매에서 내려 주행이 취소되었습니다."
+  timeout: "<gray>🛷 코스 {run}이(가) 너무 오래 걸려 취소되었습니다."
+  none: "<gray>아직 썰매 코스가 없습니다. 관리자: /winter sled create NAME"
+  list: "<aqua>썰매 코스: <white>{runs}</white> <gray>– /winter sled top RUN"
+  unknown: "<red>썰매 코스 {run}이(가) 없습니다."
+  top-empty: "<gray>{run}에 아직 기록이 없습니다 – 첫 기록을 세우세요!"
+  top-header: "<aqua>🛷 {run} 최고 기록:"
+  top-line: "<gray>{rank}. <white>{player}</white> – {time}"
+  start-set: "<green>{run}의 출발점을 여기에 설정했습니다. 이제 결승점으로 가서 /winter sled finish {run}을 사용하세요."
+  finish-set: "<green>{run}의 결승점을 여기에 설정했습니다. 코스가 준비되었습니다."
+  finish-first: "<red>먼저 이 월드에서 {run}을 만드세요: /winter sled create {run}"
+  limit: "<red>이미 썰매 코스가 64개 있습니다."
+  deleted: "<green>썰매 코스 {run}을(를) 삭제했습니다."
+  bad-name: "<red>글자 1~24자, 숫자, - 또는 _를 사용하세요."
+  no-permission: "<red>썰매 코스는 관리자만 변경할 수 있습니다."
+  players-only: "<red>지점이 될 곳에 서세요 – 플레이어만 가능합니다."
+  unavailable: "<red>지금은 썰매 코스를 사용할 수 없습니다."
+  usage: "<gray>/winter sled [list|top RUN|create RUN|finish RUN|delete RUN]"
+panel-unavailable: '이 동작은 더 이상 사용할 수 없습니다. 메뉴를 다시 여세요.'
+panel-days: '문 {first}–{last}'
+panel-door-locked: '잠김'
+panel-door-ready: '열 수 있음'
+panel-door-opened: '열림'
+panel-door-missed: '놓침'
+panel-season: '계절'
+panel-phase: "단계"
+panel-mode: '날짜 모드'
+panel-strength: '눈 세기: {value}%'
+panel-phase-off: '겨울 외'
+panel-phase-frost: '첫서리'
+panel-phase-winter: '겨울'
+panel-phase-thaw: '눈 녹음'
+panel-mode-faulted: '저장 오류'
+panel-mode-thaw: '강제 눈 녹음'
+panel-mode-calendar: '실제 달력'
+panel-mode-manual: '수동 날짜'
+build-on: "<aqua>🧱 눈 없는 건축 켜짐: 이 지점 {radius}블록 내 플러그인 눈을 지웠고 켜져 있는 동안 돌아오지 않습니다. /winter build나 겨울 메뉴로 끕니다."
+build-off: "<gray>눈 없는 건축 꺼짐: 이 지점은 {minutes}분 더 눈이 없다가 눈이 천천히 돌아옵니다."
+build-active: '<dark_aqua>🧱 건축 모드 켜짐 (/winter build)'
+build-disabled: '<yellow>건축 모드가 config.yml에서 꺼져 있습니다.'
+spot-added: '<green>계절 지점 {name}을(를) 추가했습니다: 여기서 {radius}블록 내에 눈이 내립니다.'
+spot-removed: '<gray>계절 지점 {name}을(를) 삭제했습니다.'
+spot-missing: '<red>{name}(이)라는 계절 지점이 없습니다.'
+spot-none: '<gray>계절 지점 없음: 겨울 월드 전체에 눈이 내립니다. /winter spot add NAME RADIUS'
+spot-list: '<aqua>계절 지점: <white>{spots}'
+status-spots: '<gray>계절 지점: 눈은 {count}개 지점 안에만 내립니다. /winter spot list로 확인하세요.'
+status-tracking-limit: '<red>겨울이 눈 배치를 멈췄습니다: 추적 한도 {limit}에 도달했습니다. performance.max-tracked-blocks를 올리세요</red>'
+status-terrain: '<gray>지형: 불러온 청크 {loaded}개 중 {settled}개 안정{left}</gray>'
+status-terrain-left: ', 약 {seconds}초 남음'
+status-terrain-work: '<gray>작업: 방문 {visits}/s, 변경 {changes}/s, 틱당 {millis} ms (변경당 적용 {apply} µs, 기록 {write} µs)</gray>'
+status-old-journal: '<gray>이전 저널(blocks.jsonl)의 위치 {count}개는 해당 청크가 로드될 때 옮겨집니다.'
+snowfall-on: '<aqua>❄ 주변에 내리는 눈이 켜져 있습니다. /winter snowfall로 끕니다.'
+snowfall-off: '<gray>내리는 눈이 꺼져 있습니다. /winter snowfall로 다시 켭니다.'
+snowfall-disabled: '<yellow>이 서버에서는 내리는 눈이 꺼져 있습니다 (config.yml의 snowfall.enabled).'
+status-snowfall-on: '<gray>강설: 켜짐 (초당 눈송이 {amount}개, 반경 {radius})'
+status-snowfall-off: '<gray>강설: 꺼짐'
+status-wind-blown-on: '<gray>바람에 날리는 눈: 켜짐 (바람 {from}°, 수직에서 {angle}°, 추적 광선 {rays}개, 블록 읽기 {reads}회)'
+status-wind-blown-off: '<gray>바람에 날리는 눈: 꺼짐'
+status-snow-cover: '<gray>적설: {mode} (smooth는 바이옴 깊이, 경사, 둥근 단차. classic = 1.26.0까지의 모습)'
+admin-snowfall: '<yellow>강설</yellow>'
+admin-snowfall-label: '강설량 (0 = 끔)'
+admin-snowfall-text: '날씨와 상관없이 모든 플레이어 주위에 초당 내리는 눈송이 수. 0이면 효과가 꺼집니다. 땅에 눈이 쌓이는 속도만 바꾸는 눈 속도와는 별개입니다.'
+admin-snowfall-set: '<green>강설을 초당 눈송이 {value}개로 설정했습니다.</green>'
+admin-snowfall-unset: '<green>강설을 껐습니다.</green>'
+spot-invalid: '<red>이름은 소문자 1~32자, 숫자, 밑줄 또는 하이픈을 사용하세요.'
+feature-off: "<yellow>이 기능은 이 서버에서 꺼져 있습니다."
+feature-needs: "<yellow>“{name}”({switch})이(가) 필요하지만 이 서버에서 꺼져 있습니다."
+features:
+  hub-mode: "눈, 명절, 강림절 달력만 있는 가벼운 로비를 운영합니다. 재시작이 필요합니다."
+  snow: "플러그인 눈과 얼음. 끔: 새로 생기지 않고 남은 것은 /winter thaw까지 유지됩니다."
+  snow-spring-thaw: "calendar.thaw부터 봄 눈 녹음. 끔: 눈은 /winter thaw나 다음 겨울까지 남습니다."
+  snow-drifts: "깊이가 다른 눈더미. 끔: 균일한 깊이."
+  snow-soft-edges: "보호 지역과 제외된 바이옴에서 눈 가장자리를 부드럽게."
+  snow-wind-blown: "바람에 열린 처마 끝과 나무 수관 아래에도 눈이 쌓입니다. 닫힌 방 안에는 쌓이지 않습니다."
+  season-spots: "계절 지점: /winter spot으로 정한 원 안에만 눈이 내립니다."
+  holidays: "명절: 선물, 새해 카운트다운, 불꽃놀이."
+  holidays-countdown: "액션바에 새해 카운트다운."
+  cold-hot-meals: "스튜와 수프가 추위를 없애 줍니다."
+  cold-warm-hands: "손에 든 랜턴이 추위를 막아 줍니다."
+  snowball-fight-duels: "눈덩이 결투 (/winter duel과 플레이어 메뉴)."
+  snowball-fight-hit-chill: "눈덩이에 맞으면 대상이 더 추워집니다."
+  sledding-runs: "최고 기록이 있는 시간제 썰매 코스 (/winter sled)."
+  admin-menu: "겨울 관리 메뉴 (/winter admin)."
+  date-tools: "날짜 도구: /winter preview, setdate, resume."
+  world-events: "Core 이벤트 목록에 겨울 이벤트와 상태 표시."
+  tutorial: "Core 메뉴의 겨울 튜토리얼. /winter reload로 적용."
+  rankings: "보드와 자리 표시자용 순위 winter:snowball-hits, winter:snowball-wins (Vystorm Core 0.67.0 필요)."
+  frost: "해안 서리: 물이 물가에서부터 얼어붙습니다."
+  weather: "겨울 날씨와 눈 내리는 하늘."
+  spawns: "SpawnDirector용 계절별 몹 가중치."
+  cold: "추위: 서리 오버레이와 느린 걸음, 불 근처에서 온기."
+  cold-reserve: "불 곁을 떠난 뒤 외출용으로 온기를 저장."
+  advent-calendar: "문 24개의 강림절 달력."
+  snowball-fight: "눈덩이 적중과 계절 순위표."
+  community-missions: "공동 보상이 있는 공동 미션."
+  lamps: "유리 블록의 크리스마스 조명."
+  seasons: "사계절 내내: 봄, 여름, 가을에 식물이 변합니다."
+  storms: "경고가 있는 눈보라와 폭설."
+  sledding: "배가 눈 위에서 더 빠릅니다."
+  build-mode: "눈 없는 건축: 플레이어가 주변의 플러그인 눈을 치웁니다 (/winter build 또는 겨울 메뉴)."
+  build-mode-halo: "지표 근처에서 플레이어가 놓거나 부순 블록 주위에 눈 없는 테두리."
+  build-mode-under-blocks: "플러그인 눈 위에 놓은 블록은 눈 녹음 동안 그 아래의 눈을 유지해 공중에 뜨지 않습니다."
+  snowfall: "플레이어 주변에 내리는 눈 입자."
+  snow-cover-leaves: "나뭇잎에 눈."
+  snow-cover-small-plants: "눈이 작은 식물을 덮고 눈이 녹으면 돌아옵니다."
+  snow-remove-tall-plants: "키 큰 식물은 겨울에 사라지고 눈이 녹으면 돌아옵니다."
+  snow-ramps: "한 블록 단차로 이어지는 눈 경사."
+  snow-cover-stairs-and-slabs: "계단과 아래 반 블록에 눈."
+  protection-protect-core-regions: "지역이 winter 플래그를 설정하지 않으면 Core 지역에 눈 없음."
+  weather-packet-snow: "클라이언트에서 눈 덮인 바이옴 표시."
+  weather-warm-biome-particles: "대체 수단으로 따뜻한 바이옴에도 눈 입자."
+  holidays-advent: "강림절 주마다 선물 하나."
+  holidays-christmas: "크리스마스 선물."
+  holidays-new-year: "새해 선물과 카운트다운."
+  holidays-fireworks: "새해 불꽃놀이 입자."
+  cold-damage: "완전히 얼어붙은 플레이어는 동결 피해를 입습니다."
+  cold-breath: "추우면 입김이 보입니다."
+  cold-warnings: "추위와 온기에 대한 액션바 힌트."
+  advent-calendar-catch-up: "놓친 문은 12월 중에 나중에 열 수 있습니다."
+  advent-calendar-join-reminder: "문이 기다릴 때 접속하면 채팅 힌트."
+  storms-darkness: "폭설이 밖의 시야를 어둡게 합니다."
+  blizzard-zones: "영구 폭설 구역: 항상 한겨울이며 고유한 세기의 폭설 (/winter blizzard)."
+  event-chat: "이벤트(폭풍, 공동 미션, 새해)를 채팅 줄로도 표시. 끄면 월드와 액션바에 표시."
+  frost-brittle-ice: "Minecraft 26.4: 연못이 먼저 깨지기 쉬운 얼음으로 얼고 나중에 굳습니다. 눈 녹음도 같은 순서로 되돌아갑니다."
+  snow-icicles: "Minecraft 26.4: 바람에 날린 눈이 있는 처마 끝 아래 고드름. 눈 녹음 때 떨어지고 녹습니다."
+  cold-freezing-effect: "Minecraft 26.4: 완전히 얼어붙은 플레이어에게 기본 게임의 동결 효과 (동결 피해 필요)."
+  frostbites: "Minecraft 26.4: 깊은 겨울이나 폭설 구역의 밖에 있는 좀비가 프로스트바이트로 변합니다."
+  aurora: "맑은 겨울밤에 가끔 오로라 (입자만)."
+  crops: "탁 트인 하늘 아래 밭작물은 겨울에 더 느리게 자랍니다. 온실은 평소대로."
+  advent-calendar-deep-freeze: "Minecraft 26.4: 일부 문 뒤에 눈 벽돌, 압축 얼음 벽돌, 얼음 결정, 디스크 Flurry."
+switch-names:
+  hub-mode: "허브 모드"
+  snow: "눈과 얼음"
+  snow-spring-thaw: "봄 눈 녹음"
+  snow-drifts: "눈더미"
+  snow-soft-edges: "부드러운 눈 가장자리"
+  snow-wind-blown: "바람에 날리는 눈"
+  season-spots: "계절 지점"
+  holidays: "명절"
+  holidays-countdown: "새해 카운트다운"
+  cold-hot-meals: "따뜻한 음식"
+  cold-warm-hands: "따뜻한 손"
+  snowball-fight-duels: "눈덩이 결투"
+  snowball-fight-hit-chill: "눈덩이 적중 시 냉기"
+  sledding-runs: "시간제 썰매 코스"
+  admin-menu: "관리 메뉴"
+  date-tools: "날짜 도구"
+  world-events: "월드 이벤트"
+  tutorial: "튜토리얼"
+  rankings: "순위"
+  frost: "해안 서리"
+  weather: "겨울 날씨"
+  spawns: "계절별 몹 스폰"
+  cold: "추위"
+  cold-reserve: "저장된 온기"
+  advent-calendar: "강림절 달력"
+  snowball-fight: "눈싸움"
+  community-missions: "공동 미션"
+  lamps: "크리스마스 조명"
+  seasons: "사계절 내내"
+  storms: "눈보라"
+  sledding: "썰매"
+  build-mode: "건축 모드"
+  build-mode-halo: "눈 없는 테두리"
+  build-mode-under-blocks: "블록 아래의 눈"
+  snowfall: "내리는 눈"
+  snow-cover-leaves: "잎 위의 눈"
+  snow-cover-small-plants: "작은 식물의 눈"
+  snow-remove-tall-plants: "겨울에 숨는 키 큰 식물"
+  snow-ramps: "눈 경사"
+  snow-cover-stairs-and-slabs: "계단과 반 블록의 눈"
+  protection-protect-core-regions: "Core 지역은 눈 없음"
+  weather-packet-snow: "눈 덮인 바이옴 표시"
+  weather-warm-biome-particles: "따뜻한 바이옴의 눈 입자"
+  holidays-advent: "강림절 선물"
+  holidays-christmas: "크리스마스 선물"
+  holidays-new-year: "새해 선물"
+  holidays-fireworks: "새해 불꽃놀이"
+  cold-damage: "동결 피해"
+  cold-breath: "보이는 입김"
+  cold-warnings: "추위 힌트"
+  advent-calendar-catch-up: "놓친 문 따라잡기"
+  advent-calendar-join-reminder: "접속 시 채팅 힌트 (강림절 문 대기)"
+  storms-darkness: "더 어두운 폭설"
+  blizzard-zones: "폭설 구역"
+  event-chat: "이벤트 채팅 줄"
+  frost-brittle-ice: "깨지기 쉬운 얼음"
+  snow-icicles: "고드름"
+  cold-freezing-effect: "동결 효과"
+  frostbites: "프로스트바이트"
+  aurora: "오로라"
+  crops: "겨울 작물"
+  advent-calendar-deep-freeze: "딥 프리즈 선물"
+placeholder:
+  phase: "계절 단계: OFF, FROST, WINTER 또는 THAW"
+  strength: "눈 세기 (퍼센트, 0~100)"
+  holiday: "오늘의 명절: NONE, ADVENT, CHRISTMAS 또는 NEW_YEAR. 명절이 꺼져 있으면 비어 있음"
+  season_year: "현재 계절이 시작된 연도"
+  date: "겨울 날짜 (연-월-일). 설정 중이면 테스트 날짜"
+  days_to_next_milestone: "다음 절정, 눈 녹음 또는 끝까지의 일수. 없으면 비어 있음"
+  active: "true 또는 false: 플레이어의 월드에서 겨울이 활성"
+  cold: "플레이어의 추위 (퍼센트). 추위가 꺼져 있으면 비어 있음"
+  warmth_seconds: "저장된 온기의 초. 추위나 온기 저장이 꺼져 있으면 비어 있음"
+  cold_protection: "가죽과 손난로로 인한 추위 보호 (퍼센트)"
+  snowball_hits: "이번 계절 눈덩이 적중. 눈싸움이 꺼져 있으면 비어 있음"
+  snowball_wins: "이번 계절 결투 승리"
+  snowball_rank: "눈덩이 순위표의 순위. 적중이 없으면 0"
+  calendar_opened: "올해 연 강림절 문. 달력이 꺼져 있으면 비어 있음"
+  calendar_waiting: "오늘 기다리는 강림절 문"
+rankings:
+  snowball-hits:
+    label: "눈덩이 적중"
+    description: "이번 겨울 계절의 눈덩이 적중"
+  snowball-wins:
+    label: "눈덩이 결투 승리"
+    description: "이번 겨울 계절에 이긴 눈덩이 결투"
+player-panel-title: "겨울"
+player-panel-subtitle: "나의 겨울: 온기, 내리는 눈, 미션, 눈덩이 결투"
+player-panel-date: "날짜"
+player-panel-status: "{phase} · {value}%"
+player-panel-status-lore: "날짜: {date}"
+player-panel-snowfall: "내리는 눈"
+player-panel-snowfall-text: "주변에 내리는 눈송이 (나에게만 표시)"
+player-panel-snowfall-on: "내리는 눈: 켜짐"
+player-panel-snowfall-off: "내리는 눈: 꺼짐"
+player-panel-missions: "미션"
+player-panel-claim: "받기 ({pending})"
+player-panel-claim-text: "선물과 미션 보상 받기"
+player-panel-duel: "눈덩이 결투"
+player-panel-duel-text: "플레이어에게 눈덩이 결투 신청"
+player-panel-duel-name: "플레이어 이름"
+player-panel-duel-not-here: "지금은 눈싸움 중이 아닙니다"
+build-limit: "<yellow>서버의 눈 없는 구역 {max}개가 모두 사용 중입니다. 나중에 다시 시도하세요."
+build-cooldown: "<yellow>눈 없는 구역을 다시 옮기려면 {seconds}초 기다리세요."
+build-protected: "<yellow>여기서는 건축할 수 없어 눈이 그대로 남습니다."
+build-started: "🧱 {radius}블록 내의 눈을 치우는 중…"
+build-cleared: "🧱 눈 없음: {seconds}초에 {blocks}블록 정리"
+build-ended: "❄ 눈 없는 구역이 끝났습니다. 눈이 천천히 돌아옵니다."
+player-panel-build: "눈 없음"
+player-panel-build-on-text: "켜짐: 켠 곳에서 {radius}블록 내 플러그인 눈 없음"
+player-panel-build-after-text: "꺼짐: {minutes}분 더 눈 없음, 이후 눈이 돌아옴"
+player-panel-build-off-text: "건축할 수 있도록 주변 {radius}블록의 눈을 치웁니다"
+player-panel-build-on: "눈 없는 건축: 켜짐, 반경 {radius}"
+player-panel-build-off: "눈 없는 건축: 꺼짐"
+status-build: "<gray>눈 없는 건축: 구역 {areas}개 (한도 {max}), 새 블록 주위 테두리 {halos}개, 정리된 위치 {cleared}개"
+admin-build: "건축"
+admin-build-text: "눈 없는 건축: 구역 {max}개 중 {areas}개 사용, 새 블록 주위 테두리 {halos}개."
+admin-build-permanent: "영구적으로 눈 없는 곳은 계절 지점(/winter spot)이나 winter 플래그가 false인 지역(Vystorm Protect 또는 Core 지역)을 사용하세요."
+
+area-flag:
+  cold: "겨울 추위"
+  cold-desc: "여기서는 겨울 추위로 얼어붙지 않습니다."
+  storms: "겨울 폭풍"
+  storms-desc: "여기서는 겨울 폭풍에 지역 효과가 없습니다."
+  sledding: "썰매"
+  sledding-desc: "여기서는 배 가속과 시간제 썰매 코스가 꺼져 있습니다."
+  snowball-fight: "눈싸움"
+  snowball-fight-desc: "여기서는 눈덩이 적중과 결투 신청이 꺼져 있습니다."
+  build-halo: "눈 없는 건축 테두리"
+  build-halo-desc: "여기서는 지표 편집으로 눈 없는 테두리를 만들거나 갱신할 수 없습니다."
+  lamps: "겨울 램프"
+  lamps-desc: "여기서는 겨울 램프가 원래 유리 색을 유지합니다."
+admin-confirm: "변경 확인"
+admin-thaw-confirm: "{worlds}의 모든 겨울 눈과 얼음이 녹습니다. /winter resume으로 달력으로 돌아갑니다."
+snowball-target-permission: "{player}님은 결투하려면 winter.snowball이 필요합니다."
+snowball-target-mode: "{player}님은 서바이벌 또는 모험 모드여야 합니다."
+snowball-paused: "눈싸움이 일시 중지되었습니다."
+spot-confirm-remove: "{old}의 {spot}을(를) 삭제할까요?"
+spot-confirm-replace: "{spot}을(를) {old}에서 {new}(으)로 옮길까요?"
+sled-confirm-delete: "{run}과(와) 저장된 기록 {count}개를 삭제할까요?"
+sled-confirm-reset: "{run}을(를) 바꾸고 저장된 기록 {count}개를 지울까요?"
+menu-season-spots: "계절 지점"
+menu-sled-runs: "썰매 코스"
+menu-spot-row: "{spot} · {location} · 삭제"
+menu-run-row: "코스 {run}"
+menu-previous: "이전 페이지"
+menu-next: "다음 페이지"
+menu-add-spot: "여기에 지점 추가"
+menu-set-start: "여기를 출발점으로"
+menu-set-finish: "여기를 결승점으로"
+menu-name: "이름"
+menu-radius: "반경"
+menu-warmth: "온기"
+menu-storm: "폭풍 전망"
+menu-scores: "계절 점수"
+menu-surrender: "결투 포기"
+menu-surrender-confirm: "이 결투를 포기할까요? 상대가 승리합니다."
+menu-hub: "허브로 돌아가기"
+menu-close: "닫기"
+menu-activities: "활동"
+player-panel-status-tab: "개요"
+admin-tab-snow: "눈"
+player-panel-cold: "추위"
+player-panel-protection: "방어구"
+
+duel-expired: "그 초대는 만료되었습니다."
+
+duel-cancelled: "결투가 취소되었습니다. 결과는 기록되지 않았습니다."
+
+duel-space: "결투용 눈덩이를 위해 인벤토리 칸을 {slots}개 비우세요."
+
+duel-decline: "거절"
+
+duel-mute: "초대 끄기"
+
+duel-muted: "초대를 껐습니다. /winter snowball invites로 다시 켭니다."
+
+duel-unmuted: "초대를 켰습니다."
+
+duel-unavailable: "이 플레이어는 초대를 받을 수 없습니다."
+
+recovery-complete: "다시 따뜻해졌습니다."
+
+seasonal-harvest: "계절 덮개는 아이템을 떨어뜨리지 않습니다. 자연 눈과 얼음은 평소대로 채집할 수 있습니다."
+
+holiday-credit: "명절 선물이 주머니에서 기다리고 있습니다. /winter claim을 사용하세요."
+
+calendar-dismiss: "다음 강림절까지 끄기"
+
+calendar-all: "열 수 있는 문 모두 열기"
+
+calendar-batch: "문 {count}개를 열었습니다. 남은 선물은 주머니에 있습니다."
+
+spot-first: "이 지점 밖의 눈은 {world} 전체에서 녹습니다."
+
+spot-last: "눈이 {world} 전체에 다시 퍼집니다."
+
+state-none: "없음"
+
+state-advent: "강림절"
+
+state-christmas: "크리스마스"
+
+state-new_year: "새해"
+
+goal-warm_supper: "따뜻한 저녁"
+
+goal-advent_together: "함께하는 강림절"
+
+goal-snowball_festival: "눈덩이 축제"
+
+lamp-first: "첫 모서리를 저장했습니다. 반대쪽 모서리를 조준하고 명령어를 다시 실행하세요."
+
+lamp-bounds: "한 월드의 불러온 청크에서 최대 256블록을 선택하세요."
+
+lamp-changed: "램프 등록 {count}개를 변경했습니다."
+
+weather-pause: "{world}의 계절 날씨를 {minutes}분간 일시 중지했습니다."
+
+weather-resumed: "{world}의 계절 날씨 제어를 재개했습니다."
+
+storm-effects-full: "폭풍 효과를 모두 켰습니다."
+
+storm-effects-reduced: "폭풍 효과를 줄였습니다."
+
+damaged-list: "손상된 청크 기록: {chunks}"
+
+
+status-hub-mode: "허브 모드: 켜짐 - 눈, 명절, 강림절 달력만"
+status-hub-mode-keep: "허브 모드: 켜짐 - 눈, 명절, 강림절 달력과 {features}"
+hub-snowfall-required: "허브 모드는 내리는 눈을 켭니다. 플레이어는 /winter snowfall로 자기 눈송이를 숨길 수 있습니다."
+
+# 1.32.0: 월드와 지점별 계절 설정, 영구 폭설 구역
+season-here: "<aqua>이곳의 계절: <white>{season}</white>, 겨울 세기 {strength}%, 눈 깊이 {snow}% <gray>({source})"
+season-source-global: "전역 설정"
+season-source-world: "월드 {name}"
+season-source-spot: "지점 {name}"
+season-source-blizzard: "폭설 구역 {name}"
+season-set: "<green>{target}: {key} = {value}"
+season-unset: "<gray>{target}: {key}이(가) 다시 상속됩니다 ({value})."
+season-bad-key: "<red>알 수 없는 설정 {key}. 다음 중 하나를 사용하세요: {keys}"
+season-bad-value: "<red>{value}은(는) {key}에 맞지 않습니다."
+season-no-world: "<red>{name}(이)라는 불러온 월드가 없습니다."
+season-target-world: "월드 {name}"
+season-target-spot: "지점 {name}"
+season-key-active: "계절 활성"
+season-key-season: "계절"
+season-key-mode: "주기"
+season-key-length-days: "계절당 일수"
+season-key-offset-days: "달력 오프셋 (일)"
+season-key-plants: "사계절 식물"
+season-key-snow: "눈과 얼음"
+season-key-snow-strength: "눈 깊이"
+season-key-cold: "추위"
+season-key-cold-strength: "추위 세기"
+season-value-true: "켜짐"
+season-value-false: "꺼짐"
+season-value-cycle: "달력에 따라"
+season-value-spring: "항상 봄"
+season-value-summer: "항상 여름"
+season-value-autumn: "항상 가을"
+season-value-winter: "항상 겨울"
+season-value-real: "실제 연도"
+season-value-monthly: "달마다 한 계절"
+season-value-weekly: "주마다 한 계절"
+menu-world-seasons: "월드 계절"
+menu-world-row: "{world} · {season} · 겨울 {strength}%"
+menu-world-row-lore: "<gray>클릭: {world}의 계절 설정"
+menu-season-title: "계절: {target}"
+menu-rule-row: "{name}: {value}"
+menu-rule-own: "{value} (여기서 설정)"
+menu-rule-inherited: "{value} (상속)"
+menu-rule-lore: "<gray>좌: 다음 · 우: 뒤로 · Shift: 상속"
+menu-zone-lore: "<gray>좌: 더 · 우: 덜 · Shift: 끔"
+menu-season-now: "지금 여기: {season}, 겨울 {strength}%, 눈 {snow}%"
+menu-spot-row-edit: "{spot} · {location}"
+menu-spot-remove: "지점 삭제"
+admin-places: "장소"
+admin-places-text: "월드별, 지점별 계절 설정과 영구 폭설 구역."
+blizzard-added: "<green>폭설 구역 {name}을(를) 여기에 설정했습니다: 반경 {radius}."
+blizzard-removed: "<gray>폭설 구역 {name}을(를) 삭제했습니다."
+blizzard-missing: "<red>{name}(이)라는 폭설 구역이 없습니다."
+blizzard-none: "<gray>아직 폭설 구역이 없습니다. /winter blizzard add NAME RADIUS"
+blizzard-list: "<aqua>폭설 구역: <white>{zones}"
+blizzard-set: "<green>{name}: {key} = {value}"
+blizzard-preset: "<green>{name}: {preset}."
+blizzard-bad-key: "<red>알 수 없는 설정 {key}. 다음 중 하나를 사용하세요: {keys}"
+blizzard-bad-value: "<red>{value}은(는) {key}에 맞지 않습니다."
+blizzard-confirm-remove: "폭설 구역 {zone}을(를) 삭제할까요?"
+blizzard-key-density: "눈 밀도"
+blizzard-key-wind: "바람"
+blizzard-key-fog: "나쁜 시야"
+blizzard-key-damage: "동결 피해"
+blizzard-key-buildup: "눈 쌓임"
+blizzard-key-sound: "바람 소리"
+menu-blizzard-zones: "폭설 구역"
+menu-blizzard-row: "{zone} · {location}"
+menu-blizzard-title: "폭설 구역 {zone}"
+menu-add-blizzard: "여기에 구역 추가"
+menu-blizzard-remove: "구역 삭제"
+menu-preset-light: "약한 폭설"
+menu-preset-strong: "강한 폭설"
+menu-preset-extreme: "극심한 폭설"

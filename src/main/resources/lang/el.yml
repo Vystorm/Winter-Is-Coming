@@ -1,0 +1,840 @@
+status: '<aqua>Χειμώνας</aqua> {date} | {phase} {strength}% | {holiday} | {mode} | Παρακολουθούμενες θέσεις: {blocks}'
+preview: '<aqua>Προεπισκόπηση</aqua> {date}: {phase} {strength}% | {holiday}'
+denied: '<red>Χρειάζεσαι το winter.admin.</red>'
+player-only: '<red>Αυτή η εντολή απαιτεί παίκτη με winter.claim.</red>'
+faulted: '<red>Ο χειμώνας είναι σε παύση μετά από αποτυχία αποθήκευσης. Έλεγξε το αρχείο καταγραφής πριν την επανεκκίνηση.</red>'
+invalid: '<red>Μη έγκυρη ρύθμιση: {reason}</red>'
+changed: '<green>Η λειτουργία χειμώνα ενημερώθηκε. Οι φορτωμένες περιοχές προσαρμόζονται σταδιακά.</green>'
+reloaded: '<green>Η ρύθμιση του χειμώνα φορτώθηκε ξανά.</green>'
+countdown: '<gold>Πρωτοχρονιά σε {seconds} δευτερόλεπτα!</gold>'
+new-year: '<gold>Καλή χρονιά! Το πρωτοχρονιάτικο δώρο σου είναι διαθέσιμο με /winter claim.</gold>'
+no-gift: '<yellow>Δεν υπάρχει εορταστικό δώρο εδώ. Τα δώρα χρησιμοποιούν μόνο το πραγματικό ημερολόγιο.</yellow>'
+full: '<yellow>Άδειασε μία θέση αποθέματος πριν το παραλάβεις.</yellow>'
+claimed: '<yellow>Αυτό το δώρο έχει ήδη παραληφθεί ή δεσμευτεί. Επικοινώνησε με διαχειριστή αν η παράδοση διακόπηκε.</yellow>'
+gift: '<green>Το εποχικό δώρο σου έφτασε. Καλές γιορτές!</green>'
+claims: 'Δώρα σε αναμονή στο πουγκί ανταμοιβών Core: {pending}.'
+claims-console: 'Αρχεία ανταμοιβών: plugins/WinterIsComing/rewards/winter/. Έλεγξε τις διακοπείσες παραδόσεις με το Core.'
+gift-busy: '<yellow>Παρέλαβε αφού φύγεις από τον προσωρινό κόσμο ή το απόθεμά σου, ενώ ζεις και είσαι συνδεδεμένος.</yellow>'
+gift-recovery: '<red>Το Core διατήρησε μια διακοπείσα παράδοση δώρου. Ζήτα από διαχειριστή να την ελέγξει· μη διαγράψεις το βιβλίο ανταμοιβών.</red>'
+invalid-date: '<red>Το {input} δεν είναι έγκυρη ημερομηνία. Χρησιμοποίησε YYYY-MM-DD, π.χ. 2026-12-24.</red>'
+next-season: '<gray>Ο επόμενος χειμώνας αρχίζει στις {date} (σε {days} ημέρες).</gray>'
+milestone-peak: '<gray>Ο χειμώνας κορυφώνεται στις {date} (σε {days} ημέρες).</gray>'
+milestone-thaw: '<gray>Το λιώσιμο αρχίζει στις {date} (σε {days} ημέρες).</gray>'
+milestone-end: '<gray>Ο χειμώνας τελειώνει στις {date} (σε {days} ημέρες).</gray>'
+cold-warning: '<aqua>Κρυώνεις! Ζεστάνσου σε μια φωτιά, μπες μέσα, φόρεσε δέρμα ή κράτα φανάρι.</aqua>'
+cold-warming: '<gold>Η φωτιά σε ζεσταίνει.</gold>'
+cold-status: '<aqua>Το κρύο σου: {percent}%</aqua>'
+cold-food: '<gold>Το ζεστό γεύμα σε ζεσταίνει.</gold>'
+calendar-menu: 'Ημερολόγιο Advent'
+calendar-menu-desc: 'Ένα μικρό δώρο πίσω από κάθε πορτάκι από 1 έως 24 Δεκεμβρίου'
+calendar-title: 'Ημερολόγιο Advent {year}'
+calendar-disabled: '<yellow>Το ημερολόγιο Advent είναι απενεργοποιημένο σε αυτόν τον διακομιστή.</yellow>'
+calendar-denied: '<red>Χρειάζεσαι το winter.calendar.</red>'
+calendar-world: '<yellow>Τα πορτάκια ανοίγουν μόνο σε χειμερινό κόσμο.</yellow>'
+calendar-door-locked: '<gray>Πορτάκι {day}</gray>'
+calendar-door-locked-click: '<yellow>Το πορτάκι {day} είναι ακόμη κλειδωμένο. Ανοίγει στις {date}.</yellow>'
+admin-speed: '<yellow>Ταχύτητα χιονιού</yellow>'
+admin-speed-lore: '<gray>Αλλαγές ανά δευτερόλεπτο: {value}. Κάνε κλικ για ρύθμιση</gray>'
+admin-speed-label: 'Αλλαγές ανά δευτερόλεπτο'
+admin-speed-text: 'Πόσες αλλαγές χιονιού και πάγου ανά δευτερόλεπτο. Περισσότερες σημαίνει πιο γρήγορα· πολύ υψηλές τιμές κοστίζουν περισσότερο χρόνο διακομιστή.'
+admin-speed-apply: 'Εφαρμογή'
+admin-speed-set: '<green>Η ταχύτητα χιονιού ορίστηκε σε {value} αλλαγές ανά δευτερόλεπτο.</green>'
+admin-back: 'Πίσω'
+admin-next: '<yellow>Επόμενη εποχή</yellow>'
+admin-next-lore: '<gray>Μετάβαση στην πρώτη μέρα της επόμενης εποχής</gray>'
+season-now: '<green>Τώρα είναι {season}.</green>'
+season-name-spring: 'άνοιξη'
+season-name-summer: 'καλοκαίρι'
+season-name-autumn: 'φθινόπωρο'
+season-name-winter: 'χειμώνας'
+admin-title: 'Διαχείριση χειμώνα'
+admin-status: '<aqua>Σήμερα: {date}</aqua>'
+admin-status-lore: '<gray>{phase}, ένταση χιονιού {strength}%, λειτουργία {mode}</gray>'
+admin-auto: "<yellow>Πραγματικό ημερολόγιο</yellow>"
+admin-auto-lore: '<gray>Επιστροφή στην πραγματική ημερομηνία</gray>'
+admin-winter: '<yellow>Χειμώνας τώρα</yellow>'
+admin-winter-lore: '<gray>Μετάβαση στην κορύφωση του χειμώνα· σου επιτρέπει και τη δοκιμή του ημερολογίου Advent</gray>'
+admin-date: '<yellow>Επίλεξε ημερομηνία</yellow>'
+admin-date-lore: '<gray>Εκτέλεση του χειμώνα σαν να ήταν εκείνη η μέρα</gray>'
+admin-thaw: '<yellow>Λιώσιμο όλων</yellow>'
+admin-thaw-lore: '<gray>Όλο το χιόνι και ο πάγος του χειμώνα λιώνουν</gray>'
+admin-settings: '<yellow>Όλες οι ρυθμίσεις</yellow>'
+admin-settings-lore: '<gray>Ύψος χιονιού, κρύο, ημερολόγιο και άλλα</gray>'
+admin-lamp: "<yellow>Σήμανση λάμπας</yellow>"
+admin-lamp-lore: '<gray>Σημαίνει ή αφαιρεί το μπλοκ γυαλιού που κοιτάς</gray>'
+admin-date-question: 'Ημερομηνία ως YYYY-MM-DD'
+lamp-disabled: '<yellow>Τα χριστουγεννιάτικα φωτάκια είναι απενεργοποιημένα στο config.yml.</yellow>'
+lamp-not-glass: '<yellow>Κοίτα πρώτα ένα μπλοκ γυαλιού.</yellow>'
+lamp-full: '<yellow>Έφτασες το όριο: το πολύ {max} λάμπες.</yellow>'
+lamp-added: '<green>Η λάμπα προστέθηκε (συνολικά {count}). Αλλάζει χρώμα όσο είναι χειμώνας.</green>'
+lamp-removed: '<gray>Η λάμπα αφαιρέθηκε (απομένουν {count}).</gray>'
+calendar-test-note: '<gold>Δοκιμαστική λειτουργία: το ημερολόγιο χρησιμοποιεί {date}. Τα πορτάκια δεν δίνουν τίποτα και δεν μετράνε.</gold>'
+calendar-test-opened: '<gold>Δοκιμή: το πορτάκι {day} θα έδινε {amount}x {item}.</gold>'
+thaw-hint: '<gray>Το χιόνι λιώνει μέχρι να φέρεις πίσω τον χειμώνα με <white>/winter resume</white> ή <white>/winter setdate YYYY-MM-DD</white>.</gray>'
+resume-off-season: '<yellow>Επιστροφή στην πραγματική ημερομηνία, που είναι εκτός χειμώνα, άρα δεν υπάρχει χιόνι. Ο χειμώνας αρχίζει στις {date} (σε {days} ημέρες). Για δοκιμή τώρα: <white>/winter setdate YYYY-12-24</white>.</yellow>'
+calendar-door-locked-lore: '<dark_gray>Ανοίγει στις {date}</dark_gray>'
+calendar-door-ready: '<gold><bold>Πορτάκι {day}</bold></gold>'
+calendar-door-ready-lore: '<yellow>Κάνε κλικ για άνοιγμα!</yellow>'
+calendar-door-opened: '<green>Πορτάκι {day}</green>'
+calendar-door-opened-lore: '<gray>Άνοιξε: {amount}x {item}</gray>'
+calendar-door-missed: '<dark_gray>Πορτάκι {day}</dark_gray>'
+calendar-door-missed-lore: '<dark_gray>Χάθηκε</dark_gray>'
+calendar-info: '<aqua>Σήμερα: {date}</aqua>'
+calendar-info-lore: '<gray>Άνοιξαν {opened}/{doors} πορτάκια, {waiting} περιμένουν</gray>'
+calendar-gifts: '<gold>Δώρα σε αναμονή: {pending}</gold>'
+calendar-gifts-lore: '<gray>Κάνε κλικ για να παραλάβεις δώρα από το πουγκί ανταμοιβών</gray>'
+calendar-opened: '<green>Το πορτάκι {day} άνοιξε. Ένα δώρο σε αναμονή από το πουγκί ανταμοιβών παραδόθηκε.</green>'
+calendar-kept: '<yellow>Το πορτάκι {day} άνοιξε. Το δώρο σου περιμένει στο πουγκί ανταμοιβών: άδειασε μια θέση και χρησιμοποίησε /winter claim.</yellow>'
+calendar-reminder: '<gold>Ημερολόγιο Advent: σε περιμένουν {count} πορτάκια.</gold>'
+calendar-open-button: '<green>[Άνοιγμα]</green>'
+calendar-open-hover: 'Άνοιγμα του ημερολογίου Advent'
+snowball-disabled: '<yellow>Οι μάχες με χιονοβολές είναι απενεργοποιημένες σε αυτόν τον διακομιστή.</yellow>'
+snowball-denied: '<red>Χρειάζεσαι το winter.snowball.</red>'
+snowball-offline: '<yellow>Αυτός ο παίκτης δεν είναι συνδεδεμένος.</yellow>'
+snowball-hit: '<aqua>Βρήκε! {hits} βολές με χιονόμπαλα αυτόν τον χειμώνα</aqua> · Επόμενος πόντος σε 1s'
+snowball-stats: '<aqua>Η μάχη σου με χιονόμπαλες αυτόν τον χειμώνα: {hits} βολές, {wins} νίκες σε μονομαχίες, θέση {rank}</aqua>'
+snowball-top-header: '<gold>Οι καλύτεροι χιονοβολιστές του χειμώνα {season}:</gold>'
+snowball-top-line: '<gray>{rank}. <white>{name}</white> {hits} βολές, {wins} νίκες</gray>'
+snowball-top-empty: '<gray>Κανείς δεν έχει χτυπήσει ακόμη κανέναν με χιονόμπαλα αυτόν τον χειμώνα.</gray>'
+snowball-duel-world: '<yellow>Οι μονομαχίες με χιονόμπαλες λειτουργούν μόνο όταν εσύ και ο/η {player} είστε σε χειμερινό κόσμο.</yellow>'
+snowball-duel-self: '<yellow>Δεν μπορείς να μονομαχήσεις με τον εαυτό σου.</yellow>'
+snowball-duel-busy: '<yellow>Ένας από εσάς είναι ήδη σε μονομαχία με χιονόμπαλες.</yellow>'
+snowball-duel-pending: '<yellow>Έχεις ήδη προκαλέσει τον/την {player}. Περίμενε απάντηση.</yellow>'
+snowball-duel-sent: '<aqua>Στάλθηκε πρόκληση μονομαχίας με χιονόμπαλες στον/στην {player}. Λήγει σε {seconds} δευτερόλεπτα.</aqua>'
+snowball-duel-invite: '<aqua>Ο/Η {player} σε προκαλεί σε μονομαχία με χιονόμπαλες (ο πρώτος στις {hits} βολές)! Η αποχώρηση από τον διακομιστή σημαίνει παραίτηση.</aqua>'
+snowball-accept-button: '<green>[Αποδοχή]</green>'
+snowball-accept-hover: 'Έναρξη της μονομαχίας με χιονόμπαλες'
+snowball-accept-command: '<gray>/winter duel {player}</gray>'
+snowball-duel-start: '<gold>Μονομαχία με χιονόμπαλες εναντίον του/της {player}! Νικά ο πρώτος στις {hits} βολές, {seconds} δευτερόλεπτα.</gold>'
+snowball-duel-score: '<aqua>Εσύ {you} : {them} {player}</aqua>'
+snowball-duel-point: '<aqua>Εσύ {you} : {them} {player}</aqua> · Επόμενος πόντος σε 1s'
+snowball-duel-running: '<gray>Τρέχουσα μονομαχία με {player}: {you}:{them}, απομένουν {seconds} δευτερόλεπτα.</gray>'
+snowball-duel-won: '<green>Κέρδισες τη μονομαχία με χιονόμπαλες εναντίον του/της {player} ({score})!</green>'
+snowball-duel-lost: '<yellow>Ο/Η {player} κέρδισε τη μονομαχία με χιονόμπαλες ({score}). Ρεβάνς;</yellow>'
+snowball-duel-draw: '<yellow>Η μονομαχία με χιονόμπαλες εναντίον του/της {player} έληξε ισόπαλη ({score}).</yellow>'
+snowball-duel-forfeit: '<yellow>Η μονομαχία με χιονόμπαλες εναντίον του/της {player} έληξε επειδή ένας παίκτης έφυγε.</yellow>'
+snowball-menu: '<aqua>Μονομαχία με χιονόμπαλες με τον/την {player}</aqua>'
+snowball-menu-accept: '<green>Αποδοχή μονομαχίας με χιονόμπαλες από τον/την {player}</green>'
+snowball-menu-lore: "<gray>{player}: {hits} βολές, {wins} νίκες σε μονομαχίες αυτόν τον χειμώνα</gray>\n<gray>Νικά ο πρώτος στις {goal} βολές</gray>"
+
+# /winter μέσω Vystorm Core: περιγραφή, βοήθεια και συμπλήρωση με Tab ανά παίκτη. Τα "aliases" κάτω από το commands.winter είναι
+# πρόσθετες βασικές εντολές (σε όλον τον διακομιστή, ο διαχειριστής επιλέγει τις γλώσσες: config Core commands.localized-aliases)· τα "name" και
+# "aliases" μιας υποεντολής γίνονται δεκτά σε κάθε γλώσσα, τα Αγγλικά λειτουργούν πάντα.
+snowball-surrender-won: '<green>Ο/Η {player} παραιτήθηκε από τη μονομαχία με χιονόμπαλες. Κερδίζεις!</green>'
+snowball-surrender-lost: '<yellow>Παραιτήθηκες από τη μονομαχία με χιονόμπαλες. Κερδίζει ο/η {player}.</yellow>'
+snowball-no-duel: '<yellow>Δεν είσαι σε μονομαχία με χιονόμπαλες.</yellow>'
+commands:
+  winter:
+    description: "Χειμερινή εποχή: κατάσταση, δώρα, ημερολόγιο Advent, μάχες με χιονόμπαλες και διαχείριση εποχών"
+    aliases: []
+    sub:
+      missions:
+        name: "missions"
+        aliases: []
+        description: "Κοινοί χειμερινοί στόχοι και ανταμοιβές"
+      status:
+        sub:
+          damaged:
+            name: damaged
+            description: "Λίστα κατεστραμμένων χειμερινών chunk"
+        name: status
+        aliases: []
+        description: "Ημερομηνία, φάση εποχής, ένταση χιονιού, γιορτή και το κρύο σου"
+      warmth:
+        name: warmth
+        aliases: []
+        description: "Το κρύο σου, η αποθηκευμένη ζεστασιά και η προστασία εξοπλισμού"
+      preview:
+        name: preview
+        aliases: []
+        description: "Εμφάνιση της φάσης εποχής μιας ημερομηνίας χωρίς αλλαγές"
+        args:
+          date: YYYY-MM-DD
+      setdate:
+        name: setdate
+        aliases: []
+        description: "Εκτέλεση του χειμώνα σαν να ήταν αυτή η ημερομηνία"
+        args:
+          date: YYYY-MM-DD
+      resume:
+        name: resume
+        aliases: []
+        description: "Ακολούθησε ξανά το πραγματικό ημερολόγιο"
+      thaw:
+        name: thaw
+        aliases: []
+        description: "Επιβεβαίωση λιωσίματος σε όλους τους διαχειριζόμενους κόσμους"
+      admin:
+        name: admin
+        aliases: []
+        description: "Άνοιγμα του μενού διαχείρισης χειμώνα"
+      lamp:
+        sub:
+          add:
+            name: add
+            description: "Η πρώτη γωνία αποθηκεύτηκε. Στόχευσε την απέναντι γωνία και επανέλαβε την εντολή."
+          remove:
+            name: remove
+            description: "Η πρώτη γωνία αποθηκεύτηκε. Στόχευσε την απέναντι γωνία και επανέλαβε την εντολή."
+        name: lamp
+        aliases: []
+        description: "Μετατροπή του μπλοκ γυαλιού που κοιτάς σε χριστουγεννιάτικο φωτάκι"
+      reload:
+        name: reload
+        aliases: []
+        description: "Επαναφόρτωση της ρύθμισης"
+      claim:
+        name: claim
+        aliases: []
+        description: "Παραλαβή του σημερινού εορταστικού δώρου και των δώρων σε αναμονή"
+      claims:
+        name: claims
+        aliases: []
+        description: "Πόσα δώρα σε περιμένουν"
+      calendar:
+        name: calendar
+        aliases: []
+        description: "Άνοιγμα του ημερολογίου Advent"
+      snowball:
+        sub:
+          invites:
+            name: invites
+            description: "Εναλλαγή προσκλήσεων μονομαχίας"
+        name: snowball
+        aliases: []
+        description: "Οι βολές με χιονόμπαλα, οι νίκες σε μονομαχίες, η θέση σου και οι πρώτοι 5"
+      storm:
+        name: storm
+        aliases: []
+        description: "Η επόμενη χιονοθύελλα ή θύελλα στον κόσμο σου"
+        sub:
+          effects:
+            name: effects
+            description: "Εναλλαγή σωματιδίων θύελλας και σκοταδιού"
+          pause:
+            name: pause
+            description: "Παύση του εποχικού ελέγχου καιρού"
+          snowstorm:
+            name: snowstorm
+            aliases: []
+            description: "Διαχειριστής: έναρξη χιονοθύελλας τώρα"
+          blizzard:
+            name: blizzard
+            aliases: []
+            description: "Διαχειριστής: έναρξη θύελλας τώρα"
+          stop:
+            name: stop
+            aliases: []
+            description: "Διαχειριστής: τέλος της καταιγίδας"
+      build:
+        name: build
+        aliases: []
+        description: 'Χτίσιμο χωρίς το χιόνι του πρόσθετου γύρω σου'
+      snowfall:
+        name: snowfall
+        aliases: []
+        description: 'Ενεργοποίηση ή απενεργοποίηση του χιονιού που πέφτει γύρω σου'
+      spot:
+        name: spot
+        aliases: []
+        description: 'Εποχικά σημεία: περιοχές όπου πέφτει χιόνι'
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Λίστα κόσμων, κέντρων και ακτίνων των σημείων"
+          add:
+            name: add
+            aliases: []
+            description: 'Προσθήκη εποχικού σημείου εδώ'
+            args:
+              spot: 'SPOT'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: 'Αφαίρεση εποχικού σημείου'
+            args:
+              spot: 'SPOT'
+      season:
+        name: season
+        aliases: []
+        description: "Εποχικές ρυθμίσεις ανά κόσμο και σημείο· χωρίς ορίσματα: η εποχή όπου στέκεσαι"
+        sub:
+          menu:
+            name: menu
+            aliases: []
+            description: "Άνοιγμα των εποχικών ρυθμίσεων των κόσμων"
+          world:
+            name: world
+            aliases: []
+            description: "Ορισμός εποχικής ρύθμισης κόσμου (το VALUE inherit την αφαιρεί)"
+            args:
+              world: 'WORLD'
+              key: 'KEY'
+              value: 'VALUE'
+          spot:
+            name: spot
+            aliases: []
+            description: "Ορισμός εποχικής ρύθμισης σημείου (το VALUE inherit την αφαιρεί)"
+            args:
+              spot: 'SPOT'
+              key: 'KEY'
+              value: 'VALUE'
+      blizzard:
+        name: blizzard
+        aliases: []
+        description: "Μόνιμες ζώνες θύελλας"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Λίστα ζωνών θύελλας"
+          menu:
+            name: menu
+            aliases: []
+            description: "Άνοιγμα του μενού ζωνών θύελλας"
+          add:
+            name: add
+            aliases: []
+            description: "Προσθήκη ζώνης θύελλας εκεί που στέκεσαι"
+            args:
+              zone: 'ZONE'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: "Αφαίρεση ζώνης θύελλας"
+            args:
+              zone: 'ZONE'
+          set:
+            name: set
+            aliases: []
+            description: "Αλλαγή μίας ρύθμισης έντασης μιας ζώνης"
+            args:
+              zone: 'ZONE'
+              key: 'KEY'
+              value: 'VALUE'
+          preset:
+            name: preset
+            aliases: []
+            description: "Δώσε σε μια ζώνη προκαθορισμένη ένταση: light, strong ή extreme"
+            args:
+              zone: 'ZONE'
+              preset: 'PRESET'
+      sled:
+        name: sled
+        aliases: []
+        description: "Διαδρομές με έλκηθρο και καλύτεροι χρόνοι"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Περιήγηση σε διαδρομές με έλκηθρο και καλύτερους χρόνους"
+          top:
+            name: top
+            aliases: []
+            description: "Οι καλύτεροι χρόνοι μιας διαδρομής"
+            args:
+              run: "RUN"
+          create:
+            name: create
+            aliases: []
+            description: "Ορισμός της εκκίνησης της διαδρομής εδώ"
+            args:
+              run: "RUN"
+          finish:
+            name: finish
+            aliases: []
+            description: "Ορισμός του τερματισμού της διαδρομής εδώ"
+            args:
+              run: "RUN"
+          delete:
+            name: delete
+            aliases: []
+            description: "Επιβεβαίωση διαγραφής της διαδρομής και των χρόνων της"
+            args:
+              run: "RUN"
+      surrender:
+        name: surrender
+        aliases: []
+        description: "Παραίτηση από τη μονομαχία σου με χιονόμπαλες· ο αντίπαλός σου κερδίζει"
+      duel:
+        name: duel
+        aliases: []
+        description: "Πρόκληση παίκτη σε μονομαχία με χιονόμπαλες"
+        args:
+          player: PLAYER
+warmth-ready: '<gold>Η ζεστασιά αποθηκεύτηκε! Έχεις {seconds} δευτερόλεπτα προστασίας από το χειμωνιάτικο κρύο.</gold>'
+warmth-empty: '<gray>Η αποθηκευμένη ζεστασιά σου τελείωσε.</gray>'
+warmth-status: '<gold>Αποθηκευμένη ζεστασιά: {seconds} δευτερόλεπτα</gold>'
+
+warmth-overview: "Κρύο: {cold}% · Αποθηκευμένη ζεστασιά: {seconds}s · Προστασία εξοπλισμού: {protection}%"
+warmth-tip: "Ζεστάνσου κοντά σε αναμμένη πηγή θερμότητας ή κάτω από στέγη. Το δέρμα και οι θερμαντήρες χεριών μειώνουν το κρύο του περιβάλλοντος· δεν προστατεύουν από το χιόνι σκόνης του vanilla."
+warmth-disabled: "Το χειμερινό κρύο είναι απενεργοποιημένο."
+
+# Έκδοση δωρεάν λειτουργιών: αποστολές
+missions-title: "Κοινοτικές χειμερινές αποστολές — εποχή {season}"
+missions-row: "{mission}: {objective} — {progress}/{goal}"
+missions-complete: "Ο κοινοτικός στόχος ολοκληρώθηκε: {mission}! Παρέλαβε την ανταμοιβή σου με /winter claim."
+missions-denied: "Δεν μπορείς να συμμετέχεις στις χειμερινές αποστολές."
+missions-disabled: "Οι κοινοτικές αποστολές είναι απενεργοποιημένες."
+missions-paused: "Η πρόοδος μετράει μόνο κατά τη διάρκεια πραγματικού ενεργού χειμώνα σε ενεργοποιημένο κόσμο."
+missions-claim: "Οι ολοκληρωμένοι στόχοι ανταμείβουν κάθε επιλέξιμο παίκτη μία φορά ανά εποχή. Χρησιμοποίησε /winter claim."
+missions-objective-snowball_hit: "Βολές με χιονόμπαλα"
+missions-objective-hot_meal: "Ζεστά γεύματα που φαγώθηκαν"
+missions-objective-advent_door: "Πορτάκια Advent που άνοιξαν"
+storm:
+  warning: "<aqua>❄ Έρχεται {kind} σε {minutes} λεπτά – μπες κάτω από στέγη ή κοντά σε φωτιά!"
+  started: "<white>❄ Η {kind} ξεκίνησε ({minutes} λεπτά). Μείνε προστατευμένος ή ζεστός."
+  ended: "<gray>❄ Η {kind} τελείωσε."
+  shelter: "<white>❄ {kind}! Βρες καταφύγιο: στέγη ή φωτιά."
+  status-active: "<white>❄ Τώρα {kind}, τελειώνει σε {minutes} λεπτά."
+  status-next: "<aqua>❄ Η επόμενη καταιγίδα έρχεται σε περίπου {minutes} λεπτά."
+  status-none: "<gray>❄ Δεν έχει προγραμματιστεί καταιγίδα εδώ."
+  not-here: "<red>Οι καταιγίδες γίνονται μόνο σε χειμερινούς κόσμους όταν είναι ενεργοποιημένες."
+  admin-started: "<green>Ξεκίνησε: {kind}."
+  admin-stopped: "<green>Η καταιγίδα τελείωσε."
+  none-active: "<gray>Δεν υπάρχει καταιγίδα σε εξέλιξη εδώ."
+  kind:
+    snowstorm: "Χιονοθύελλα"
+    blizzard: "Θύελλα"
+sled:
+  started: "<aqua>🛷 Διαδρομή {run} – πάμε!"
+  finished: "<aqua>🛷 {run}: {time} (θέση {rank})."
+  outside: "<gold>{run} · {time} · Εκτός πρώτης δεκάδας"
+  outside-best: "<gold>{run} · {time} · Προσωπικό ρεκόρ · Εκτός πρώτης δεκάδας"
+  finished-best: "<gold>🛷 {run}: {time} – προσωπικό ρεκόρ! Θέση {rank}."
+  cancelled: "<gray>🛷 Η διαδρομή ακυρώθηκε – έφυγες από το έλκηθρο."
+  timeout: "<gray>🛷 Η διαδρομή {run} κράτησε πολύ και ακυρώθηκε."
+  none: "<gray>Δεν υπάρχουν ακόμη διαδρομές με έλκηθρο. Διαχειριστές: /winter sled create NAME"
+  list: "<aqua>Διαδρομές με έλκηθρο: <white>{runs}</white> <gray>– /winter sled top RUN"
+  unknown: "<red>Δεν υπάρχει διαδρομή με έλκηθρο {run}."
+  top-empty: "<gray>Δεν υπάρχουν ακόμη χρόνοι στο {run} – γίνε ο πρώτος!"
+  top-header: "<aqua>🛷 Καλύτεροι χρόνοι στο {run}:"
+  top-line: "<gray>{rank}. <white>{player}</white> – {time}"
+  start-set: "<green>Η εκκίνηση του {run} ορίστηκε εδώ. Τώρα πήγαινε στον τερματισμό και χρησιμοποίησε /winter sled finish {run}."
+  finish-set: "<green>Ο τερματισμός του {run} ορίστηκε εδώ. Η διαδρομή είναι έτοιμη."
+  finish-first: "<red>Δημιούργησε πρώτα το {run} σε αυτόν τον κόσμο: /winter sled create {run}"
+  limit: "<red>Υπάρχουν ήδη 64 διαδρομές με έλκηθρο."
+  deleted: "<green>Η διαδρομή με έλκηθρο {run} διαγράφηκε."
+  bad-name: "<red>Χρησιμοποίησε 1-24 γράμματα, ψηφία, - ή _."
+  no-permission: "<red>Μόνο οι διαχειριστές μπορούν να αλλάξουν τις διαδρομές με έλκηθρο."
+  players-only: "<red>Στάσου εκεί που θα είναι το σημείο – μόνο παίκτες."
+  unavailable: "<red>Οι διαδρομές με έλκηθρο δεν είναι διαθέσιμες αυτή τη στιγμή."
+  usage: "<gray>/winter sled [list|top RUN|create RUN|finish RUN|delete RUN]"
+panel-unavailable: 'Αυτή η ενέργεια δεν είναι πια διαθέσιμη. Άνοιξε ξανά το μενού.'
+panel-days: 'Πορτάκια {first}–{last}'
+panel-door-locked: 'Κλειδωμένο'
+panel-door-ready: 'Έτοιμο για άνοιγμα'
+panel-door-opened: 'Άνοιξε'
+panel-door-missed: 'Χάθηκε'
+panel-season: 'Εποχή'
+panel-phase: "Φάση"
+panel-mode: 'Λειτουργία'
+panel-strength: 'Ένταση χιονιού: {value}%'
+panel-phase-off: 'Εκτός χειμώνα'
+panel-phase-frost: 'Πρώτος παγετός'
+panel-phase-winter: 'Χειμώνας'
+panel-phase-thaw: 'Λιώσιμο'
+panel-mode-faulted: 'Σφάλμα αποθήκευσης'
+panel-mode-thaw: 'Αναγκαστικό λιώσιμο'
+panel-mode-calendar: 'Πραγματικό ημερολόγιο'
+panel-mode-manual: 'Χειροκίνητη ημερομηνία'
+build-on: "<aqua>🧱 Χτίσιμο χωρίς χιόνι ενεργό: το χιόνι του πρόσθετου σε {radius} μπλοκ από αυτό το σημείο καθαρίστηκε και δεν επιστρέφει όσο είναι ενεργό. Το /winter build ή το μενού Winter το απενεργοποιεί."
+build-off: "<gray>Χτίσιμο χωρίς χιόνι ανενεργό: αυτό το σημείο μένει χωρίς χιόνι για άλλα {minutes} λεπτά και μετά το χιόνι επιστρέφει αργά."
+build-active: '<dark_aqua>🧱 Η λειτουργία χτισίματος είναι ενεργή (/winter build)'
+build-disabled: '<yellow>Η λειτουργία χτισίματος είναι απενεργοποιημένη στο config.yml.'
+spot-added: '<green>Το εποχικό σημείο {name} προστέθηκε: το χιόνι πέφτει σε {radius} μπλοκ από εδώ.'
+spot-removed: '<gray>Το εποχικό σημείο {name} αφαιρέθηκε.'
+spot-missing: '<red>Δεν υπάρχει εποχικό σημείο με όνομα {name}.'
+spot-none: '<gray>Κανένα εποχικό σημείο: το χιόνι πέφτει παντού στους χειμερινούς κόσμους. /winter spot add NAME RADIUS'
+spot-list: '<aqua>Εποχικά σημεία: <white>{spots}'
+status-spots: '<gray>Εποχικά σημεία: το χιόνι πέφτει μόνο μέσα σε {count} σημεία. Το /winter spot list τα εμφανίζει.'
+status-tracking-limit: '<red>Ο χειμώνας σταμάτησε να βάζει χιόνι: φτάσατε το όριο παρακολούθησης {limit}· αύξησε το performance.max-tracked-blocks</red>'
+status-terrain: '<gray>Έδαφος: {settled} από {loaded} φορτωμένα chunk έχουν σταθεροποιηθεί{left}</gray>'
+status-terrain-left: ', απομένουν περίπου {seconds} s'
+status-terrain-work: '<gray>Εργασία: {visits} επισκέψεις/s, {changes} αλλαγές/s, {millis} ms ανά tick (ανά αλλαγή {apply} µs εφαρμογή, {write} µs καταγραφή)</gray>'
+status-old-journal: '<gray>{count} θέσεις από το παλιό ημερολόγιο (blocks.jsonl) μεταφέρονται στα chunk τους όταν αυτά φορτώσουν.'
+snowfall-on: '<aqua>❄ Το χιόνι που πέφτει είναι ενεργό γύρω σου. Το /winter snowfall το απενεργοποιεί.'
+snowfall-off: '<gray>Το χιόνι που πέφτει είναι ανενεργό για σένα. Το /winter snowfall το επαναφέρει.'
+snowfall-disabled: '<yellow>Το χιόνι που πέφτει είναι απενεργοποιημένο σε αυτόν τον διακομιστή (snowfall.enabled στο config.yml).'
+status-snowfall-on: '<gray>Χιονόπτωση: ενεργή ({amount} νιφάδες ανά δευτερόλεπτο, ακτίνα {radius})'
+status-snowfall-off: '<gray>Χιονόπτωση: ανενεργή'
+status-wind-blown-on: '<gray>Χιόνι που παρασύρεται από τον άνεμο: ενεργό (άνεμος από {from}°, {angle}° από την κάθετο· {rays} ακτίνες, {reads} αναγνώσεις μπλοκ)'
+status-wind-blown-off: '<gray>Χιόνι που παρασύρεται από τον άνεμο: ανενεργό'
+status-snow-cover: '<gray>Χιονοκάλυψη: {mode} (βάθος βιοτόπου, ράμπες και στρογγυλά σκαλοπάτια με smooth· classic = η εμφάνιση έως 1.26.0)'
+admin-snowfall: '<yellow>Χιονόπτωση</yellow>'
+admin-snowfall-label: 'Ποσότητα χιονόπτωσης (0 = κλειστή)'
+admin-snowfall-text: 'Νιφάδες ανά δευτερόλεπτο που πέφτουν γύρω από κάθε παίκτη, ανεξαρτήτως καιρού. Το 0 απενεργοποιεί το εφέ. Είναι ξεχωριστό από την ταχύτητα χιονιού, που αλλάζει μόνο πόσο γρήγορα μαζεύεται χιόνι στο έδαφος.'
+admin-snowfall-set: '<green>Η χιονόπτωση ορίστηκε σε {value} νιφάδες ανά δευτερόλεπτο.</green>'
+admin-snowfall-unset: '<green>Η χιονόπτωση απενεργοποιήθηκε.</green>'
+spot-invalid: '<red>Χρησιμοποίησε 1–32 μικρά γράμματα, ψηφία, κάτω παύλες ή παύλες για το όνομα.'
+feature-off: "<yellow>Αυτή η λειτουργία είναι απενεργοποιημένη σε αυτόν τον διακομιστή."
+feature-needs: "<yellow>Αυτό χρειάζεται το «{name}» ({switch}), που είναι απενεργοποιημένο σε αυτόν τον διακομιστή."
+features:
+  hub-mode: "Εκτέλεση ελαφριού lobby με χιόνι, γιορτές και ημερολόγιο Advent. Απαιτεί επανεκκίνηση."
+  snow: "Χιόνι και πάγος του πρόσθετου. Ανενεργό: δεν σχηματίζεται τίποτα νέο, ό,τι υπάρχει μένει μέχρι το /winter thaw."
+  snow-spring-thaw: "Ανοιξιάτικο λιώσιμο από το calendar.thaw. Ανενεργό: το χιόνι μένει μέχρι το /winter thaw ή τον επόμενο χειμώνα."
+  snow-drifts: "Χιονοστοιβάδες διαφορετικού βάθους. Ανενεργό: ομοιόμορφο βάθος."
+  snow-soft-edges: "Απαλές άκρες χιονιού σε προστατευμένες περιοχές και εξαιρούμενους βιοτόπους."
+  snow-wind-blown: "Το χιόνι κάθεται και κάτω από άκρες στεγών και κόμες δέντρων ανοιχτές στον άνεμο. Ποτέ μέσα σε κλειστούς χώρους."
+  season-spots: "Εποχικά σημεία: χιόνι μόνο μέσα στους κύκλους που ορίζονται με /winter spot."
+  holidays: "Γιορτές: δώρα, αντίστροφη μέτρηση Πρωτοχρονιάς και πυροτεχνήματα."
+  holidays-countdown: "Αντίστροφη μέτρηση Πρωτοχρονιάς στη γραμμή ενεργειών."
+  cold-hot-meals: "Οι κατσαρόλες και οι σούπες διώχνουν το κρύο."
+  cold-warm-hands: "Ένα φανάρι στο χέρι εμποδίζει το κρύο."
+  snowball-fight-duels: "Μονομαχίες με χιονόμπαλες (/winter duel και το μενού παίκτη)."
+  snowball-fight-hit-chill: "Μια βολή με χιονόμπαλα κρυώνει περισσότερο τον στόχο."
+  sledding-runs: "Χρονομετρημένες διαδρομές με έλκηθρο με καλύτερους χρόνους (/winter sled)."
+  admin-menu: "Μενού διαχείρισης χειμώνα (/winter admin)."
+  date-tools: "Εργαλεία ημερομηνίας: /winter preview, setdate και resume."
+  world-events: "Χειμερινά γεγονότα και κατάσταση στον κατάλογο γεγονότων του Core."
+  tutorial: "Χειμερινό εκπαιδευτικό στο μενού Core. Εφαρμογή με /winter reload."
+  rankings: "Κατατάξεις winter:snowball-hits και winter:snowball-wins για πίνακες και κράτορες θέσης (χρειάζεται Vystorm Core 0.67.0)."
+  frost: "Παράκτιος παγετός: το νερό παγώνει από την ακτή προς τα έξω."
+  weather: "Χειμερινός καιρός και χιονισμένος ουρανός."
+  spawns: "Εποχικά βάρη mob για το SpawnDirector."
+  cold: "Κρύο: επικάλυψη παγετού και πιο αργό περπάτημα, ζεστασιά από φωτιά."
+  cold-reserve: "Αποθηκευμένη ζεστασιά για μια βόλτα μετά από φωτιά."
+  advent-calendar: "Ημερολόγιο Advent με 24 πορτάκια."
+  snowball-fight: "Βολές με χιονόμπαλα και εποχική κατάταξη."
+  community-missions: "Κοινοτικές αποστολές με κοινές ανταμοιβές."
+  lamps: "Χριστουγεννιάτικα φωτάκια σε μπλοκ γυαλιού."
+  seasons: "Εποχές όλο τον χρόνο: τα φυτά αλλάζουν την άνοιξη, το καλοκαίρι και το φθινόπωρο."
+  storms: "Χιονοθύελλες και θύελλες με προειδοποίηση."
+  sledding: "Οι βάρκες είναι πιο γρήγορες στο χιόνι."
+  build-mode: "Χτίσιμο χωρίς χιόνι: οι παίκτες καθαρίζουν το χιόνι του πρόσθετου γύρω τους (/winter build ή το μενού Winter)."
+  build-mode-halo: "Άλως χωρίς χιόνι γύρω από μπλοκ που τοποθετούν ή σπάνε οι παίκτες κοντά στην επιφάνεια."
+  build-mode-under-blocks: "Ένα μπλοκ πάνω στο χιόνι του πρόσθετου κρατά αυτό το χιόνι από κάτω του κατά το λιώσιμο, ώστε να μην αιωρείται ποτέ."
+  snowfall: "Σωματίδια χιονιού που πέφτουν γύρω από τους παίκτες."
+  snow-cover-leaves: "Χιόνι στα φύλλα των δέντρων."
+  snow-cover-small-plants: "Το χιόνι καλύπτει μικρά φυτά· επιστρέφουν με το λιώσιμο."
+  snow-remove-tall-plants: "Τα ψηλά φυτά εξαφανίζονται τον χειμώνα και επιστρέφουν με το λιώσιμο."
+  snow-ramps: "Ράμπες χιονιού προς σκαλοπάτια ενός μπλοκ."
+  snow-cover-stairs-and-slabs: "Χιόνι σε σκάλες και κάτω πλάκες."
+  protection-protect-core-regions: "Χωρίς χιόνι σε περιοχές Core εκτός αν η περιοχή ορίζει τη σημαία winter."
+  weather-packet-snow: "Προβολή χιονισμένου βιοτόπου στον client."
+  weather-warm-biome-particles: "Σωματίδια χιονιού σε ζεστούς βιοτόπους ως εναλλακτική."
+  holidays-advent: "Ένα δώρο σε κάθε εβδομάδα Advent."
+  holidays-christmas: "Ένα χριστουγεννιάτικο δώρο."
+  holidays-new-year: "Πρωτοχρονιάτικο δώρο και αντίστροφη μέτρηση."
+  holidays-fireworks: "Σωματίδια πυροτεχνημάτων την Πρωτοχρονιά."
+  cold-damage: "Οι εντελώς παγωμένοι παίκτες παθαίνουν ζημιά από πάγωμα."
+  cold-breath: "Ορατή αναπνοή όταν κάνει κρύο."
+  cold-warnings: "Υποδείξεις στη γραμμή ενεργειών για το κρύο και τη ζεστασιά."
+  advent-calendar-catch-up: "Τα πορτάκια που χάθηκαν μπορούν να ανοίξουν αργότερα τον Δεκέμβριο."
+  advent-calendar-join-reminder: "Υπόδειξη στη συνομιλία κατά την είσοδο όταν περιμένει πορτάκι."
+  storms-darkness: "Οι θύελλες σκοτεινιάζουν την όραση έξω."
+  blizzard-zones: "Μόνιμες ζώνες θύελλας: πάντα πλήρης χειμώνας με θύελλα δικής της έντασης (/winter blizzard)."
+  event-chat: "Γεγονότα (καταιγίδες, κοινοτικές αποστολές, Πρωτοχρονιά) και ως γραμμή συνομιλίας· αλλιώς εμφανίζονται στον κόσμο και στη γραμμή ενεργειών."
+  frost-brittle-ice: "Minecraft 26.4: οι λίμνες παγώνουν πρώτα σε εύθραυστο πάγο και σκληραίνουν αργότερα· το λιώσιμο γυρίζει με τον ίδιο τρόπο."
+  snow-icicles: "Minecraft 26.4: παγοκρύσταλλοι κάτω από άκρες στεγών με χιόνι από τον άνεμο· στάζουν και λιώνουν με το λιώσιμο."
+  cold-freezing-effect: "Minecraft 26.4: οι εντελώς παγωμένοι παίκτες παίρνουν το εφέ Freezing του vanilla (χρειάζεται ζημιά από πάγωμα)."
+  frostbites: "Minecraft 26.4: τα ζόμπι έξω σε βαθύ χειμώνα ή σε ζώνη θύελλας γίνονται frostbites."
+  aurora: "Βόρειο σέλας κάποιες καθαρές χειμωνιάτικες νύχτες (μόνο σωματίδια)."
+  crops: "Οι καλλιέργειες χωραφιών κάτω από ανοιχτό ουρανό μεγαλώνουν πιο αργά τον χειμώνα· τα θερμοκήπια κανονικά."
+  advent-calendar-deep-freeze: "Minecraft 26.4: τούβλα χιονιού, τούβλα συμπαγούς πάγου, κρύσταλλοι πάγου και ο δίσκος Flurry πίσω από μερικά πορτάκια."
+switch-names:
+  hub-mode: "Λειτουργία hub"
+  snow: "Χιόνι και πάγος"
+  snow-spring-thaw: "Ανοιξιάτικο λιώσιμο"
+  snow-drifts: "Χιονοστοιβάδες"
+  snow-soft-edges: "Απαλές άκρες χιονιού"
+  snow-wind-blown: "Χιόνι από τον άνεμο"
+  season-spots: "Εποχικά σημεία"
+  holidays: "Γιορτές"
+  holidays-countdown: "Αντίστροφη μέτρηση Πρωτοχρονιάς"
+  cold-hot-meals: "Ζεστά γεύματα"
+  cold-warm-hands: "Ζεστά χέρια"
+  snowball-fight-duels: "Μονομαχίες με χιονόμπαλες"
+  snowball-fight-hit-chill: "Κρύο από βολές χιονόμπαλας"
+  sledding-runs: "Χρονομετρημένες διαδρομές έλκηθρου"
+  admin-menu: "Μενού διαχειριστή"
+  date-tools: "Εργαλεία ημερομηνίας"
+  world-events: "Γεγονότα κόσμου"
+  tutorial: "Εκπαιδευτικό"
+  rankings: "Κατατάξεις"
+  frost: "Παράκτιος παγετός"
+  weather: "Χειμερινός καιρός"
+  spawns: "Εποχικό spawn mob"
+  cold: "Κρύο"
+  cold-reserve: "Αποθηκευμένη ζεστασιά"
+  advent-calendar: "Ημερολόγιο Advent"
+  snowball-fight: "Μάχες με χιονόμπαλες"
+  community-missions: "Κοινοτικές αποστολές"
+  lamps: "Χριστουγεννιάτικα φωτάκια"
+  seasons: "Εποχές όλο τον χρόνο"
+  storms: "Χιονοθύελλες"
+  sledding: "Έλκηθρο"
+  build-mode: "Λειτουργία χτισίματος"
+  build-mode-halo: "Άλως χωρίς χιόνι"
+  build-mode-under-blocks: "Χιόνι κάτω από μπλοκ"
+  snowfall: "Χιόνι που πέφτει"
+  snow-cover-leaves: "Χιόνι σε φύλλα"
+  snow-cover-small-plants: "Χιόνι σε μικρά φυτά"
+  snow-remove-tall-plants: "Ψηλά φυτά κρυμμένα τον χειμώνα"
+  snow-ramps: "Ράμπες χιονιού"
+  snow-cover-stairs-and-slabs: "Χιόνι σε σκάλες και πλάκες"
+  protection-protect-core-regions: "Χωρίς χιόνι σε περιοχές Core"
+  weather-packet-snow: "Προβολή χιονισμένου βιοτόπου"
+  weather-warm-biome-particles: "Σωματίδια χιονιού σε ζεστούς βιοτόπους"
+  holidays-advent: "Δώρα Advent"
+  holidays-christmas: "Χριστουγεννιάτικο δώρο"
+  holidays-new-year: "Πρωτοχρονιάτικο δώρο"
+  holidays-fireworks: "Πρωτοχρονιάτικα πυροτεχνήματα"
+  cold-damage: "Ζημιά από πάγωμα"
+  cold-breath: "Ορατή αναπνοή"
+  cold-warnings: "Υποδείξεις για το κρύο"
+  advent-calendar-catch-up: "Αναπλήρωση χαμένων πορτακιών"
+  advent-calendar-join-reminder: "Υπόδειξη στη συνομιλία κατά την είσοδο (περιμένει πορτάκι Advent)"
+  storms-darkness: "Πιο σκοτεινές θύελλες"
+  blizzard-zones: "Ζώνες θύελλας"
+  event-chat: "Γραμμές συνομιλίας γεγονότων"
+  frost-brittle-ice: "Εύθραυστος πάγος"
+  snow-icicles: "Παγοκρύσταλλοι"
+  cold-freezing-effect: "Εφέ Freezing"
+  frostbites: "Frostbites"
+  aurora: "Βόρειο σέλας"
+  crops: "Χειμερινές καλλιέργειες"
+  advent-calendar-deep-freeze: "Δώρα Deep Freeze"
+placeholder:
+  phase: "Φάση εποχής: OFF, FROST, WINTER ή THAW"
+  strength: "Ένταση χιονιού σε ποσοστό, από 0 έως 100"
+  holiday: "Σημερινή γιορτή: NONE, ADVENT, CHRISTMAS ή NEW_YEAR· κενό με απενεργοποιημένες γιορτές"
+  season_year: "Έτος στο οποίο ξεκίνησε η τρέχουσα εποχή"
+  date: "Χειμερινή ημερομηνία (έτος-μήνας-ημέρα)· η δοκιμαστική ημερομηνία όσο έχει οριστεί"
+  days_to_next_milestone: "Ημέρες μέχρι την επόμενη κορύφωση, το λιώσιμο ή το τέλος· κενό αν δεν υπάρχει"
+  active: "true ή false: ο χειμώνας είναι ενεργός στον κόσμο του παίκτη"
+  cold: "Κρύο του παίκτη σε ποσοστό· κενό με απενεργοποιημένο κρύο"
+  warmth_seconds: "Δευτερόλεπτα αποθηκευμένης ζεστασιάς· κενό με απενεργοποιημένο κρύο ή απόθεμα ζεστασιάς"
+  cold_protection: "Προστασία από το κρύο από δέρμα και θερμαντήρες χεριών σε ποσοστό"
+  snowball_hits: "Βολές με χιονόμπαλα αυτή την εποχή· κενό με απενεργοποιημένες μάχες με χιονόμπαλες"
+  snowball_wins: "Νίκες σε μονομαχίες αυτή την εποχή"
+  snowball_rank: "Θέση στην κατάταξη χιονόμπαλας, 0 χωρίς βολές"
+  calendar_opened: "Πορτάκια Advent που άνοιξαν φέτος· κενό με απενεργοποιημένο ημερολόγιο"
+  calendar_waiting: "Πορτάκια Advent που περιμένουν σήμερα"
+rankings:
+  snowball-hits:
+    label: "Βολές με χιονόμπαλα"
+    description: "Βολές με χιονόμπαλα σε αυτή τη χειμερινή εποχή"
+  snowball-wins:
+    label: "Νίκες σε μονομαχίες με χιονόμπαλες"
+    description: "Μονομαχίες με χιονόμπαλες που κερδήθηκαν σε αυτή τη χειμερινή εποχή"
+player-panel-title: "Χειμώνας"
+player-panel-subtitle: "Ο χειμώνας σου: ζεστασιά, χιονόπτωση, αποστολές και μονομαχίες με χιονόμπαλες"
+player-panel-date: "Ημερομηνία"
+player-panel-status: "{phase} · {value}%"
+player-panel-status-lore: "Ημερομηνία: {date}"
+player-panel-snowfall: "Χιόνι που πέφτει"
+player-panel-snowfall-text: "Νιφάδες που πέφτουν γύρω σου (μόνο για σένα)"
+player-panel-snowfall-on: "Χιόνι που πέφτει: ενεργό"
+player-panel-snowfall-off: "Χιόνι που πέφτει: ανενεργό"
+player-panel-missions: "Αποστολές"
+player-panel-claim: "Παραλαβή ({pending})"
+player-panel-claim-text: "Παραλαβή δώρων και ανταμοιβών αποστολών"
+player-panel-duel: "Μονομαχία"
+player-panel-duel-text: "Πρόκληση παίκτη σε μονομαχία με χιονόμπαλες"
+player-panel-duel-name: "Όνομα παίκτη"
+player-panel-duel-not-here: "Όχι σε μάχη με χιονόμπαλες αυτή τη στιγμή"
+build-limit: "<yellow>Και οι {max} περιοχές χωρίς χιόνι του διακομιστή χρησιμοποιούνται. Δοκίμασε ξανά αργότερα."
+build-cooldown: "<yellow>Περίμενε {seconds} s πριν μετακινήσεις ξανά την περιοχή σου χωρίς χιόνι."
+build-protected: "<yellow>Δεν επιτρέπεται να χτίσεις εδώ, οπότε το χιόνι μένει."
+build-started: "🧱 Καθαρισμός του χιονιού σε {radius} μπλοκ…"
+build-cleared: "🧱 Χωρίς χιόνι: καθαρίστηκαν {blocks} μπλοκ σε {seconds} s"
+build-ended: "❄ Η περιοχή σου χωρίς χιόνι έληξε: το χιόνι επιστρέφει αργά."
+player-panel-build: "Χωρίς χιόνι"
+player-panel-build-on-text: "Ενεργό: χωρίς χιόνι του πρόσθετου σε {radius} μπλοκ από το σημείο ενεργοποίησης"
+player-panel-build-after-text: "Ανενεργό: χωρίς χιόνι για άλλα {minutes} λεπτά και μετά το χιόνι επιστρέφει"
+player-panel-build-off-text: "Καθαρίζει το χιόνι σε {radius} μπλοκ γύρω σου για να χτίσεις"
+player-panel-build-on: "Χτίσιμο χωρίς χιόνι: ενεργό, ακτίνα {radius}"
+player-panel-build-off: "Χτίσιμο χωρίς χιόνι: ανενεργό"
+status-build: "<gray>Χτίσιμο χωρίς χιόνι: {areas} περιοχές (όριο {max}), {halos} άλως γύρω από νέα μπλοκ, {cleared} θέσεις καθαρίστηκαν"
+admin-build: "Χτίσιμο"
+admin-build-text: "Χτίσιμο χωρίς χιόνι: {areas} από {max} περιοχές σε χρήση, {halos} άλως γύρω από νέα μπλοκ."
+admin-build-permanent: "Για μέρος που μένει χωρίς χιόνι μόνιμα, χρησιμοποίησε εποχικό σημείο (/winter spot) ή περιοχή με σημαία winter false (Vystorm Protect ή περιοχές Core)."
+
+area-flag:
+  cold: "Χειμερινό κρύο"
+  cold-desc: "Οι παίκτες δεν μπορούν να παγώσουν εδώ από το χειμερινό κρύο."
+  storms: "Χειμερινές καταιγίδες"
+  storms-desc: "Οι χειμερινές καταιγίδες δεν έχουν τοπικά εφέ εδώ."
+  sledding: "Έλκηθρο"
+  sledding-desc: "Οι επιταχύνσεις βάρκας και οι χρονομετρημένες διαδρομές με έλκηθρο είναι απενεργοποιημένες εδώ."
+  snowball-fight: "Μάχες με χιονόμπαλες"
+  snowball-fight-desc: "Οι βολές με χιονόμπαλα και οι προκλήσεις μονομαχίας είναι απενεργοποιημένες εδώ."
+  build-halo: "Άλως χτισίματος χωρίς χιόνι"
+  build-halo-desc: "Οι αλλαγές επιφάνειας δεν μπορούν να δημιουργήσουν ή να ανανεώσουν άλω χωρίς χιόνι εδώ."
+  lamps: "Χειμερινές λάμπες"
+  lamps-desc: "Οι χειμερινές λάμπες κρατούν εδώ το αρχικό χρώμα γυαλιού."
+admin-confirm: "Επιβεβαίωση αλλαγής"
+admin-thaw-confirm: "Όλο το χιόνι και ο πάγος του χειμώνα λιώνουν σε {worlds}. Χρησιμοποίησε /winter resume για επιστροφή στο ημερολόγιο."
+snowball-target-permission: "Ο/Η {player} χρειάζεται winter.snowball για να μονομαχήσει."
+snowball-target-mode: "Ο/Η {player} πρέπει να είναι σε λειτουργία Survival ή Adventure."
+snowball-paused: "Οι μάχες με χιονόμπαλες είναι σε παύση."
+spot-confirm-remove: "Αφαίρεση του {spot} στο {old};"
+spot-confirm-replace: "Μετακίνηση του {spot} από το {old} στο {new};"
+sled-confirm-delete: "Διαγραφή του {run} και των {count} αποθηκευμένων χρόνων του;"
+sled-confirm-reset: "Αλλαγή του {run} και εκκαθάριση των {count} αποθηκευμένων χρόνων του;"
+menu-season-spots: "Εποχικά σημεία"
+menu-sled-runs: "Διαδρομές έλκηθρου"
+menu-spot-row: "{spot} · {location} · Αφαίρεση"
+menu-run-row: "Διαδρομή {run}"
+menu-previous: "Προηγούμενη σελίδα"
+menu-next: "Επόμενη σελίδα"
+menu-add-spot: "Προσθήκη σημείου εδώ"
+menu-set-start: "Ορισμός εκκίνησης εδώ"
+menu-set-finish: "Ορισμός τερματισμού εδώ"
+menu-name: "Όνομα"
+menu-radius: "Ακτίνα"
+menu-warmth: "Ζεστασιά"
+menu-storm: "Πρόγνωση καταιγίδων"
+menu-scores: "Εποχικά σκορ"
+menu-surrender: "Παραίτηση από μονομαχία"
+menu-surrender-confirm: "Παραίτηση από αυτή τη μονομαχία; Ο αντίπαλός σου παίρνει νίκη."
+menu-hub: "Πίσω στο Hub"
+menu-close: "Κλείσιμο"
+menu-activities: "Δραστηριότητες"
+player-panel-status-tab: "Επισκόπηση"
+admin-tab-snow: "Χιόνι"
+player-panel-cold: "Κρύο"
+player-panel-protection: "Πανοπλία"
+
+duel-expired: "Αυτή η πρόσκληση έχει λήξει."
+
+duel-cancelled: "Η μονομαχία ακυρώθηκε. Δεν καταγράφηκε αποτέλεσμα."
+
+duel-space: "Άδειασε {slots} θέσεις αποθέματος για τις χιονόμπαλες της μονομαχίας."
+
+duel-decline: "Απόρριψη"
+
+duel-mute: "Σίγαση προσκλήσεων"
+
+duel-muted: "Οι προσκλήσεις σιγάστηκαν. Χρησιμοποίησε /winter snowball invites για να τις ενεργοποιήσεις."
+
+duel-unmuted: "Οι προσκλήσεις ενεργοποιήθηκαν."
+
+duel-unavailable: "Αυτός ο παίκτης δεν είναι διαθέσιμος για προσκλήσεις."
+
+recovery-complete: "Ζεστάθηκες ξανά."
+
+seasonal-harvest: "Η εποχική κάλυψη δεν δίνει drops. Το φυσικό χιόνι και ο πάγος μπορούν να συλλεχθούν κανονικά."
+
+holiday-credit: "Ένα εορταστικό δώρο περιμένει στο πουγκί σου. Χρησιμοποίησε /winter claim."
+
+calendar-dismiss: "Σίγαση μέχρι το επόμενο Advent"
+
+calendar-all: "Άνοιγμα όλων των έτοιμων πορτακιών"
+
+calendar-batch: "Άνοιξαν {count} πορτάκια. Τα υπόλοιπα δώρα είναι στο πουγκί σου."
+
+spot-first: "Το χιόνι εκτός αυτού του σημείου θα λιώσει σε ολόκληρο το {world}."
+
+spot-last: "Το χιόνι θα απλωθεί ξανά σε ολόκληρο το {world}."
+
+state-none: "Κανένα"
+
+state-advent: "Advent"
+
+state-christmas: "Χριστούγεννα"
+
+state-new_year: "Πρωτοχρονιά"
+
+goal-warm_supper: "Ζεστό δείπνο"
+
+goal-advent_together: "Advent μαζί"
+
+goal-snowball_festival: "Φεστιβάλ χιονόμπαλας"
+
+lamp-first: "Η πρώτη γωνία αποθηκεύτηκε. Στόχευσε την απέναντι γωνία και επανέλαβε την εντολή."
+
+lamp-bounds: "Επίλεξε έως 256 μπλοκ σε φορτωμένα chunk ενός κόσμου."
+
+lamp-changed: "Άλλαξαν {count} καταχωρίσεις λαμπών."
+
+weather-pause: "Ο εποχικός καιρός τέθηκε σε παύση στο {world} για {minutes} λεπτά."
+
+weather-resumed: "Ο εποχικός έλεγχος καιρού συνεχίστηκε στο {world}."
+
+storm-effects-full: "Ενεργοποιήθηκαν τα πλήρη εφέ καταιγίδας."
+
+storm-effects-reduced: "Ενεργοποιήθηκαν τα μειωμένα εφέ καταιγίδας."
+
+damaged-list: "Εγγραφές κατεστραμμένων chunk: {chunks}"
+
+
+status-hub-mode: "Λειτουργία hub: ενεργή - μόνο χιόνι, γιορτές και ημερολόγιο Advent"
+status-hub-mode-keep: "Λειτουργία hub: ενεργή - χιόνι, γιορτές και ημερολόγιο Advent, συν {features}"
+hub-snowfall-required: "Η λειτουργία hub ενεργοποιεί το χιόνι που πέφτει. Οι παίκτες μπορούν να κρύψουν τις νιφάδες τους με /winter snowfall."
+
+# 1.32.0: εποχικές ρυθμίσεις ανά κόσμο και σημείο, μόνιμες ζώνες θύελλας
+season-here: "<aqua>Εποχή εδώ: <white>{season}</white>, ένταση χειμώνα {strength}%, βάθος χιονιού {snow}% <gray>({source})"
+season-source-global: "καθολικές ρυθμίσεις"
+season-source-world: "κόσμος {name}"
+season-source-spot: "σημείο {name}"
+season-source-blizzard: "ζώνη θύελλας {name}"
+season-set: "<green>{target}: {key} = {value}"
+season-unset: "<gray>{target}: το {key} κληρονομείται ξανά ({value})."
+season-bad-key: "<red>Άγνωστη ρύθμιση {key}. Χρησιμοποίησε μία από: {keys}"
+season-bad-value: "<red>Το {value} δεν ταιριάζει στο {key}."
+season-no-world: "<red>Δεν υπάρχει φορτωμένος κόσμος με όνομα {name}."
+season-target-world: "Κόσμος {name}"
+season-target-spot: "Σημείο {name}"
+season-key-active: "Εποχή ενεργή"
+season-key-season: "Εποχή"
+season-key-mode: "Κύκλος"
+season-key-length-days: "Ημέρες ανά εποχή"
+season-key-offset-days: "Μετατόπιση ημερολογίου σε ημέρες"
+season-key-plants: "Φυτά όλο τον χρόνο"
+season-key-snow: "Χιόνι και πάγος"
+season-key-snow-strength: "Βάθος χιονιού"
+season-key-cold: "Κρύο"
+season-key-cold-strength: "Ένταση κρύου"
+season-value-true: "ενεργό"
+season-value-false: "ανενεργό"
+season-value-cycle: "σύμφωνα με το ημερολόγιο"
+season-value-spring: "πάντα άνοιξη"
+season-value-summer: "πάντα καλοκαίρι"
+season-value-autumn: "πάντα φθινόπωρο"
+season-value-winter: "πάντα χειμώνας"
+season-value-real: "πραγματικό έτος"
+season-value-monthly: "μία εποχή ανά μήνα"
+season-value-weekly: "μία εποχή ανά εβδομάδα"
+menu-world-seasons: "Εποχές κόσμου"
+menu-world-row: "{world} · {season} · {strength}% χειμώνας"
+menu-world-row-lore: "<gray>Κλικ: εποχικές ρυθμίσεις του {world}"
+menu-season-title: "Εποχές: {target}"
+menu-rule-row: "{name}: {value}"
+menu-rule-own: "{value} (ορίστηκε εδώ)"
+menu-rule-inherited: "{value} (κληρονομημένο)"
+menu-rule-lore: "<gray>Αριστερό: επόμενο · Δεξί: πίσω · Shift: κληρονόμηση"
+menu-zone-lore: "<gray>Αριστερό: περισσότερο · Δεξί: λιγότερο · Shift: ανενεργό"
+menu-season-now: "Τώρα εδώ: {season}, {strength}% χειμώνας, {snow}% χιόνι"
+menu-spot-row-edit: "{spot} · {location}"
+menu-spot-remove: "Αφαίρεση σημείου"
+admin-places: "Μέρη"
+admin-places-text: "Εποχικές ρυθμίσεις ανά κόσμο και ανά σημείο, και μόνιμες ζώνες θύελλας."
+blizzard-added: "<green>Η ζώνη θύελλας {name} ορίστηκε εδώ: ακτίνα {radius}."
+blizzard-removed: "<gray>Η ζώνη θύελλας {name} αφαιρέθηκε."
+blizzard-missing: "<red>Δεν υπάρχει ζώνη θύελλας με όνομα {name}."
+blizzard-none: "<gray>Δεν υπάρχουν ακόμη ζώνες θύελλας. /winter blizzard add NAME RADIUS"
+blizzard-list: "<aqua>Ζώνες θύελλας: <white>{zones}"
+blizzard-set: "<green>{name}: {key} = {value}"
+blizzard-preset: "<green>{name}: {preset}."
+blizzard-bad-key: "<red>Άγνωστη ρύθμιση {key}. Χρησιμοποίησε μία από: {keys}"
+blizzard-bad-value: "<red>Το {value} δεν ταιριάζει στο {key}."
+blizzard-confirm-remove: "Αφαίρεση της ζώνης θύελλας {zone};"
+blizzard-key-density: "Πυκνότητα χιονιού"
+blizzard-key-wind: "Άνεμος"
+blizzard-key-fog: "Κακή ορατότητα"
+blizzard-key-damage: "Ζημιά από πάγωμα"
+blizzard-key-buildup: "Συσσώρευση χιονιού"
+blizzard-key-sound: "Ήχος ανέμου"
+menu-blizzard-zones: "Ζώνες θύελλας"
+menu-blizzard-row: "{zone} · {location}"
+menu-blizzard-title: "Ζώνη θύελλας {zone}"
+menu-add-blizzard: "Προσθήκη ζώνης εδώ"
+menu-blizzard-remove: "Αφαίρεση ζώνης"
+menu-preset-light: "Ελαφριά θύελλα"
+menu-preset-strong: "Δυνατή θύελλα"
+menu-preset-extreme: "Ακραία θύελλα"

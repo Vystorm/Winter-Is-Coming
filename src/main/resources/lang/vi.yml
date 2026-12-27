@@ -1,0 +1,840 @@
+status: '<aqua>Mùa đông</aqua> {date} | {phase} {strength}% | {holiday} | {mode} | Vị trí được theo dõi: {blocks}'
+preview: '<aqua>Xem trước</aqua> {date}: {phase} {strength}% | {holiday}'
+denied: '<red>Bạn cần quyền winter.admin.</red>'
+player-only: '<red>Lệnh này cần người chơi có quyền winter.claim.</red>'
+faulted: '<red>Mùa đông bị tạm dừng sau lỗi lưu trữ. Hãy kiểm tra nhật ký máy chủ trước khi khởi động lại.</red>'
+invalid: '<red>Cài đặt không hợp lệ: {reason}</red>'
+changed: '<green>Đã cập nhật chế độ mùa đông. Các khu vực đã tải sẽ điều chỉnh dần dần.</green>'
+reloaded: '<green>Đã tải lại cấu hình mùa đông.</green>'
+countdown: '<gold>Còn {seconds} giây nữa là Năm Mới!</gold>'
+new-year: '<gold>Chúc mừng năm mới! Quà năm mới của bạn có thể nhận bằng /winter claim.</gold>'
+no-gift: '<yellow>Ở đây không có quà ngày lễ. Quà chỉ dùng lịch thật.</yellow>'
+full: '<yellow>Hãy trống một ô túi đồ trước khi nhận.</yellow>'
+claimed: '<yellow>Quà này đã được nhận hoặc giữ chỗ. Hãy liên hệ quản trị nếu việc giao bị gián đoạn.</yellow>'
+gift: '<green>Quà theo mùa của bạn đã đến. Chúc mừng ngày lễ!</green>'
+claims: 'Quà đang chờ trong túi thưởng Core của bạn: {pending}.'
+claims-console: 'Hồ sơ phần thưởng: plugins/WinterIsComing/rewards/winter/. Xem các lần giao bị gián đoạn bằng Core.'
+gift-busy: '<yellow>Hãy nhận sau khi rời thế giới tạm thời hoặc túi đồ, khi còn sống và trực tuyến.</yellow>'
+gift-recovery: '<red>Core đã giữ lại một lần giao quà bị gián đoạn. Hãy nhờ quản trị xem xét; đừng xóa sổ phần thưởng.</red>'
+invalid-date: '<red>{input} không phải ngày hợp lệ. Dùng YYYY-MM-DD, ví dụ 2026-12-24.</red>'
+next-season: '<gray>Mùa đông tới bắt đầu vào {date} (sau {days} ngày).</gray>'
+milestone-peak: '<gray>Mùa đông đạt đỉnh vào {date} (sau {days} ngày).</gray>'
+milestone-thaw: '<gray>Băng tuyết bắt đầu tan vào {date} (sau {days} ngày).</gray>'
+milestone-end: '<gray>Mùa đông kết thúc vào {date} (sau {days} ngày).</gray>'
+cold-warning: '<aqua>Bạn đang lạnh dần! Hãy sưởi bên lửa trại, vào trong nhà, mặc đồ da hoặc cầm đèn lồng.</aqua>'
+cold-warming: '<gold>Ngọn lửa sưởi ấm bạn.</gold>'
+cold-status: '<aqua>Độ lạnh của bạn: {percent}%</aqua>'
+cold-food: '<gold>Bữa ăn nóng sưởi ấm bạn.</gold>'
+calendar-menu: 'Lịch Mùa Vọng'
+calendar-menu-desc: 'Một món quà nhỏ sau mỗi cánh cửa từ 1 đến 24 tháng 12'
+calendar-title: 'Lịch Mùa Vọng {year}'
+calendar-disabled: '<yellow>Lịch Mùa Vọng đang tắt trên máy chủ này.</yellow>'
+calendar-denied: '<red>Bạn cần quyền winter.calendar.</red>'
+calendar-world: '<yellow>Chỉ mở được cửa trong thế giới mùa đông.</yellow>'
+calendar-door-locked: '<gray>Cửa {day}</gray>'
+calendar-door-locked-click: '<yellow>Cửa {day} vẫn đang khóa. Nó mở vào {date}.</yellow>'
+admin-speed: '<yellow>Tốc độ tuyết</yellow>'
+admin-speed-lore: '<gray>Thay đổi mỗi giây: {value}. Bấm để điều chỉnh</gray>'
+admin-speed-label: 'Thay đổi mỗi giây'
+admin-speed-text: 'Số thay đổi tuyết và băng mỗi giây. Càng cao càng nhanh; giá trị rất cao tốn nhiều thời gian máy chủ hơn.'
+admin-speed-apply: 'Áp dụng'
+admin-speed-set: '<green>Đã đặt tốc độ tuyết là {value} thay đổi mỗi giây.</green>'
+admin-back: 'Quay lại'
+admin-next: '<yellow>Mùa kế tiếp</yellow>'
+admin-next-lore: '<gray>Nhảy đến ngày đầu tiên của mùa kế tiếp</gray>'
+season-now: '<green>Bây giờ là {season}.</green>'
+season-name-spring: 'mùa xuân'
+season-name-summer: 'mùa hè'
+season-name-autumn: 'mùa thu'
+season-name-winter: 'mùa đông'
+admin-title: 'Quản trị mùa đông'
+admin-status: '<aqua>Hôm nay: {date}</aqua>'
+admin-status-lore: '<gray>{phase}, sức tuyết {strength}%, chế độ {mode}</gray>'
+admin-auto: "<yellow>Lịch thật</yellow>"
+admin-auto-lore: '<gray>Quay về ngày thật</gray>'
+admin-winter: '<yellow>Mùa đông ngay</yellow>'
+admin-winter-lore: '<gray>Nhảy đến đỉnh mùa đông; cũng cho phép thử lịch Mùa Vọng</gray>'
+admin-date: '<yellow>Chọn ngày</yellow>'
+admin-date-lore: '<gray>Chạy mùa đông như thể là ngày đó</gray>'
+admin-thaw: '<yellow>Làm tan tất cả</yellow>'
+admin-thaw-lore: '<gray>Mọi tuyết và băng mùa đông đều tan</gray>'
+admin-settings: '<yellow>Mọi cài đặt</yellow>'
+admin-settings-lore: '<gray>Độ dày tuyết, lạnh, lịch và hơn nữa</gray>'
+admin-lamp: "<yellow>Đánh dấu đèn</yellow>"
+admin-lamp-lore: '<gray>Đánh dấu hoặc gỡ khối kính bạn đang nhìn</gray>'
+admin-date-question: 'Ngày theo dạng YYYY-MM-DD'
+lamp-disabled: '<yellow>Đèn Giáng Sinh đang tắt trong config.yml.</yellow>'
+lamp-not-glass: '<yellow>Hãy nhìn vào một khối kính trước.</yellow>'
+lamp-full: '<yellow>Đã đạt giới hạn: tối đa {max} đèn.</yellow>'
+lamp-added: '<green>Đã thêm đèn (tổng {count}). Đèn đổi màu khi là mùa đông.</green>'
+lamp-removed: '<gray>Đã gỡ đèn (còn {count}).</gray>'
+calendar-test-note: '<gold>Chế độ thử: lịch dùng {date}. Cửa không cho gì và không được tính.</gold>'
+calendar-test-opened: '<gold>Thử: cửa {day} sẽ cho {amount}x {item}.</gold>'
+thaw-hint: '<gray>Tuyết tan cho đến khi bạn đưa mùa đông trở lại bằng <white>/winter resume</white> hoặc <white>/winter setdate YYYY-MM-DD</white>.</gray>'
+resume-off-season: '<yellow>Đã về ngày thật, nằm ngoài mùa đông nên không có tuyết. Mùa đông bắt đầu vào {date} (sau {days} ngày). Để thử ngay: <white>/winter setdate YYYY-12-24</white>.</yellow>'
+calendar-door-locked-lore: '<dark_gray>Mở vào {date}</dark_gray>'
+calendar-door-ready: '<gold><bold>Cửa {day}</bold></gold>'
+calendar-door-ready-lore: '<yellow>Bấm để mở!</yellow>'
+calendar-door-opened: '<green>Cửa {day}</green>'
+calendar-door-opened-lore: '<gray>Đã mở: {amount}x {item}</gray>'
+calendar-door-missed: '<dark_gray>Cửa {day}</dark_gray>'
+calendar-door-missed-lore: '<dark_gray>Đã lỡ</dark_gray>'
+calendar-info: '<aqua>Hôm nay: {date}</aqua>'
+calendar-info-lore: '<gray>Đã mở {opened}/{doors} cửa, {waiting} đang chờ</gray>'
+calendar-gifts: '<gold>Quà đang chờ: {pending}</gold>'
+calendar-gifts-lore: '<gray>Bấm để nhận quà trong túi thưởng của bạn</gray>'
+calendar-opened: '<green>Đã mở cửa {day}. Một món quà đang chờ từ túi thưởng đã được giao.</green>'
+calendar-kept: '<yellow>Đã mở cửa {day}. Quà của bạn chờ trong túi thưởng: hãy trống một ô và dùng /winter claim.</yellow>'
+calendar-reminder: '<gold>Lịch Mùa Vọng: có {count} cửa đang chờ bạn.</gold>'
+calendar-open-button: '<green>[Mở]</green>'
+calendar-open-hover: 'Mở lịch Mùa Vọng'
+snowball-disabled: '<yellow>Trận ném tuyết đang tắt trên máy chủ này.</yellow>'
+snowball-denied: '<red>Bạn cần quyền winter.snowball.</red>'
+snowball-offline: '<yellow>Người chơi đó không trực tuyến.</yellow>'
+snowball-hit: '<aqua>Trúng rồi! {hits} cú ném tuyết trúng mùa đông này</aqua> · Điểm kế tiếp sau 1s'
+snowball-stats: '<aqua>Trận ném tuyết của bạn mùa đông này: {hits} trúng, {wins} thắng đấu, hạng {rank}</aqua>'
+snowball-top-header: '<gold>Người ném tuyết giỏi nhất mùa đông {season}:</gold>'
+snowball-top-line: '<gray>{rank}. <white>{name}</white> {hits} trúng, {wins} thắng</gray>'
+snowball-top-empty: '<gray>Mùa đông này chưa ai ném tuyết trúng ai.</gray>'
+snowball-duel-world: '<yellow>Đấu ném tuyết chỉ hoạt động khi bạn và {player} đều ở thế giới mùa đông.</yellow>'
+snowball-duel-self: '<yellow>Bạn không thể đấu với chính mình.</yellow>'
+snowball-duel-busy: '<yellow>Một trong hai bạn đang trong một trận đấu ném tuyết.</yellow>'
+snowball-duel-pending: '<yellow>Bạn đã thách đấu {player} rồi. Hãy chờ trả lời.</yellow>'
+snowball-duel-sent: '<aqua>Đã gửi lời thách đấu ném tuyết tới {player}. Hết hạn sau {seconds} giây.</aqua>'
+snowball-duel-invite: '<aqua>{player} thách bạn đấu ném tuyết (ai trúng {hits} cú trước thắng)! Thoát máy chủ là bỏ cuộc.</aqua>'
+snowball-accept-button: '<green>[Chấp nhận]</green>'
+snowball-accept-hover: 'Bắt đầu trận đấu ném tuyết'
+snowball-accept-command: '<gray>/winter duel {player}</gray>'
+snowball-duel-start: '<gold>Đấu ném tuyết với {player}! Ai trúng {hits} cú trước thắng, {seconds} giây.</gold>'
+snowball-duel-score: '<aqua>Bạn {you} : {them} {player}</aqua>'
+snowball-duel-point: '<aqua>Bạn {you} : {them} {player}</aqua> · Điểm kế tiếp sau 1s'
+snowball-duel-running: '<gray>Đang đấu với {player}: {you}:{them}, còn {seconds} giây.</gray>'
+snowball-duel-won: '<green>Bạn đã thắng trận đấu ném tuyết với {player} ({score})!</green>'
+snowball-duel-lost: '<yellow>{player} đã thắng trận đấu ném tuyết ({score}). Muốn tái đấu?</yellow>'
+snowball-duel-draw: '<yellow>Trận đấu ném tuyết với {player} kết thúc với tỉ số hòa ({score}).</yellow>'
+snowball-duel-forfeit: '<yellow>Trận đấu ném tuyết với {player} kết thúc vì một người chơi đã rời đi.</yellow>'
+snowball-menu: '<aqua>Đấu ném tuyết với {player}</aqua>'
+snowball-menu-accept: '<green>Chấp nhận đấu ném tuyết từ {player}</green>'
+snowball-menu-lore: "<gray>{player}: {hits} trúng, {wins} thắng đấu mùa đông này</gray>\n<gray>Ai trúng {goal} cú trước thắng</gray>"
+
+# /winter qua Vystorm Core: mô tả, trợ giúp và tự hoàn thành bằng Tab cho từng người chơi. "aliases" dưới commands.winter là
+# các lệnh gốc bổ sung (toàn máy chủ, quản trị viên chọn ngôn ngữ: config Core commands.localized-aliases); "name" và
+# "aliases" của lệnh con được chấp nhận ở mọi ngôn ngữ, tiếng Anh luôn dùng được.
+snowball-surrender-won: '<green>{player} đã bỏ cuộc trận đấu ném tuyết. Bạn thắng!</green>'
+snowball-surrender-lost: '<yellow>Bạn đã bỏ cuộc trận đấu ném tuyết. {player} thắng.</yellow>'
+snowball-no-duel: '<yellow>Bạn không ở trong trận đấu ném tuyết nào.</yellow>'
+commands:
+  winter:
+    description: "Mùa đông: trạng thái, quà, lịch Mùa Vọng, trận ném tuyết và quản trị mùa"
+    aliases: []
+    sub:
+      missions:
+        name: "missions"
+        aliases: []
+        description: "Mục tiêu và phần thưởng mùa đông chung"
+      status:
+        sub:
+          damaged:
+            name: damaged
+            description: "Liệt kê các chunk mùa đông bị hỏng"
+        name: status
+        aliases: []
+        description: "Ngày, pha của mùa, sức tuyết, ngày lễ và độ lạnh của bạn"
+      warmth:
+        name: warmth
+        aliases: []
+        description: "Độ lạnh của bạn, hơi ấm đã tích trữ và khả năng bảo vệ của trang bị"
+      preview:
+        name: preview
+        aliases: []
+        description: "Hiện pha mùa của một ngày mà không thay đổi gì"
+        args:
+          date: YYYY-MM-DD
+      setdate:
+        name: setdate
+        aliases: []
+        description: "Chạy mùa đông như thể là ngày này"
+        args:
+          date: YYYY-MM-DD
+      resume:
+        name: resume
+        aliases: []
+        description: "Theo lịch thật trở lại"
+      thaw:
+        name: thaw
+        aliases: []
+        description: "Xác nhận làm tan ở mọi thế giới được quản lý"
+      admin:
+        name: admin
+        aliases: []
+        description: "Mở menu quản trị mùa đông"
+      lamp:
+        sub:
+          add:
+            name: add
+            description: "Đã lưu góc đầu tiên. Hãy ngắm góc đối diện và lặp lại lệnh."
+          remove:
+            name: remove
+            description: "Đã lưu góc đầu tiên. Hãy ngắm góc đối diện và lặp lại lệnh."
+        name: lamp
+        aliases: []
+        description: "Biến khối kính bạn nhìn thành đèn Giáng Sinh"
+      reload:
+        name: reload
+        aliases: []
+        description: "Tải lại cấu hình"
+      claim:
+        name: claim
+        aliases: []
+        description: "Nhận quà ngày lễ hôm nay và quà đang chờ"
+      claims:
+        name: claims
+        aliases: []
+        description: "Có bao nhiêu món quà đang chờ bạn"
+      calendar:
+        name: calendar
+        aliases: []
+        description: "Mở lịch Mùa Vọng"
+      snowball:
+        sub:
+          invites:
+            name: invites
+            description: "Bật/tắt lời mời đấu"
+        name: snowball
+        aliases: []
+        description: "Số cú ném tuyết trúng, thắng đấu, hạng của bạn và top 5"
+      storm:
+        name: storm
+        aliases: []
+        description: "Cơn bão tuyết hoặc bão tuyết lớn kế tiếp trong thế giới của bạn"
+        sub:
+          effects:
+            name: effects
+            description: "Bật/tắt hạt bão và bóng tối"
+          pause:
+            name: pause
+            description: "Tạm dừng kiểm soát thời tiết theo mùa"
+          snowstorm:
+            name: snowstorm
+            aliases: []
+            description: "Quản trị: bắt đầu bão tuyết ngay"
+          blizzard:
+            name: blizzard
+            aliases: []
+            description: "Quản trị: bắt đầu bão tuyết lớn ngay"
+          stop:
+            name: stop
+            aliases: []
+            description: "Quản trị: kết thúc cơn bão"
+      build:
+        name: build
+        aliases: []
+        description: 'Xây dựng không có tuyết của plugin quanh bạn'
+      snowfall:
+        name: snowfall
+        aliases: []
+        description: 'Bật hoặc tắt tuyết rơi quanh bạn'
+      spot:
+        name: spot
+        aliases: []
+        description: 'Điểm mùa: khu vực có tuyết rơi'
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Liệt kê thế giới, tâm và bán kính của các điểm"
+          add:
+            name: add
+            aliases: []
+            description: 'Thêm một điểm mùa ở đây'
+            args:
+              spot: 'SPOT'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: 'Xóa một điểm mùa'
+            args:
+              spot: 'SPOT'
+      season:
+        name: season
+        aliases: []
+        description: "Cài đặt mùa theo từng thế giới và điểm; không đối số: mùa nơi bạn đứng"
+        sub:
+          menu:
+            name: menu
+            aliases: []
+            description: "Mở cài đặt mùa của các thế giới"
+          world:
+            name: world
+            aliases: []
+            description: "Đặt một cài đặt mùa của thế giới (VALUE inherit để gỡ)"
+            args:
+              world: 'WORLD'
+              key: 'KEY'
+              value: 'VALUE'
+          spot:
+            name: spot
+            aliases: []
+            description: "Đặt một cài đặt mùa của điểm (VALUE inherit để gỡ)"
+            args:
+              spot: 'SPOT'
+              key: 'KEY'
+              value: 'VALUE'
+      blizzard:
+        name: blizzard
+        aliases: []
+        description: "Vùng bão tuyết lớn cố định"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Liệt kê các vùng bão tuyết lớn"
+          menu:
+            name: menu
+            aliases: []
+            description: "Mở menu vùng bão tuyết lớn"
+          add:
+            name: add
+            aliases: []
+            description: "Thêm vùng bão tuyết lớn nơi bạn đứng"
+            args:
+              zone: 'ZONE'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: "Xóa một vùng bão tuyết lớn"
+            args:
+              zone: 'ZONE'
+          set:
+            name: set
+            aliases: []
+            description: "Đổi một cài đặt sức mạnh của vùng"
+            args:
+              zone: 'ZONE'
+              key: 'KEY'
+              value: 'VALUE'
+          preset:
+            name: preset
+            aliases: []
+            description: "Cho vùng một sức mạnh định sẵn: light, strong hoặc extreme"
+            args:
+              zone: 'ZONE'
+              preset: 'PRESET'
+      sled:
+        name: sled
+        aliases: []
+        description: "Đường trượt xe và thành tích tốt nhất"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Xem đường trượt xe và thành tích tốt nhất"
+          top:
+            name: top
+            aliases: []
+            description: "Thành tích tốt nhất của một đường"
+            args:
+              run: "RUN"
+          create:
+            name: create
+            aliases: []
+            description: "Đặt điểm bắt đầu của đường ở đây"
+            args:
+              run: "RUN"
+          finish:
+            name: finish
+            aliases: []
+            description: "Đặt điểm kết thúc của đường ở đây"
+            args:
+              run: "RUN"
+          delete:
+            name: delete
+            aliases: []
+            description: "Xác nhận xóa đường và các thành tích"
+            args:
+              run: "RUN"
+      surrender:
+        name: surrender
+        aliases: []
+        description: "Bỏ cuộc trận đấu ném tuyết của bạn; đối thủ thắng"
+      duel:
+        name: duel
+        aliases: []
+        description: "Thách đấu một người chơi trận ném tuyết"
+        args:
+          player: PLAYER
+warmth-ready: '<gold>Đã tích trữ hơi ấm! Bạn được bảo vệ {seconds} giây khỏi cái lạnh mùa đông.</gold>'
+warmth-empty: '<gray>Hơi ấm tích trữ của bạn đã hết.</gray>'
+warmth-status: '<gold>Hơi ấm tích trữ: {seconds} giây</gold>'
+
+warmth-overview: "Lạnh: {cold}% · Hơi ấm tích trữ: {seconds}s · Bảo vệ của trang bị: {protection}%"
+warmth-tip: "Hãy sưởi ấm gần nguồn nhiệt đang cháy hoặc dưới mái che. Đồ da và túi sưởi tay giảm cái lạnh xung quanh; chúng không chống được bột tuyết của bản gốc."
+warmth-disabled: "Cái lạnh mùa đông đang tắt."
+
+# Bản phát hành tính năng miễn phí: nhiệm vụ
+missions-title: "Nhiệm vụ mùa đông cộng đồng — mùa {season}"
+missions-row: "{mission}: {objective} — {progress}/{goal}"
+missions-complete: "Hoàn thành mục tiêu cộng đồng: {mission}! Nhận thưởng bằng /winter claim."
+missions-denied: "Bạn không thể tham gia nhiệm vụ mùa đông."
+missions-disabled: "Nhiệm vụ cộng đồng đang tắt."
+missions-paused: "Tiến độ chỉ được tính trong mùa đông thật đang hoạt động ở thế giới được bật."
+missions-claim: "Mục tiêu hoàn thành thưởng cho mọi người chơi đủ điều kiện một lần mỗi mùa. Dùng /winter claim."
+missions-objective-snowball_hit: "Cú ném tuyết trúng"
+missions-objective-hot_meal: "Bữa ăn nóng đã ăn"
+missions-objective-advent_door: "Cửa Mùa Vọng đã mở"
+storm:
+  warning: "<aqua>❄ {kind} sẽ đến sau {minutes} phút – hãy vào dưới mái che hoặc gần lửa!"
+  started: "<white>❄ {kind} đã bắt đầu ({minutes} phút). Hãy ở nơi trú ẩn hoặc giữ ấm."
+  ended: "<gray>❄ {kind} đã kết thúc."
+  shelter: "<white>❄ {kind}! Tìm chỗ trú: mái che hoặc lửa."
+  status-active: "<white>❄ {kind} đang diễn ra, kết thúc sau {minutes} phút."
+  status-next: "<aqua>❄ Cơn bão kế tiếp đến sau khoảng {minutes} phút."
+  status-none: "<gray>❄ Không có cơn bão nào được lên kế hoạch ở đây."
+  not-here: "<red>Bão chỉ xảy ra ở thế giới mùa đông khi bão được bật."
+  admin-started: "<green>Đã bắt đầu {kind}."
+  admin-stopped: "<green>Cơn bão đã kết thúc."
+  none-active: "<gray>Không có cơn bão nào đang chạy ở đây."
+  kind:
+    snowstorm: "Bão tuyết"
+    blizzard: "Bão tuyết lớn"
+sled:
+  started: "<aqua>🛷 Đường {run} – xuất phát!"
+  finished: "<aqua>🛷 {run}: {time} (hạng {rank})."
+  outside: "<gold>{run} · {time} · Ngoài top mười"
+  outside-best: "<gold>{run} · {time} · Kỷ lục cá nhân · Ngoài top mười"
+  finished-best: "<gold>🛷 {run}: {time} – kỷ lục cá nhân! Hạng {rank}."
+  cancelled: "<gray>🛷 Đã hủy lượt trượt – bạn đã rời xe trượt."
+  timeout: "<gray>🛷 Lượt trượt {run} quá lâu và đã bị hủy."
+  none: "<gray>Chưa có đường trượt xe nào. Quản trị: /winter sled create NAME"
+  list: "<aqua>Đường trượt xe: <white>{runs}</white> <gray>– /winter sled top RUN"
+  unknown: "<red>Không có đường trượt xe {run}."
+  top-empty: "<gray>Chưa có thành tích nào trên {run} – hãy là người đầu tiên!"
+  top-header: "<aqua>🛷 Thành tích tốt nhất trên {run}:"
+  top-line: "<gray>{rank}. <white>{player}</white> – {time}"
+  start-set: "<green>Đã đặt điểm bắt đầu của {run} ở đây. Giờ hãy đến điểm kết thúc và dùng /winter sled finish {run}."
+  finish-set: "<green>Đã đặt điểm kết thúc của {run} ở đây. Đường đã sẵn sàng."
+  finish-first: "<red>Hãy tạo {run} trong thế giới này trước: /winter sled create {run}"
+  limit: "<red>Đã có 64 đường trượt xe."
+  deleted: "<green>Đã xóa đường trượt xe {run}."
+  bad-name: "<red>Dùng 1-24 chữ cái, chữ số, - hoặc _."
+  no-permission: "<red>Chỉ quản trị mới đổi được đường trượt xe."
+  players-only: "<red>Hãy đứng ở nơi đặt điểm – chỉ người chơi."
+  unavailable: "<red>Đường trượt xe hiện không khả dụng."
+  usage: "<gray>/winter sled [list|top RUN|create RUN|finish RUN|delete RUN]"
+panel-unavailable: 'Thao tác này không còn khả dụng. Hãy mở lại menu.'
+panel-days: 'Cửa {first}–{last}'
+panel-door-locked: 'Đã khóa'
+panel-door-ready: 'Sẵn sàng mở'
+panel-door-opened: 'Đã mở'
+panel-door-missed: 'Đã lỡ'
+panel-season: 'Mùa'
+panel-phase: "Pha"
+panel-mode: 'Chế độ ngày'
+panel-strength: 'Sức tuyết: {value}%'
+panel-phase-off: 'Ngoài mùa đông'
+panel-phase-frost: 'Sương giá đầu tiên'
+panel-phase-winter: 'Mùa đông'
+panel-phase-thaw: 'Tan băng'
+panel-mode-faulted: 'Lỗi lưu trữ'
+panel-mode-thaw: 'Ép tan băng'
+panel-mode-calendar: 'Lịch thật'
+panel-mode-manual: 'Ngày thủ công'
+build-on: "<aqua>🧱 Xây dựng không tuyết đang bật: tuyết của plugin trong bán kính {radius} khối quanh chỗ này đã được dọn và sẽ không quay lại khi còn bật. /winter build hoặc menu Winter sẽ tắt."
+build-off: "<gray>Xây dựng không tuyết đã tắt: chỗ này vẫn không có tuyết thêm {minutes} phút, rồi tuyết từ từ quay lại."
+build-active: '<dark_aqua>🧱 Chế độ xây dựng đang bật (/winter build)'
+build-disabled: '<yellow>Chế độ xây dựng đang tắt trong config.yml.'
+spot-added: '<green>Đã thêm điểm mùa {name}: tuyết rơi trong bán kính {radius} khối từ đây.'
+spot-removed: '<gray>Đã xóa điểm mùa {name}.'
+spot-missing: '<red>Không có điểm mùa nào tên {name}.'
+spot-none: '<gray>Không có điểm mùa: tuyết rơi khắp các thế giới mùa đông. /winter spot add NAME RADIUS'
+spot-list: '<aqua>Điểm mùa: <white>{spots}'
+status-spots: '<gray>Điểm mùa: tuyết chỉ rơi trong {count} điểm. /winter spot list hiển thị chúng.'
+status-tracking-limit: '<red>Mùa đông ngừng đặt tuyết: đạt giới hạn theo dõi {limit}; hãy tăng performance.max-tracked-blocks</red>'
+status-terrain: '<gray>Địa hình: {settled} trên {loaded} chunk đã tải đã ổn định{left}</gray>'
+status-terrain-left: ', còn khoảng {seconds} giây'
+status-terrain-work: '<gray>Công việc: {visits} lượt duyệt/giây, {changes} thay đổi/giây, {millis} ms mỗi tick (mỗi thay đổi {apply} µs để áp dụng, {write} µs để ghi)</gray>'
+status-old-journal: '<gray>{count} vị trí từ nhật ký cũ (blocks.jsonl) sẽ chuyển vào chunk của chúng khi các chunk đó được tải.'
+snowfall-on: '<aqua>❄ Tuyết rơi đang bật quanh bạn. /winter snowfall sẽ tắt.'
+snowfall-off: '<gray>Tuyết rơi đang tắt với bạn. /winter snowfall bật lại.'
+snowfall-disabled: '<yellow>Tuyết rơi đang tắt trên máy chủ này (snowfall.enabled trong config.yml).'
+status-snowfall-on: '<gray>Tuyết rơi: bật ({amount} bông mỗi giây, bán kính {radius})'
+status-snowfall-off: '<gray>Tuyết rơi: tắt'
+status-wind-blown-on: '<gray>Tuyết gió thổi: bật (gió từ {from}°, lệch {angle}° so với phương thẳng đứng; {rays} tia được dò, {reads} lần đọc khối)'
+status-wind-blown-off: '<gray>Tuyết gió thổi: tắt'
+status-snow-cover: '<gray>Lớp phủ tuyết: {mode} (độ sâu theo quần xã, dốc và bậc bo tròn với smooth; classic = giao diện đến 1.26.0)'
+admin-snowfall: '<yellow>Tuyết rơi</yellow>'
+admin-snowfall-label: 'Lượng tuyết rơi (0 = tắt)'
+admin-snowfall-text: 'Số bông tuyết mỗi giây rơi quanh mỗi người chơi, bất kể thời tiết. 0 tắt hiệu ứng. Việc này tách biệt với tốc độ tuyết, vốn chỉ đổi tốc độ tuyết tích trên mặt đất.'
+admin-snowfall-set: '<green>Đã đặt tuyết rơi là {value} bông mỗi giây.</green>'
+admin-snowfall-unset: '<green>Đã tắt tuyết rơi.</green>'
+spot-invalid: '<red>Dùng 1–32 chữ thường, chữ số, dấu gạch dưới hoặc dấu gạch ngang cho tên.'
+feature-off: "<yellow>Tính năng này đang tắt trên máy chủ này."
+feature-needs: "<yellow>Việc này cần “{name}” ({switch}), đang tắt trên máy chủ này."
+features:
+  hub-mode: "Chạy sảnh nhẹ chỉ có tuyết, ngày lễ và lịch Mùa Vọng. Cần khởi động lại."
+  snow: "Tuyết và băng của plugin. Tắt: không có gì mới hình thành, cái đã có ở lại đến /winter thaw."
+  snow-spring-thaw: "Tan băng mùa xuân từ calendar.thaw. Tắt: tuyết ở lại đến /winter thaw hoặc mùa đông sau."
+  snow-drifts: "Đụn tuyết với độ sâu khác nhau. Tắt: độ sâu đều."
+  snow-soft-edges: "Mép tuyết mềm ở vùng được bảo vệ và quần xã bị loại trừ."
+  snow-wind-blown: "Tuyết cũng đọng dưới mép mái và tán cây hở gió. Không bao giờ trong phòng kín."
+  season-spots: "Điểm mùa: tuyết chỉ trong các vòng tròn đặt bằng /winter spot."
+  holidays: "Ngày lễ: quà, đếm ngược Năm Mới và pháo hoa."
+  holidays-countdown: "Đếm ngược Năm Mới trên thanh hành động."
+  cold-hot-meals: "Món hầm và súp xua tan cái lạnh."
+  cold-warm-hands: "Một chiếc đèn lồng cầm trên tay chặn cái lạnh."
+  snowball-fight-duels: "Đấu ném tuyết (/winter duel và menu người chơi)."
+  snowball-fight-hit-chill: "Trúng cú ném tuyết làm mục tiêu lạnh hơn."
+  sledding-runs: "Đường trượt xe tính giờ với thành tích tốt nhất (/winter sled)."
+  admin-menu: "Menu quản trị mùa đông (/winter admin)."
+  date-tools: "Công cụ ngày: /winter preview, setdate và resume."
+  world-events: "Sự kiện mùa đông và trạng thái trong danh mục sự kiện Core."
+  tutorial: "Hướng dẫn mùa đông trong menu Core. Áp dụng bằng /winter reload."
+  rankings: "Bảng xếp hạng winter:snowball-hits và winter:snowball-wins cho bảng và biến giữ chỗ (cần Vystorm Core 0.67.0)."
+  frost: "Sương giá ven biển: nước đóng băng từ bờ ra."
+  weather: "Thời tiết mùa đông và bầu trời tuyết."
+  spawns: "Trọng số mob theo mùa cho SpawnDirector."
+  cold: "Lạnh: lớp phủ giá rét và đi chậm hơn, hơi ấm từ lửa."
+  cold-reserve: "Hơi ấm tích trữ cho chuyến đi sau khi sưởi lửa."
+  advent-calendar: "Lịch Mùa Vọng với 24 cửa."
+  snowball-fight: "Số cú ném tuyết trúng và bảng xếp hạng theo mùa."
+  community-missions: "Nhiệm vụ cộng đồng với phần thưởng chung."
+  lamps: "Đèn Giáng Sinh trên khối kính."
+  seasons: "Các mùa quanh năm: cây thay đổi vào mùa xuân, hè và thu."
+  storms: "Bão tuyết và bão tuyết lớn có cảnh báo."
+  sledding: "Thuyền đi nhanh hơn trên tuyết."
+  build-mode: "Xây dựng không tuyết: người chơi dọn tuyết plugin quanh mình (/winter build hoặc menu Winter)."
+  build-mode-halo: "Quầng không tuyết quanh các khối người chơi đặt hoặc phá gần bề mặt."
+  build-mode-under-blocks: "Khối đặt trên tuyết plugin giữ tuyết đó bên dưới trong lúc tan, nên không bao giờ lơ lửng."
+  snowfall: "Hạt tuyết rơi quanh người chơi."
+  snow-cover-leaves: "Tuyết trên lá cây."
+  snow-cover-small-plants: "Tuyết phủ cây nhỏ; chúng quay lại khi tan."
+  snow-remove-tall-plants: "Cây cao biến mất vào mùa đông và quay lại khi tan."
+  snow-ramps: "Dốc tuyết dẫn tới bậc cao một khối."
+  snow-cover-stairs-and-slabs: "Tuyết trên cầu thang và slab dưới."
+  protection-protect-core-regions: "Không có tuyết trong vùng Core trừ khi vùng đặt flag winter."
+  weather-packet-snow: "Hiển thị quần xã tuyết trên máy khách."
+  weather-warm-biome-particles: "Hạt tuyết ở quần xã ấm làm phương án dự phòng."
+  holidays-advent: "Một món quà mỗi tuần Mùa Vọng."
+  holidays-christmas: "Một món quà Giáng Sinh."
+  holidays-new-year: "Quà Năm Mới và đếm ngược."
+  holidays-fireworks: "Hạt pháo hoa vào Năm Mới."
+  cold-damage: "Người chơi đóng băng hoàn toàn nhận sát thương đóng băng."
+  cold-breath: "Thấy hơi thở khi lạnh."
+  cold-warnings: "Gợi ý trên thanh hành động về lạnh và hơi ấm."
+  advent-calendar-catch-up: "Cửa đã lỡ có thể mở sau trong tháng 12."
+  advent-calendar-join-reminder: "Gợi ý trong chat khi vào nếu có cửa đang chờ."
+  storms-darkness: "Bão tuyết lớn làm tối tầm nhìn bên ngoài."
+  blizzard-zones: "Vùng bão tuyết lớn cố định: luôn là mùa đông trọn vẹn với một cơn bão tuyết lớn có sức mạnh riêng (/winter blizzard)."
+  event-chat: "Sự kiện (bão, nhiệm vụ cộng đồng, Năm Mới) cũng hiện thành dòng chat; nếu không thì hiện trong thế giới và thanh hành động."
+  frost-brittle-ice: "Minecraft 26.4: ao đóng băng thành băng giòn trước rồi cứng lại sau; lúc tan cũng đi ngược theo cách đó."
+  snow-icicles: "Minecraft 26.4: cột băng dưới mép mái có tuyết gió thổi; chúng nhỏ giọt và tan khi băng tan."
+  cold-freezing-effect: "Minecraft 26.4: người chơi đóng băng hoàn toàn nhận hiệu ứng Freezing của bản gốc (cần sát thương đóng băng)."
+  frostbites: "Minecraft 26.4: zombie ở ngoài trời giữa mùa đông sâu hoặc trong vùng bão tuyết lớn biến thành frostbite."
+  aurora: "Cực quang vào một số đêm đông quang đãng (chỉ là hạt)."
+  crops: "Cây trồng ngoài trời mọc chậm hơn vào mùa đông; nhà kính như bình thường."
+  advent-calendar-deep-freeze: "Minecraft 26.4: gạch tuyết, gạch băng nén, tinh thể băng và đĩa Flurry sau một số cửa."
+switch-names:
+  hub-mode: "Chế độ hub"
+  snow: "Tuyết và băng"
+  snow-spring-thaw: "Tan băng mùa xuân"
+  snow-drifts: "Đụn tuyết"
+  snow-soft-edges: "Mép tuyết mềm"
+  snow-wind-blown: "Tuyết gió thổi"
+  season-spots: "Điểm mùa"
+  holidays: "Ngày lễ"
+  holidays-countdown: "Đếm ngược Năm Mới"
+  cold-hot-meals: "Bữa ăn nóng"
+  cold-warm-hands: "Bàn tay ấm"
+  snowball-fight-duels: "Đấu ném tuyết"
+  snowball-fight-hit-chill: "Lạnh khi trúng tuyết"
+  sledding-runs: "Đường trượt xe tính giờ"
+  admin-menu: "Menu quản trị"
+  date-tools: "Công cụ ngày"
+  world-events: "Sự kiện thế giới"
+  tutorial: "Hướng dẫn"
+  rankings: "Bảng xếp hạng"
+  frost: "Sương giá ven biển"
+  weather: "Thời tiết mùa đông"
+  spawns: "Mob xuất hiện theo mùa"
+  cold: "Lạnh"
+  cold-reserve: "Hơi ấm tích trữ"
+  advent-calendar: "Lịch Mùa Vọng"
+  snowball-fight: "Trận ném tuyết"
+  community-missions: "Nhiệm vụ cộng đồng"
+  lamps: "Đèn Giáng Sinh"
+  seasons: "Các mùa quanh năm"
+  storms: "Bão tuyết"
+  sledding: "Trượt xe"
+  build-mode: "Chế độ xây dựng"
+  build-mode-halo: "Quầng không tuyết"
+  build-mode-under-blocks: "Tuyết dưới khối"
+  snowfall: "Tuyết rơi"
+  snow-cover-leaves: "Tuyết trên lá"
+  snow-cover-small-plants: "Tuyết trên cây nhỏ"
+  snow-remove-tall-plants: "Cây cao ẩn vào mùa đông"
+  snow-ramps: "Dốc tuyết"
+  snow-cover-stairs-and-slabs: "Tuyết trên cầu thang và slab"
+  protection-protect-core-regions: "Không tuyết trong vùng Core"
+  weather-packet-snow: "Hiển thị quần xã tuyết"
+  weather-warm-biome-particles: "Hạt tuyết ở quần xã ấm"
+  holidays-advent: "Quà Mùa Vọng"
+  holidays-christmas: "Quà Giáng Sinh"
+  holidays-new-year: "Quà Năm Mới"
+  holidays-fireworks: "Pháo hoa Năm Mới"
+  cold-damage: "Sát thương đóng băng"
+  cold-breath: "Hơi thở nhìn thấy"
+  cold-warnings: "Gợi ý về lạnh"
+  advent-calendar-catch-up: "Bù cửa đã lỡ"
+  advent-calendar-join-reminder: "Gợi ý chat khi vào (cửa Mùa Vọng đang chờ)"
+  storms-darkness: "Bão tuyết lớn tối hơn"
+  blizzard-zones: "Vùng bão tuyết lớn"
+  event-chat: "Dòng chat sự kiện"
+  frost-brittle-ice: "Băng giòn"
+  snow-icicles: "Cột băng"
+  cold-freezing-effect: "Hiệu ứng Freezing"
+  frostbites: "Frostbite"
+  aurora: "Cực quang"
+  crops: "Cây trồng mùa đông"
+  advent-calendar-deep-freeze: "Quà Deep Freeze"
+placeholder:
+  phase: "Pha của mùa: OFF, FROST, WINTER hoặc THAW"
+  strength: "Sức tuyết theo phần trăm, từ 0 đến 100"
+  holiday: "Ngày lễ hôm nay: NONE, ADVENT, CHRISTMAS hoặc NEW_YEAR; trống khi tắt ngày lễ"
+  season_year: "Năm mà mùa hiện tại bắt đầu"
+  date: "Ngày mùa đông (năm-tháng-ngày); ngày thử khi đang đặt"
+  days_to_next_milestone: "Số ngày đến đỉnh, đợt tan hoặc điểm kết thúc kế tiếp; trống nếu không có"
+  active: "true hoặc false: mùa đông đang hoạt động trong thế giới của người chơi"
+  cold: "Độ lạnh của người chơi theo phần trăm; trống khi tắt lạnh"
+  warmth_seconds: "Số giây hơi ấm tích trữ; trống khi tắt lạnh hoặc dự trữ hơi ấm"
+  cold_protection: "Khả năng chống lạnh từ đồ da và túi sưởi tay theo phần trăm"
+  snowball_hits: "Số cú ném tuyết trúng mùa này; trống khi tắt trận ném tuyết"
+  snowball_wins: "Số trận đấu thắng mùa này"
+  snowball_rank: "Hạng trên bảng xếp hạng ném tuyết, 0 nếu chưa trúng"
+  calendar_opened: "Số cửa Mùa Vọng đã mở năm nay; trống khi tắt lịch"
+  calendar_waiting: "Số cửa Mùa Vọng đang chờ hôm nay"
+rankings:
+  snowball-hits:
+    label: "Cú ném tuyết trúng"
+    description: "Số cú ném tuyết trúng trong mùa đông này"
+  snowball-wins:
+    label: "Thắng đấu ném tuyết"
+    description: "Số trận đấu ném tuyết đã thắng trong mùa đông này"
+player-panel-title: "Mùa đông"
+player-panel-subtitle: "Mùa đông của bạn: hơi ấm, tuyết rơi, nhiệm vụ và đấu ném tuyết"
+player-panel-date: "Ngày"
+player-panel-status: "{phase} · {value}%"
+player-panel-status-lore: "Ngày: {date}"
+player-panel-snowfall: "Tuyết rơi"
+player-panel-snowfall-text: "Bông tuyết rơi quanh bạn (chỉ mình bạn thấy)"
+player-panel-snowfall-on: "Tuyết rơi: bật"
+player-panel-snowfall-off: "Tuyết rơi: tắt"
+player-panel-missions: "Nhiệm vụ"
+player-panel-claim: "Nhận ({pending})"
+player-panel-claim-text: "Nhận quà và phần thưởng nhiệm vụ"
+player-panel-duel: "Đấu ném tuyết"
+player-panel-duel-text: "Thách đấu một người chơi trận ném tuyết"
+player-panel-duel-name: "Tên người chơi"
+player-panel-duel-not-here: "Hiện không trong trận ném tuyết"
+build-limit: "<yellow>Cả {max} khu vực không tuyết của máy chủ đang được dùng. Hãy thử lại sau."
+build-cooldown: "<yellow>Hãy đợi {seconds} giây trước khi chuyển khu vực không tuyết của bạn lần nữa."
+build-protected: "<yellow>Bạn không được xây ở đây, nên tuyết vẫn ở lại."
+build-started: "🧱 Đang dọn tuyết trong bán kính {radius} khối…"
+build-cleared: "🧱 Không tuyết: đã dọn {blocks} khối trong {seconds} giây"
+build-ended: "❄ Khu vực không tuyết của bạn đã hết: tuyết từ từ quay lại."
+player-panel-build: "Không tuyết"
+player-panel-build-on-text: "Bật: không có tuyết plugin trong bán kính {radius} khối từ chỗ bạn bật"
+player-panel-build-after-text: "Tắt: không tuyết thêm {minutes} phút, rồi tuyết quay lại"
+player-panel-build-off-text: "Dọn tuyết trong bán kính {radius} khối quanh bạn để bạn xây dựng"
+player-panel-build-on: "Xây dựng không tuyết: bật, bán kính {radius}"
+player-panel-build-off: "Xây dựng không tuyết: tắt"
+status-build: "<gray>Xây dựng không tuyết: {areas} khu vực (giới hạn {max}), {halos} quầng quanh khối mới, {cleared} vị trí đã dọn"
+admin-build: "Xây dựng"
+admin-build-text: "Xây dựng không tuyết: đang dùng {areas} trên {max} khu vực, {halos} quầng quanh khối mới."
+admin-build-permanent: "Để có chỗ không tuyết vĩnh viễn, hãy dùng điểm mùa (/winter spot) hoặc vùng có flag winter là false (Vystorm Protect hoặc vùng Core)."
+
+area-flag:
+  cold: "Cái lạnh mùa đông"
+  cold-desc: "Người chơi không thể bị đóng băng vì cái lạnh mùa đông ở đây."
+  storms: "Bão mùa đông"
+  storms-desc: "Bão mùa đông không có hiệu ứng cục bộ ở đây."
+  sledding: "Trượt xe"
+  sledding-desc: "Tăng tốc thuyền và đường trượt xe tính giờ bị tắt ở đây."
+  snowball-fight: "Trận ném tuyết"
+  snowball-fight-desc: "Trúng tuyết và lời thách đấu bị tắt ở đây."
+  build-halo: "Quầng xây dựng không tuyết"
+  build-halo-desc: "Chỉnh sửa bề mặt không thể tạo hoặc làm mới quầng không tuyết ở đây."
+  lamps: "Đèn mùa đông"
+  lamps-desc: "Đèn mùa đông giữ màu kính gốc ở đây."
+admin-confirm: "Xác nhận thay đổi"
+admin-thaw-confirm: "Mọi tuyết và băng mùa đông tan trong {worlds}. Dùng /winter resume để quay lại lịch."
+snowball-target-permission: "{player} cần winter.snowball để đấu."
+snowball-target-mode: "{player} phải ở chế độ Sinh tồn hoặc Phiêu lưu."
+snowball-paused: "Trận ném tuyết đang tạm dừng."
+spot-confirm-remove: "Xóa {spot} tại {old}?"
+spot-confirm-replace: "Chuyển {spot} từ {old} sang {new}?"
+sled-confirm-delete: "Xóa {run} và {count} thành tích đã lưu?"
+sled-confirm-reset: "Đổi {run} và xóa {count} thành tích đã lưu?"
+menu-season-spots: "Điểm mùa"
+menu-sled-runs: "Đường trượt xe"
+menu-spot-row: "{spot} · {location} · Xóa"
+menu-run-row: "Đường {run}"
+menu-previous: "Trang trước"
+menu-next: "Trang sau"
+menu-add-spot: "Thêm điểm ở đây"
+menu-set-start: "Đặt điểm bắt đầu ở đây"
+menu-set-finish: "Đặt điểm kết thúc ở đây"
+menu-name: "Tên"
+menu-radius: "Bán kính"
+menu-warmth: "Hơi ấm"
+menu-storm: "Dự báo bão"
+menu-scores: "Điểm theo mùa"
+menu-surrender: "Bỏ cuộc đấu"
+menu-surrender-confirm: "Bỏ cuộc trận đấu này? Đối thủ nhận một chiến thắng."
+menu-hub: "Về Hub"
+menu-close: "Đóng"
+menu-activities: "Hoạt động"
+player-panel-status-tab: "Tổng quan"
+admin-tab-snow: "Tuyết"
+player-panel-cold: "Lạnh"
+player-panel-protection: "Giáp"
+
+duel-expired: "Lời mời đó đã hết hạn."
+
+duel-cancelled: "Đã hủy trận đấu. Không có kết quả nào được ghi."
+
+duel-space: "Hãy trống {slots} ô túi đồ cho các quả cầu tuyết của trận đấu."
+
+duel-decline: "Từ chối"
+
+duel-mute: "Tắt tiếng lời mời"
+
+duel-muted: "Đã tắt tiếng lời mời. Dùng /winter snowball invites để bật lại."
+
+duel-unmuted: "Đã bật lời mời."
+
+duel-unavailable: "Người chơi này không nhận được lời mời."
+
+recovery-complete: "Bạn lại ấm rồi."
+
+seasonal-harvest: "Lớp phủ theo mùa không rơi vật phẩm. Tuyết và băng tự nhiên vẫn thu hoạch bình thường."
+
+holiday-credit: "Một món quà ngày lễ đang chờ trong túi của bạn. Dùng /winter claim."
+
+calendar-dismiss: "Tắt tiếng đến Mùa Vọng sau"
+
+calendar-all: "Mở mọi cửa đã sẵn sàng"
+
+calendar-batch: "Đã mở {count} cửa. Quà còn lại ở trong túi của bạn."
+
+spot-first: "Tuyết ngoài điểm này sẽ tan khắp {world}."
+
+spot-last: "Tuyết sẽ lan khắp {world} trở lại."
+
+state-none: "Không có"
+
+state-advent: "Mùa Vọng"
+
+state-christmas: "Giáng Sinh"
+
+state-new_year: "Năm Mới"
+
+goal-warm_supper: "Bữa tối ấm áp"
+
+goal-advent_together: "Cùng đón Mùa Vọng"
+
+goal-snowball_festival: "Lễ hội ném tuyết"
+
+lamp-first: "Đã lưu góc đầu tiên. Hãy ngắm góc đối diện và lặp lại lệnh."
+
+lamp-bounds: "Chọn tối đa 256 khối trong các chunk đã tải của một thế giới."
+
+lamp-changed: "Đã đổi {count} đăng ký đèn."
+
+weather-pause: "Đã tạm dừng thời tiết theo mùa ở {world} trong {minutes} phút."
+
+weather-resumed: "Đã tiếp tục kiểm soát thời tiết theo mùa ở {world}."
+
+storm-effects-full: "Đã bật hiệu ứng bão đầy đủ."
+
+storm-effects-reduced: "Đã bật hiệu ứng bão giảm bớt."
+
+damaged-list: "Hồ sơ chunk bị hỏng: {chunks}"
+
+
+status-hub-mode: "Chế độ hub: bật - chỉ tuyết, ngày lễ và lịch Mùa Vọng"
+status-hub-mode-keep: "Chế độ hub: bật - tuyết, ngày lễ và lịch Mùa Vọng, cộng thêm {features}"
+hub-snowfall-required: "Chế độ hub bật tuyết rơi. Người chơi có thể ẩn bông tuyết của mình bằng /winter snowfall."
+
+# 1.32.0: cài đặt mùa theo thế giới và điểm, vùng bão tuyết lớn cố định
+season-here: "<aqua>Mùa ở đây: <white>{season}</white>, sức mùa đông {strength}%, độ sâu tuyết {snow}% <gray>({source})"
+season-source-global: "cài đặt chung"
+season-source-world: "thế giới {name}"
+season-source-spot: "điểm {name}"
+season-source-blizzard: "vùng bão tuyết lớn {name}"
+season-set: "<green>{target}: {key} = {value}"
+season-unset: "<gray>{target}: {key} lại được kế thừa ({value})."
+season-bad-key: "<red>Cài đặt {key} không xác định. Hãy dùng một trong: {keys}"
+season-bad-value: "<red>{value} không phù hợp với {key}."
+season-no-world: "<red>Không có thế giới đã tải nào tên {name}."
+season-target-world: "Thế giới {name}"
+season-target-spot: "Điểm {name}"
+season-key-active: "Mùa đang hoạt động"
+season-key-season: "Mùa"
+season-key-mode: "Chu kỳ"
+season-key-length-days: "Số ngày mỗi mùa"
+season-key-offset-days: "Độ lệch lịch (ngày)"
+season-key-plants: "Cây trồng quanh năm"
+season-key-snow: "Tuyết và băng"
+season-key-snow-strength: "Độ sâu tuyết"
+season-key-cold: "Lạnh"
+season-key-cold-strength: "Sức lạnh"
+season-value-true: "bật"
+season-value-false: "tắt"
+season-value-cycle: "theo lịch"
+season-value-spring: "luôn mùa xuân"
+season-value-summer: "luôn mùa hè"
+season-value-autumn: "luôn mùa thu"
+season-value-winter: "luôn mùa đông"
+season-value-real: "năm thật"
+season-value-monthly: "một mùa mỗi tháng"
+season-value-weekly: "một mùa mỗi tuần"
+menu-world-seasons: "Mùa của thế giới"
+menu-world-row: "{world} · {season} · mùa đông {strength}%"
+menu-world-row-lore: "<gray>Bấm: cài đặt mùa của {world}"
+menu-season-title: "Các mùa: {target}"
+menu-rule-row: "{name}: {value}"
+menu-rule-own: "{value} (đặt ở đây)"
+menu-rule-inherited: "{value} (kế thừa)"
+menu-rule-lore: "<gray>Trái: tiếp · Phải: lùi · Shift: kế thừa"
+menu-zone-lore: "<gray>Trái: nhiều hơn · Phải: ít hơn · Shift: tắt"
+menu-season-now: "Hiện ở đây: {season}, mùa đông {strength}%, tuyết {snow}%"
+menu-spot-row-edit: "{spot} · {location}"
+menu-spot-remove: "Xóa điểm"
+admin-places: "Địa điểm"
+admin-places-text: "Cài đặt mùa theo thế giới và theo điểm, cùng vùng bão tuyết lớn cố định."
+blizzard-added: "<green>Đã đặt vùng bão tuyết lớn {name} ở đây: bán kính {radius}."
+blizzard-removed: "<gray>Đã xóa vùng bão tuyết lớn {name}."
+blizzard-missing: "<red>Không có vùng bão tuyết lớn nào tên {name}."
+blizzard-none: "<gray>Chưa có vùng bão tuyết lớn nào. /winter blizzard add NAME RADIUS"
+blizzard-list: "<aqua>Vùng bão tuyết lớn: <white>{zones}"
+blizzard-set: "<green>{name}: {key} = {value}"
+blizzard-preset: "<green>{name}: {preset}."
+blizzard-bad-key: "<red>Cài đặt {key} không xác định. Hãy dùng một trong: {keys}"
+blizzard-bad-value: "<red>{value} không phù hợp với {key}."
+blizzard-confirm-remove: "Xóa vùng bão tuyết lớn {zone}?"
+blizzard-key-density: "Mật độ tuyết"
+blizzard-key-wind: "Gió"
+blizzard-key-fog: "Tầm nhìn kém"
+blizzard-key-damage: "Sát thương đóng băng"
+blizzard-key-buildup: "Tuyết tích tụ"
+blizzard-key-sound: "Âm thanh gió"
+menu-blizzard-zones: "Vùng bão tuyết lớn"
+menu-blizzard-row: "{zone} · {location}"
+menu-blizzard-title: "Vùng bão tuyết lớn {zone}"
+menu-add-blizzard: "Thêm vùng ở đây"
+menu-blizzard-remove: "Xóa vùng"
+menu-preset-light: "Bão tuyết lớn nhẹ"
+menu-preset-strong: "Bão tuyết lớn mạnh"
+menu-preset-extreme: "Bão tuyết lớn cực mạnh"

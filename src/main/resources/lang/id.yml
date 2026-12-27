@@ -1,0 +1,840 @@
+status: '<aqua>Musim dingin</aqua> {date} | {phase} {strength}% | {holiday} | {mode} | Posisi terlacak: {blocks}'
+preview: '<aqua>Pratinjau</aqua> {date}: {phase} {strength}% | {holiday}'
+denied: '<red>Kamu membutuhkan winter.admin.</red>'
+player-only: '<red>Perintah ini membutuhkan pemain dengan winter.claim.</red>'
+faulted: '<red>Musim dingin dijeda setelah kegagalan penyimpanan. Periksa log server sebelum memulai ulang.</red>'
+invalid: '<red>Pengaturan tidak valid: {reason}</red>'
+changed: '<green>Mode musim dingin diperbarui. Area yang dimuat menyesuaikan secara bertahap.</green>'
+reloaded: '<green>Konfigurasi musim dingin dimuat ulang.</green>'
+countdown: '<gold>Tahun Baru dalam {seconds} detik!</gold>'
+new-year: '<gold>Selamat Tahun Baru! Hadiah Tahun Barumu tersedia dengan /winter claim.</gold>'
+no-gift: '<yellow>Tidak ada hadiah hari raya di sini. Hadiah hanya memakai kalender asli.</yellow>'
+full: '<yellow>Kosongkan satu slot inventaris sebelum mengklaim.</yellow>'
+claimed: '<yellow>Hadiah ini sudah diklaim atau dipesan. Hubungi admin jika pengiriman terputus.</yellow>'
+gift: '<green>Hadiah musimanmu telah tiba. Selamat berlibur!</green>'
+claims: 'Hadiah tertunda di kantong hadiah Core-mu: {pending}.'
+claims-console: 'Catatan hadiah: plugins/WinterIsComing/rewards/winter/. Periksa pengiriman yang terputus dengan Core.'
+gift-busy: '<yellow>Klaim setelah meninggalkan dunia sementara atau inventarismu, saat hidup dan online.</yellow>'
+gift-recovery: '<red>Core menyimpan pengiriman hadiah yang terputus. Minta admin memeriksanya; jangan hapus buku besar hadiah.</red>'
+invalid-date: '<red>{input} bukan tanggal yang valid. Gunakan YYYY-MM-DD, misalnya 2026-12-24.</red>'
+next-season: '<gray>Musim dingin berikutnya dimulai pada {date} (dalam {days} hari).</gray>'
+milestone-peak: '<gray>Musim dingin mencapai puncak pada {date} (dalam {days} hari).</gray>'
+milestone-thaw: '<gray>Pencairan salju dimulai pada {date} (dalam {days} hari).</gray>'
+milestone-end: '<gray>Musim dingin berakhir pada {date} (dalam {days} hari).</gray>'
+cold-warning: '<aqua>Kamu mulai kedinginan! Hangatkan diri di api unggun, masuk ke dalam ruangan, kenakan kulit atau pegang lentera.</aqua>'
+cold-warming: '<gold>Api menghangatkanmu.</gold>'
+cold-status: '<aqua>Dinginmu: {percent}%</aqua>'
+cold-food: '<gold>Makanan panas menghangatkanmu.</gold>'
+calendar-menu: 'Kalender Adven'
+calendar-menu-desc: 'Satu hadiah kecil di balik setiap pintu dari 1 sampai 24 Desember'
+calendar-title: 'Kalender Adven {year}'
+calendar-disabled: '<yellow>Kalender Adven dimatikan di server ini.</yellow>'
+calendar-denied: '<red>Kamu membutuhkan winter.calendar.</red>'
+calendar-world: '<yellow>Pintu hanya bisa dibuka di dunia musim dingin.</yellow>'
+calendar-door-locked: '<gray>Pintu {day}</gray>'
+calendar-door-locked-click: '<yellow>Pintu {day} masih terkunci. Pintu ini terbuka pada {date}.</yellow>'
+admin-speed: '<yellow>Kecepatan salju</yellow>'
+admin-speed-lore: '<gray>Perubahan per detik: {value}. Klik untuk menyesuaikan</gray>'
+admin-speed-label: 'Perubahan per detik'
+admin-speed-text: 'Berapa banyak perubahan salju dan es per detik. Makin tinggi makin cepat; nilai sangat tinggi memakan lebih banyak waktu server.'
+admin-speed-apply: 'Terapkan'
+admin-speed-set: '<green>Kecepatan salju diatur ke {value} perubahan per detik.</green>'
+admin-back: 'Kembali'
+admin-next: '<yellow>Musim berikutnya</yellow>'
+admin-next-lore: '<gray>Lompat ke hari pertama musim berikutnya</gray>'
+season-now: '<green>Sekarang musim {season}.</green>'
+season-name-spring: 'semi'
+season-name-summer: 'panas'
+season-name-autumn: 'gugur'
+season-name-winter: 'dingin'
+admin-title: 'Admin musim dingin'
+admin-status: '<aqua>Hari ini: {date}</aqua>'
+admin-status-lore: '<gray>{phase}, kekuatan salju {strength}%, mode {mode}</gray>'
+admin-auto: "<yellow>Kalender asli</yellow>"
+admin-auto-lore: '<gray>Kembali ke tanggal asli</gray>'
+admin-winter: '<yellow>Musim dingin sekarang</yellow>'
+admin-winter-lore: '<gray>Lompat ke puncak musim dingin; juga memungkinkan menguji kalender Adven</gray>'
+admin-date: '<yellow>Pilih tanggal</yellow>'
+admin-date-lore: '<gray>Jalankan musim dingin seolah hari itu</gray>'
+admin-thaw: '<yellow>Cairkan semuanya</yellow>'
+admin-thaw-lore: '<gray>Semua salju dan es musim dingin mencair</gray>'
+admin-settings: '<yellow>Semua pengaturan</yellow>'
+admin-settings-lore: '<gray>Tinggi salju, dingin, kalender, dan lainnya</gray>'
+admin-lamp: "<yellow>Tandai lampu</yellow>"
+admin-lamp-lore: '<gray>Menandai atau menghapus blok kaca yang kamu lihat</gray>'
+admin-date-question: 'Tanggal sebagai YYYY-MM-DD'
+lamp-disabled: '<yellow>Lampu Natal dimatikan di config.yml.</yellow>'
+lamp-not-glass: '<yellow>Lihat blok kaca dulu.</yellow>'
+lamp-full: '<yellow>Batas tercapai: maksimal {max} lampu.</yellow>'
+lamp-added: '<green>Lampu ditambahkan (total {count}). Warnanya berubah selama musim dingin.</green>'
+lamp-removed: '<gray>Lampu dihapus (sisa {count}).</gray>'
+calendar-test-note: '<gold>Mode uji: kalender memakai {date}. Pintu tidak memberi apa pun dan tidak dihitung.</gold>'
+calendar-test-opened: '<gold>Uji: pintu {day} akan memberi {amount}x {item}.</gold>'
+thaw-hint: '<gray>Salju mencair sampai kamu mengembalikan musim dingin dengan <white>/winter resume</white> atau <white>/winter setdate YYYY-MM-DD</white>.</gray>'
+resume-off-season: '<yellow>Kembali ke tanggal asli, yang berada di luar musim dingin, jadi tidak ada salju. Musim dingin dimulai pada {date} (dalam {days} hari). Untuk menguji sekarang: <white>/winter setdate YYYY-12-24</white>.</yellow>'
+calendar-door-locked-lore: '<dark_gray>Terbuka pada {date}</dark_gray>'
+calendar-door-ready: '<gold><bold>Pintu {day}</bold></gold>'
+calendar-door-ready-lore: '<yellow>Klik untuk membuka!</yellow>'
+calendar-door-opened: '<green>Pintu {day}</green>'
+calendar-door-opened-lore: '<gray>Dibuka: {amount}x {item}</gray>'
+calendar-door-missed: '<dark_gray>Pintu {day}</dark_gray>'
+calendar-door-missed-lore: '<dark_gray>Terlewat</dark_gray>'
+calendar-info: '<aqua>Hari ini: {date}</aqua>'
+calendar-info-lore: '<gray>{opened}/{doors} pintu dibuka, {waiting} menunggu</gray>'
+calendar-gifts: '<gold>Hadiah tertunda: {pending}</gold>'
+calendar-gifts-lore: '<gray>Klik untuk mengambil hadiah di kantong hadiahmu</gray>'
+calendar-opened: '<green>Pintu {day} dibuka. Hadiah tertunda dari kantong hadiahmu telah dikirim.</green>'
+calendar-kept: '<yellow>Pintu {day} dibuka. Hadiahmu menunggu di kantong hadiah: kosongkan satu slot dan gunakan /winter claim.</yellow>'
+calendar-reminder: '<gold>Kalender Adven: {count} pintu menunggumu.</gold>'
+calendar-open-button: '<green>[Buka]</green>'
+calendar-open-hover: 'Buka kalender Adven'
+snowball-disabled: '<yellow>Perang bola salju dimatikan di server ini.</yellow>'
+snowball-denied: '<red>Kamu membutuhkan winter.snowball.</red>'
+snowball-offline: '<yellow>Pemain itu tidak online.</yellow>'
+snowball-hit: '<aqua>Kena! {hits} lemparan bola salju kena musim dingin ini</aqua> · Poin berikutnya dalam 1s'
+snowball-stats: '<aqua>Perang bola saljumu musim dingin ini: {hits} kena, {wins} kemenangan duel, peringkat {rank}</aqua>'
+snowball-top-header: '<gold>Pelempar bola salju terbaik musim dingin {season}:</gold>'
+snowball-top-line: '<gray>{rank}. <white>{name}</white> {hits} kena, {wins} menang</gray>'
+snowball-top-empty: '<gray>Belum ada yang terkena bola salju musim dingin ini.</gray>'
+snowball-duel-world: '<yellow>Duel bola salju hanya berfungsi saat kamu dan {player} berada di dunia musim dingin.</yellow>'
+snowball-duel-self: '<yellow>Kamu tidak bisa menantang dirimu sendiri.</yellow>'
+snowball-duel-busy: '<yellow>Salah satu dari kalian sudah dalam duel bola salju.</yellow>'
+snowball-duel-pending: '<yellow>Kamu sudah menantang {player}. Tunggu jawabannya.</yellow>'
+snowball-duel-sent: '<aqua>Tantangan duel bola salju dikirim ke {player}. Kedaluwarsa dalam {seconds} detik.</aqua>'
+snowball-duel-invite: '<aqua>{player} menantangmu duel bola salju (pertama sampai {hits} kena)! Keluar dari server berarti menyerah.</aqua>'
+snowball-accept-button: '<green>[Terima]</green>'
+snowball-accept-hover: 'Mulai duel bola salju'
+snowball-accept-command: '<gray>/winter duel {player}</gray>'
+snowball-duel-start: '<gold>Duel bola salju melawan {player}! Pertama sampai {hits} kena menang, {seconds} detik.</gold>'
+snowball-duel-score: '<aqua>Kamu {you} : {them} {player}</aqua>'
+snowball-duel-point: '<aqua>Kamu {you} : {them} {player}</aqua> · Poin berikutnya dalam 1s'
+snowball-duel-running: '<gray>Duel berlangsung melawan {player}: {you}:{them}, sisa {seconds} detik.</gray>'
+snowball-duel-won: '<green>Kamu memenangkan duel bola salju melawan {player} ({score})!</green>'
+snowball-duel-lost: '<yellow>{player} memenangkan duel bola salju ({score}). Mau tanding ulang?</yellow>'
+snowball-duel-draw: '<yellow>Duel bola salju melawan {player} berakhir seri ({score}).</yellow>'
+snowball-duel-forfeit: '<yellow>Duel bola salju melawan {player} berakhir karena ada pemain yang keluar.</yellow>'
+snowball-menu: '<aqua>Duel bola salju dengan {player}</aqua>'
+snowball-menu-accept: '<green>Terima duel bola salju dari {player}</green>'
+snowball-menu-lore: "<gray>{player}: {hits} kena, {wins} kemenangan duel musim dingin ini</gray>\n<gray>Pertama sampai {goal} kena menang</gray>"
+
+# /winter lewat Vystorm Core: deskripsi, bantuan, dan pelengkapan tab per pemain. "aliases" di bawah commands.winter adalah
+# perintah akar tambahan (seluruh server, admin memilih bahasanya: config Core commands.localized-aliases); "name" dan
+# "aliases" subperintah diterima di semua bahasa, bahasa Inggris selalu berfungsi.
+snowball-surrender-won: '<green>{player} menyerah dalam duel bola salju. Kamu menang!</green>'
+snowball-surrender-lost: '<yellow>Kamu menyerah dalam duel bola salju. {player} menang.</yellow>'
+snowball-no-duel: '<yellow>Kamu tidak sedang dalam duel bola salju.</yellow>'
+commands:
+  winter:
+    description: "Musim dingin: status, hadiah, kalender Adven, perang bola salju, dan administrasi musim"
+    aliases: []
+    sub:
+      missions:
+        name: "missions"
+        aliases: []
+        description: "Tujuan dan hadiah musim dingin bersama"
+      status:
+        sub:
+          damaged:
+            name: damaged
+            description: "Daftar chunk musim dingin yang rusak"
+        name: status
+        aliases: []
+        description: "Tanggal, fase musim, kekuatan salju, hari raya, dan dinginmu"
+      warmth:
+        name: warmth
+        aliases: []
+        description: "Dinginmu, kehangatan tersimpan, dan perlindungan perlengkapan"
+      preview:
+        name: preview
+        aliases: []
+        description: "Tampilkan fase musim sebuah tanggal tanpa mengubah apa pun"
+        args:
+          date: YYYY-MM-DD
+      setdate:
+        name: setdate
+        aliases: []
+        description: "Jalankan musim dingin seolah tanggal ini"
+        args:
+          date: YYYY-MM-DD
+      resume:
+        name: resume
+        aliases: []
+        description: "Ikuti kalender asli lagi"
+      thaw:
+        name: thaw
+        aliases: []
+        description: "Konfirmasi pencairan di semua dunia terkelola"
+      admin:
+        name: admin
+        aliases: []
+        description: "Buka menu admin musim dingin"
+      lamp:
+        sub:
+          add:
+            name: add
+            description: "Sudut pertama disimpan. Bidik sudut seberangnya dan ulangi perintah."
+          remove:
+            name: remove
+            description: "Sudut pertama disimpan. Bidik sudut seberangnya dan ulangi perintah."
+        name: lamp
+        aliases: []
+        description: "Ubah blok kaca yang kamu lihat menjadi lampu Natal"
+      reload:
+        name: reload
+        aliases: []
+        description: "Muat ulang konfigurasi"
+      claim:
+        name: claim
+        aliases: []
+        description: "Klaim hadiah hari raya hari ini dan hadiah tertunda"
+      claims:
+        name: claims
+        aliases: []
+        description: "Berapa hadiah yang menunggumu"
+      calendar:
+        name: calendar
+        aliases: []
+        description: "Buka kalender Adven"
+      snowball:
+        sub:
+          invites:
+            name: invites
+            description: "Alihkan undangan duel"
+        name: snowball
+        aliases: []
+        description: "Kena bola saljumu, kemenangan duel, peringkat, dan 5 teratas"
+      storm:
+        name: storm
+        aliases: []
+        description: "Badai salju atau blizzard berikutnya di duniamu"
+        sub:
+          effects:
+            name: effects
+            description: "Alihkan partikel badai dan kegelapan"
+          pause:
+            name: pause
+            description: "Jeda kendali cuaca musiman"
+          snowstorm:
+            name: snowstorm
+            aliases: []
+            description: "Admin: mulai badai salju sekarang"
+          blizzard:
+            name: blizzard
+            aliases: []
+            description: "Admin: mulai blizzard sekarang"
+          stop:
+            name: stop
+            aliases: []
+            description: "Admin: akhiri badai"
+      build:
+        name: build
+        aliases: []
+        description: 'Membangun tanpa salju plugin di sekitarmu'
+      snowfall:
+        name: snowfall
+        aliases: []
+        description: 'Nyalakan atau matikan salju yang turun di sekitarmu'
+      spot:
+        name: spot
+        aliases: []
+        description: 'Titik musim: area tempat salju turun'
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Daftar dunia, pusat, dan radius titik"
+          add:
+            name: add
+            aliases: []
+            description: 'Tambahkan titik musim di sini'
+            args:
+              spot: 'SPOT'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: 'Hapus titik musim'
+            args:
+              spot: 'SPOT'
+      season:
+        name: season
+        aliases: []
+        description: "Pengaturan musim per dunia dan titik; tanpa argumen: musim di tempatmu berdiri"
+        sub:
+          menu:
+            name: menu
+            aliases: []
+            description: "Buka pengaturan musim dunia"
+          world:
+            name: world
+            aliases: []
+            description: "Atur pengaturan musim sebuah dunia (VALUE inherit menghapusnya)"
+            args:
+              world: 'WORLD'
+              key: 'KEY'
+              value: 'VALUE'
+          spot:
+            name: spot
+            aliases: []
+            description: "Atur pengaturan musim sebuah titik (VALUE inherit menghapusnya)"
+            args:
+              spot: 'SPOT'
+              key: 'KEY'
+              value: 'VALUE'
+      blizzard:
+        name: blizzard
+        aliases: []
+        description: "Zona blizzard permanen"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Daftar zona blizzard"
+          menu:
+            name: menu
+            aliases: []
+            description: "Buka menu zona blizzard"
+          add:
+            name: add
+            aliases: []
+            description: "Tambahkan zona blizzard di tempatmu berdiri"
+            args:
+              zone: 'ZONE'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: "Hapus zona blizzard"
+            args:
+              zone: 'ZONE'
+          set:
+            name: set
+            aliases: []
+            description: "Ubah satu pengaturan kekuatan zona"
+            args:
+              zone: 'ZONE'
+              key: 'KEY'
+              value: 'VALUE'
+          preset:
+            name: preset
+            aliases: []
+            description: "Beri zona kekuatan preset: light, strong atau extreme"
+            args:
+              zone: 'ZONE'
+              preset: 'PRESET'
+      sled:
+        name: sled
+        aliases: []
+        description: "Lintasan seluncur dan waktu terbaik"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Telusuri lintasan seluncur dan waktu terbaik"
+          top:
+            name: top
+            aliases: []
+            description: "Waktu terbaik sebuah lintasan"
+            args:
+              run: "RUN"
+          create:
+            name: create
+            aliases: []
+            description: "Atur awal lintasan di sini"
+            args:
+              run: "RUN"
+          finish:
+            name: finish
+            aliases: []
+            description: "Atur garis akhir lintasan di sini"
+            args:
+              run: "RUN"
+          delete:
+            name: delete
+            aliases: []
+            description: "Konfirmasi penghapusan lintasan dan waktunya"
+            args:
+              run: "RUN"
+      surrender:
+        name: surrender
+        aliases: []
+        description: "Menyerah dalam duel bola saljumu; lawanmu menang"
+      duel:
+        name: duel
+        aliases: []
+        description: "Tantang pemain untuk duel bola salju"
+        args:
+          player: PLAYER
+warmth-ready: '<gold>Kehangatan tersimpan! Kamu punya {seconds} detik perlindungan dari dingin musim dingin.</gold>'
+warmth-empty: '<gray>Kehangatan tersimpanmu habis.</gray>'
+warmth-status: '<gold>Kehangatan tersimpan: {seconds} detik</gold>'
+
+warmth-overview: "Dingin: {cold}% · Kehangatan tersimpan: {seconds}s · Perlindungan perlengkapan: {protection}%"
+warmth-tip: "Hangatkan diri di dekat sumber panas yang menyala atau di bawah atap. Kulit dan penghangat tangan mengurangi dingin sekitar; ini tidak melindungi dari salju bubuk vanilla."
+warmth-disabled: "Dingin musim dingin dinonaktifkan."
+
+# Rilis fitur gratis: misi
+missions-title: "Misi musim dingin komunitas — musim {season}"
+missions-row: "{mission}: {objective} — {progress}/{goal}"
+missions-complete: "Tujuan komunitas tercapai: {mission}! Ambil hadiahmu dengan /winter claim."
+missions-denied: "Kamu tidak bisa ikut misi musim dingin."
+missions-disabled: "Misi komunitas dinonaktifkan."
+missions-paused: "Kemajuan hanya dihitung selama musim dingin aktif yang asli di dunia yang diaktifkan."
+missions-claim: "Tujuan yang selesai memberi hadiah ke setiap pemain yang memenuhi syarat sekali per musim. Gunakan /winter claim."
+missions-objective-snowball_hit: "Bola salju yang kena"
+missions-objective-hot_meal: "Makanan panas yang dimakan"
+missions-objective-advent_door: "Pintu Adven yang dibuka"
+storm:
+  warning: "<aqua>❄ {kind} datang dalam {minutes} mnt – berlindunglah di bawah atap atau dekat api!"
+  started: "<white>❄ {kind} telah dimulai ({minutes} mnt). Tetap berlindung atau hangat."
+  ended: "<gray>❄ {kind} telah berakhir."
+  shelter: "<white>❄ {kind}! Cari tempat berlindung: atap atau api."
+  status-active: "<white>❄ {kind} sedang berlangsung, berakhir dalam {minutes} mnt."
+  status-next: "<aqua>❄ Badai berikutnya datang dalam sekitar {minutes} mnt."
+  status-none: "<gray>❄ Tidak ada badai yang direncanakan di sini."
+  not-here: "<red>Badai hanya terjadi di dunia musim dingin saat badai diaktifkan."
+  admin-started: "<green>{kind} dimulai."
+  admin-stopped: "<green>Badai berakhir."
+  none-active: "<gray>Tidak ada badai yang berjalan di sini."
+  kind:
+    snowstorm: "Badai salju"
+    blizzard: "Blizzard"
+sled:
+  started: "<aqua>🛷 Lintasan {run} – jalan!"
+  finished: "<aqua>🛷 {run}: {time} (peringkat {rank})."
+  outside: "<gold>{run} · {time} · Di luar sepuluh besar"
+  outside-best: "<gold>{run} · {time} · Rekor pribadi · Di luar sepuluh besar"
+  finished-best: "<gold>🛷 {run}: {time} – rekor pribadi! Peringkat {rank}."
+  cancelled: "<gray>🛷 Lintasan dibatalkan – kamu meninggalkan kereta luncur."
+  timeout: "<gray>🛷 Lintasan {run} terlalu lama dan dibatalkan."
+  none: "<gray>Belum ada lintasan seluncur. Admin: /winter sled create NAME"
+  list: "<aqua>Lintasan seluncur: <white>{runs}</white> <gray>– /winter sled top RUN"
+  unknown: "<red>Tidak ada lintasan seluncur {run}."
+  top-empty: "<gray>Belum ada waktu di {run} – jadilah yang pertama!"
+  top-header: "<aqua>🛷 Waktu terbaik di {run}:"
+  top-line: "<gray>{rank}. <white>{player}</white> – {time}"
+  start-set: "<green>Awal {run} diatur di sini. Sekarang menuju garis akhir dan gunakan /winter sled finish {run}."
+  finish-set: "<green>Garis akhir {run} diatur di sini. Lintasan siap."
+  finish-first: "<red>Buat {run} di dunia ini dulu: /winter sled create {run}"
+  limit: "<red>Sudah ada 64 lintasan seluncur."
+  deleted: "<green>Lintasan seluncur {run} dihapus."
+  bad-name: "<red>Gunakan 1-24 huruf, angka, - atau _."
+  no-permission: "<red>Hanya admin yang bisa mengubah lintasan seluncur."
+  players-only: "<red>Berdirilah di tempat titik itu seharusnya – hanya pemain."
+  unavailable: "<red>Lintasan seluncur tidak tersedia saat ini."
+  usage: "<gray>/winter sled [list|top RUN|create RUN|finish RUN|delete RUN]"
+panel-unavailable: 'Tindakan ini tidak tersedia lagi. Buka menu lagi.'
+panel-days: 'Pintu {first}–{last}'
+panel-door-locked: 'Terkunci'
+panel-door-ready: 'Siap dibuka'
+panel-door-opened: 'Dibuka'
+panel-door-missed: 'Terlewat'
+panel-season: 'Musim'
+panel-phase: "Fase"
+panel-mode: 'Mode data'
+panel-strength: 'Kekuatan salju: {value}%'
+panel-phase-off: 'Di luar musim dingin'
+panel-phase-frost: 'Embun beku pertama'
+panel-phase-winter: 'Musim dingin'
+panel-phase-thaw: 'Pencairan'
+panel-mode-faulted: 'Kesalahan penyimpanan'
+panel-mode-thaw: 'Pencairan paksa'
+panel-mode-calendar: 'Kalender asli'
+panel-mode-manual: 'Tanggal manual'
+build-on: "<aqua>🧱 Membangun tanpa salju aktif: salju plugin dalam radius {radius} blok dari tempat ini kini dibersihkan dan tetap hilang selama aktif. /winter build atau menu Winter mematikannya."
+build-off: "<gray>Membangun tanpa salju nonaktif: tempat ini tetap bebas salju {minutes} menit lagi, lalu salju kembali perlahan."
+build-active: '<dark_aqua>🧱 Mode bangun aktif (/winter build)'
+build-disabled: '<yellow>Mode bangun dimatikan di config.yml.'
+spot-added: '<green>Titik musim {name} ditambahkan: salju turun dalam radius {radius} blok dari sini.'
+spot-removed: '<gray>Titik musim {name} dihapus.'
+spot-missing: '<red>Tidak ada titik musim bernama {name}.'
+spot-none: '<gray>Tidak ada titik musim: salju turun di mana-mana di dunia musim dingin. /winter spot add NAME RADIUS'
+spot-list: '<aqua>Titik musim: <white>{spots}'
+status-spots: '<gray>Titik musim: salju hanya turun di dalam {count} titik. /winter spot list menampilkannya.'
+status-tracking-limit: '<red>Musim dingin berhenti menaruh salju: batas pelacakan {limit} tercapai; naikkan performance.max-tracked-blocks</red>'
+status-terrain: '<gray>Medan: {settled} dari {loaded} chunk termuat sudah stabil{left}</gray>'
+status-terrain-left: ', sekitar {seconds} d lagi'
+status-terrain-work: '<gray>Kerja: {visits} kunjungan/d, {changes} perubahan/d, {millis} md per tick (per perubahan {apply} µs untuk menerapkan, {write} µs untuk mencatat)</gray>'
+status-old-journal: '<gray>{count} posisi dari jurnal lama (blocks.jsonl) pindah ke chunk-nya saat chunk itu dimuat.'
+snowfall-on: '<aqua>❄ Salju turun aktif di sekitarmu. /winter snowfall mematikannya.'
+snowfall-off: '<gray>Salju turun mati untukmu. /winter snowfall menyalakannya lagi.'
+snowfall-disabled: '<yellow>Salju turun dimatikan di server ini (snowfall.enabled di config.yml).'
+status-snowfall-on: '<gray>Salju turun: aktif ({amount} serpihan per detik, radius {radius})'
+status-snowfall-off: '<gray>Salju turun: nonaktif'
+status-wind-blown-on: '<gray>Salju tertiup angin: aktif (angin dari {from}°, {angle}° dari vertikal; {rays} sinar dilacak, {reads} pembacaan blok)'
+status-wind-blown-off: '<gray>Salju tertiup angin: nonaktif'
+status-snow-cover: '<gray>Tutupan salju: {mode} (kedalaman bioma, tanjakan, dan anak tangga membulat dengan smooth; classic = tampilan hingga 1.26.0)'
+admin-snowfall: '<yellow>Salju turun</yellow>'
+admin-snowfall-label: 'Jumlah salju turun (0 = mati)'
+admin-snowfall-text: 'Serpihan per detik yang turun di sekitar setiap pemain, apa pun cuacanya. 0 mematikan efek. Ini terpisah dari kecepatan salju, yang hanya mengubah seberapa cepat salju menumpuk di tanah.'
+admin-snowfall-set: '<green>Salju turun diatur ke {value} serpihan per detik.</green>'
+admin-snowfall-unset: '<green>Salju turun dimatikan.</green>'
+spot-invalid: '<red>Gunakan 1–32 huruf kecil, angka, garis bawah, atau tanda hubung untuk nama.'
+feature-off: "<yellow>Fitur ini dimatikan di server ini."
+feature-needs: "<yellow>Ini membutuhkan “{name}” ({switch}), yang dimatikan di server ini."
+features:
+  hub-mode: "Jalankan lobi ringan dengan salju, hari raya, dan kalender Adven. Perlu dimulai ulang."
+  snow: "Salju dan es plugin. Mati: tidak ada yang terbentuk baru, yang ada tetap sampai /winter thaw."
+  snow-spring-thaw: "Pencairan musim semi dari calendar.thaw. Mati: salju tetap sampai /winter thaw atau musim dingin berikutnya."
+  snow-drifts: "Timbunan salju dengan kedalaman berbeda. Mati: kedalaman rata."
+  snow-soft-edges: "Tepi salju lembut di wilayah terlindungi dan bioma yang dikecualikan."
+  snow-wind-blown: "Salju juga menetap di bawah tepi atap dan kanopi yang terbuka ke angin. Tidak pernah di dalam ruangan tertutup."
+  season-spots: "Titik musim: salju hanya di dalam lingkaran yang diatur dengan /winter spot."
+  holidays: "Hari raya: hadiah, hitung mundur Tahun Baru, dan kembang api."
+  holidays-countdown: "Hitung mundur Tahun Baru di action bar."
+  cold-hot-meals: "Semur dan sup menghilangkan dingin."
+  cold-warm-hands: "Lentera di tangan menahan dingin."
+  snowball-fight-duels: "Duel bola salju (/winter duel dan menu pemain)."
+  snowball-fight-hit-chill: "Kena bola salju membuat target lebih dingin."
+  sledding-runs: "Lintasan seluncur berwaktu dengan waktu terbaik (/winter sled)."
+  admin-menu: "Menu admin musim dingin (/winter admin)."
+  date-tools: "Alat tanggal: /winter preview, setdate dan resume."
+  world-events: "Acara musim dingin dan status di katalog acara Core."
+  tutorial: "Tutorial musim dingin di menu Core. Terapkan dengan /winter reload."
+  rankings: "Peringkat winter:snowball-hits dan winter:snowball-wins untuk papan dan placeholder (butuh Vystorm Core 0.67.0)."
+  frost: "Es pesisir: air membeku dari tepi pantai."
+  weather: "Cuaca musim dingin dan langit bersalju."
+  spawns: "Bobot mob musiman untuk SpawnDirector."
+  cold: "Dingin: lapisan beku dan jalan lebih lambat, kehangatan dari api."
+  cold-reserve: "Kehangatan tersimpan untuk perjalanan setelah dari api."
+  advent-calendar: "Kalender Adven dengan 24 pintu."
+  snowball-fight: "Kena bola salju dan papan peringkat musiman."
+  community-missions: "Misi komunitas dengan hadiah bersama."
+  lamps: "Lampu Natal di blok kaca."
+  seasons: "Musim sepanjang tahun: tanaman berubah di musim semi, panas, dan gugur."
+  storms: "Badai salju dan blizzard dengan peringatan."
+  sledding: "Perahu lebih cepat di atas salju."
+  build-mode: "Membangun tanpa salju: pemain membersihkan salju plugin di sekitarnya (/winter build atau menu Winter)."
+  build-mode-halo: "Lingkaran bebas salju di sekitar blok yang ditaruh atau dihancurkan pemain dekat permukaan."
+  build-mode-under-blocks: "Blok yang ditaruh di atas salju plugin menyimpan salju itu di bawahnya selama pencairan, sehingga tidak melayang."
+  snowfall: "Partikel salju turun di sekitar pemain."
+  snow-cover-leaves: "Salju di daun pohon."
+  snow-cover-small-plants: "Salju menutupi tanaman kecil; kembali saat pencairan."
+  snow-remove-tall-plants: "Tanaman tinggi menghilang di musim dingin dan kembali saat pencairan."
+  snow-ramps: "Tanjakan salju menuju anak tangga satu blok."
+  snow-cover-stairs-and-slabs: "Salju di tangga dan slab bawah."
+  protection-protect-core-regions: "Tidak ada salju di wilayah Core kecuali wilayah menyetel flag winter."
+  weather-packet-snow: "Tampilan bioma bersalju di klien."
+  weather-warm-biome-particles: "Partikel salju di bioma hangat sebagai cadangan."
+  holidays-advent: "Satu hadiah di setiap minggu Adven."
+  holidays-christmas: "Hadiah Natal."
+  holidays-new-year: "Hadiah Tahun Baru dan hitung mundur."
+  holidays-fireworks: "Partikel kembang api saat Tahun Baru."
+  cold-damage: "Pemain yang membeku penuh menerima kerusakan beku."
+  cold-breath: "Napas terlihat saat dingin."
+  cold-warnings: "Petunjuk action bar tentang dingin dan kehangatan."
+  advent-calendar-catch-up: "Pintu yang terlewat bisa dibuka nanti di bulan Desember."
+  advent-calendar-join-reminder: "Petunjuk obrolan saat bergabung jika ada pintu menunggu."
+  storms-darkness: "Blizzard menggelapkan pandangan di luar."
+  blizzard-zones: "Zona blizzard permanen: selalu musim dingin penuh dengan blizzard berkekuatan sendiri (/winter blizzard)."
+  event-chat: "Acara (badai, misi komunitas, Tahun Baru) juga sebagai baris obrolan; jika tidak, tampil di dunia dan action bar."
+  frost-brittle-ice: "Minecraft 26.4: kolam membeku menjadi es rapuh dulu dan mengeras kemudian; pencairan berjalan dengan cara yang sama."
+  snow-icicles: "Minecraft 26.4: es kerucut di bawah tepi atap dengan salju tertiup angin; menetes dan meleleh saat pencairan."
+  cold-freezing-effect: "Minecraft 26.4: pemain yang membeku penuh mendapat efek Freezing vanilla (butuh kerusakan beku)."
+  frostbites: "Minecraft 26.4: zombie di luar saat musim dingin dalam atau di zona blizzard berubah menjadi frostbite."
+  aurora: "Aurora di beberapa malam musim dingin yang cerah (hanya partikel)."
+  crops: "Tanaman ladang di langit terbuka tumbuh lebih lambat di musim dingin; rumah kaca seperti biasa."
+  advent-calendar-deep-freeze: "Minecraft 26.4: bata salju, bata es padat, kristal es, dan kaset Flurry di balik beberapa pintu."
+switch-names:
+  hub-mode: "Mode hub"
+  snow: "Salju dan es"
+  snow-spring-thaw: "Pencairan musim semi"
+  snow-drifts: "Timbunan salju"
+  snow-soft-edges: "Tepi salju lembut"
+  snow-wind-blown: "Salju tertiup angin"
+  season-spots: "Titik musim"
+  holidays: "Hari raya"
+  holidays-countdown: "Hitung mundur Tahun Baru"
+  cold-hot-meals: "Makanan panas"
+  cold-warm-hands: "Tangan hangat"
+  snowball-fight-duels: "Duel bola salju"
+  snowball-fight-hit-chill: "Dingin saat kena bola salju"
+  sledding-runs: "Lintasan seluncur berwaktu"
+  admin-menu: "Menu admin"
+  date-tools: "Alat tanggal"
+  world-events: "Acara dunia"
+  tutorial: "Tutorial"
+  rankings: "Peringkat"
+  frost: "Es pesisir"
+  weather: "Cuaca musim dingin"
+  spawns: "Spawn mob musiman"
+  cold: "Dingin"
+  cold-reserve: "Kehangatan tersimpan"
+  advent-calendar: "Kalender Adven"
+  snowball-fight: "Perang bola salju"
+  community-missions: "Misi komunitas"
+  lamps: "Lampu Natal"
+  seasons: "Musim sepanjang tahun"
+  storms: "Badai salju"
+  sledding: "Seluncur"
+  build-mode: "Mode bangun"
+  build-mode-halo: "Lingkaran bebas salju"
+  build-mode-under-blocks: "Salju di bawah blok"
+  snowfall: "Salju turun"
+  snow-cover-leaves: "Salju di daun"
+  snow-cover-small-plants: "Salju di tanaman kecil"
+  snow-remove-tall-plants: "Tanaman tinggi tersembunyi di musim dingin"
+  snow-ramps: "Tanjakan salju"
+  snow-cover-stairs-and-slabs: "Salju di tangga dan slab"
+  protection-protect-core-regions: "Tidak ada salju di wilayah Core"
+  weather-packet-snow: "Tampilan bioma bersalju"
+  weather-warm-biome-particles: "Partikel salju di bioma hangat"
+  holidays-advent: "Hadiah Adven"
+  holidays-christmas: "Hadiah Natal"
+  holidays-new-year: "Hadiah Tahun Baru"
+  holidays-fireworks: "Kembang api Tahun Baru"
+  cold-damage: "Kerusakan beku"
+  cold-breath: "Napas terlihat"
+  cold-warnings: "Petunjuk dingin"
+  advent-calendar-catch-up: "Kejar pintu yang terlewat"
+  advent-calendar-join-reminder: "Petunjuk obrolan saat bergabung (pintu Adven menunggu)"
+  storms-darkness: "Blizzard lebih gelap"
+  blizzard-zones: "Zona blizzard"
+  event-chat: "Baris obrolan acara"
+  frost-brittle-ice: "Es rapuh"
+  snow-icicles: "Es kerucut"
+  cold-freezing-effect: "Efek Freezing"
+  frostbites: "Frostbite"
+  aurora: "Aurora"
+  crops: "Tanaman musim dingin"
+  advent-calendar-deep-freeze: "Hadiah Deep Freeze"
+placeholder:
+  phase: "Fase musim: OFF, FROST, WINTER atau THAW"
+  strength: "Kekuatan salju dalam persen, 0 sampai 100"
+  holiday: "Hari raya hari ini: NONE, ADVENT, CHRISTMAS atau NEW_YEAR; kosong jika hari raya mati"
+  season_year: "Tahun saat musim saat ini dimulai"
+  date: "Tanggal musim dingin (tahun-bulan-hari); tanggal uji jika diatur"
+  days_to_next_milestone: "Hari menuju puncak, pencairan, atau akhir berikutnya; kosong jika tidak ada"
+  active: "true atau false: musim dingin aktif di dunia pemain"
+  cold: "Dingin pemain dalam persen; kosong jika dingin mati"
+  warmth_seconds: "Detik kehangatan tersimpan; kosong jika dingin atau cadangan kehangatan mati"
+  cold_protection: "Perlindungan dingin dari kulit dan penghangat tangan dalam persen"
+  snowball_hits: "Kena bola salju musim ini; kosong jika perang bola salju mati"
+  snowball_wins: "Kemenangan duel musim ini"
+  snowball_rank: "Posisi di papan peringkat bola salju, 0 tanpa kena"
+  calendar_opened: "Pintu Adven yang dibuka tahun ini; kosong jika kalender mati"
+  calendar_waiting: "Pintu Adven yang menunggu hari ini"
+rankings:
+  snowball-hits:
+    label: "Bola salju yang kena"
+    description: "Bola salju yang kena di musim dingin ini"
+  snowball-wins:
+    label: "Kemenangan duel bola salju"
+    description: "Duel bola salju yang dimenangkan di musim dingin ini"
+player-panel-title: "Musim dingin"
+player-panel-subtitle: "Musim dinginmu: kehangatan, salju turun, misi, dan duel bola salju"
+player-panel-date: "Tanggal"
+player-panel-status: "{phase} · {value}%"
+player-panel-status-lore: "Tanggal: {date}"
+player-panel-snowfall: "Salju turun"
+player-panel-snowfall-text: "Serpihan salju yang turun di sekitarmu (hanya untukmu)"
+player-panel-snowfall-on: "Salju turun: aktif"
+player-panel-snowfall-off: "Salju turun: nonaktif"
+player-panel-missions: "Misi"
+player-panel-claim: "Klaim ({pending})"
+player-panel-claim-text: "Ambil hadiah dan hadiah misimu"
+player-panel-duel: "Duel salju"
+player-panel-duel-text: "Tantang pemain untuk duel bola salju"
+player-panel-duel-name: "Nama pemain"
+player-panel-duel-not-here: "Saat ini tidak dalam perang bola salju"
+build-limit: "<yellow>Semua {max} area bebas salju di server sedang dipakai. Coba lagi nanti."
+build-cooldown: "<yellow>Tunggu {seconds} d sebelum memindahkan area bebas saljumu lagi."
+build-protected: "<yellow>Kamu tidak boleh membangun di sini, jadi saljunya tetap."
+build-started: "🧱 Membersihkan salju dalam radius {radius} blok…"
+build-cleared: "🧱 Bebas salju: {blocks} blok dibersihkan dalam {seconds} d"
+build-ended: "❄ Area bebas saljumu berakhir: salju kembali perlahan."
+player-panel-build: "Bebas salju"
+player-panel-build-on-text: "Aktif: tidak ada salju plugin dalam radius {radius} blok dari tempat kamu menyalakannya"
+player-panel-build-after-text: "Mati: bebas salju {minutes} mnt lagi, lalu salju kembali"
+player-panel-build-off-text: "Membersihkan salju dalam radius {radius} blok di sekitarmu agar bisa membangun"
+player-panel-build-on: "Membangun tanpa salju: aktif, radius {radius}"
+player-panel-build-off: "Membangun tanpa salju: nonaktif"
+status-build: "<gray>Membangun tanpa salju: {areas} area (batas {max}), {halos} lingkaran di sekitar blok baru, {cleared} posisi dibersihkan"
+admin-build: "Membangun"
+admin-build-text: "Membangun tanpa salju: {areas} dari {max} area dipakai, {halos} lingkaran di sekitar blok baru."
+admin-build-permanent: "Untuk tempat yang bebas salju selamanya, gunakan titik musim (/winter spot) atau wilayah dengan flag winter false (Vystorm Protect atau wilayah Core)."
+
+area-flag:
+  cold: "Dingin musim dingin"
+  cold-desc: "Pemain tidak bisa membeku karena dingin musim dingin di sini."
+  storms: "Badai musim dingin"
+  storms-desc: "Badai musim dingin tidak punya efek lokal di sini."
+  sledding: "Seluncur"
+  sledding-desc: "Dorongan perahu dan lintasan seluncur berwaktu dinonaktifkan di sini."
+  snowball-fight: "Perang bola salju"
+  snowball-fight-desc: "Kena bola salju dan tantangan duel dinonaktifkan di sini."
+  build-halo: "Lingkaran bangun bebas salju"
+  build-halo-desc: "Pengeditan permukaan tidak bisa membuat atau menyegarkan lingkaran bebas salju di sini."
+  lamps: "Lampu musim dingin"
+  lamps-desc: "Lampu musim dingin mempertahankan warna kaca aslinya di sini."
+admin-confirm: "Konfirmasi perubahan"
+admin-thaw-confirm: "Semua salju dan es musim dingin mencair di {worlds}. Gunakan /winter resume untuk kembali ke kalender."
+snowball-target-permission: "{player} membutuhkan winter.snowball untuk berduel."
+snowball-target-mode: "{player} harus dalam mode Survival atau Adventure."
+snowball-paused: "Perang bola salju dijeda."
+spot-confirm-remove: "Hapus {spot} di {old}?"
+spot-confirm-replace: "Pindahkan {spot} dari {old} ke {new}?"
+sled-confirm-delete: "Hapus {run} dan {count} waktu tersimpannya?"
+sled-confirm-reset: "Ubah {run} dan hapus {count} waktu tersimpannya?"
+menu-season-spots: "Titik musim"
+menu-sled-runs: "Lintasan seluncur"
+menu-spot-row: "{spot} · {location} · Hapus"
+menu-run-row: "Lintasan {run}"
+menu-previous: "Halaman sebelumnya"
+menu-next: "Halaman berikutnya"
+menu-add-spot: "Tambah titik di sini"
+menu-set-start: "Atur awal di sini"
+menu-set-finish: "Atur akhir di sini"
+menu-name: "Nama"
+menu-radius: "Radius"
+menu-warmth: "Kehangatan"
+menu-storm: "Prakiraan badai"
+menu-scores: "Skor musim"
+menu-surrender: "Menyerah duel"
+menu-surrender-confirm: "Menyerah dalam duel ini? Lawanmu mendapat kemenangan."
+menu-hub: "Kembali ke Hub"
+menu-close: "Tutup"
+menu-activities: "Aktivitas"
+player-panel-status-tab: "Ringkasan"
+admin-tab-snow: "Salju"
+player-panel-cold: "Dingin"
+player-panel-protection: "Armor"
+
+duel-expired: "Undangan itu sudah kedaluwarsa."
+
+duel-cancelled: "Duel dibatalkan. Tidak ada hasil yang dicatat."
+
+duel-space: "Kosongkan {slots} slot inventaris untuk bola salju duel."
+
+duel-decline: "Tolak"
+
+duel-mute: "Bisukan undangan"
+
+duel-muted: "Undangan dibisukan. Gunakan /winter snowball invites untuk mengaktifkannya."
+
+duel-unmuted: "Undangan diaktifkan."
+
+duel-unavailable: "Pemain ini tidak tersedia untuk undangan."
+
+recovery-complete: "Kamu hangat lagi."
+
+seasonal-harvest: "Tutupan musiman tidak memberi drop. Salju dan es alami tetap bisa dipanen seperti biasa."
+
+holiday-credit: "Hadiah hari raya menunggu di kantongmu. Gunakan /winter claim."
+
+calendar-dismiss: "Bisukan sampai Adven berikutnya"
+
+calendar-all: "Buka semua pintu yang siap"
+
+calendar-batch: "{count} pintu dibuka. Sisa hadiah ada di kantongmu."
+
+spot-first: "Salju di luar titik ini akan mencair di seluruh {world}."
+
+spot-last: "Salju akan menyebar lagi di seluruh {world}."
+
+state-none: "Tidak ada"
+
+state-advent: "Adven"
+
+state-christmas: "Natal"
+
+state-new_year: "Tahun Baru"
+
+goal-warm_supper: "Makan malam hangat"
+
+goal-advent_together: "Adven bersama"
+
+goal-snowball_festival: "Festival bola salju"
+
+lamp-first: "Sudut pertama disimpan. Bidik sudut seberangnya dan ulangi perintah."
+
+lamp-bounds: "Pilih hingga 256 blok di chunk termuat dalam satu dunia."
+
+lamp-changed: "{count} pendaftaran lampu diubah."
+
+weather-pause: "Cuaca musiman dijeda di {world} selama {minutes} menit."
+
+weather-resumed: "Kendali cuaca musiman dilanjutkan di {world}."
+
+storm-effects-full: "Visual badai penuh diaktifkan."
+
+storm-effects-reduced: "Visual badai berkurang diaktifkan."
+
+damaged-list: "Catatan chunk rusak: {chunks}"
+
+
+status-hub-mode: "Mode hub: aktif - hanya salju, hari raya, dan kalender Adven"
+status-hub-mode-keep: "Mode hub: aktif - salju, hari raya, dan kalender Adven, ditambah {features}"
+hub-snowfall-required: "Mode hub mengaktifkan salju turun. Pemain bisa menyembunyikan serpihannya dengan /winter snowfall."
+
+# 1.32.0: pengaturan musim per dunia dan titik, zona blizzard permanen
+season-here: "<aqua>Musim di sini: <white>{season}</white>, kekuatan musim dingin {strength}%, kedalaman salju {snow}% <gray>({source})"
+season-source-global: "pengaturan global"
+season-source-world: "dunia {name}"
+season-source-spot: "titik {name}"
+season-source-blizzard: "zona blizzard {name}"
+season-set: "<green>{target}: {key} = {value}"
+season-unset: "<gray>{target}: {key} diwarisi lagi ({value})."
+season-bad-key: "<red>Pengaturan {key} tidak dikenal. Gunakan salah satu: {keys}"
+season-bad-value: "<red>{value} tidak cocok untuk {key}."
+season-no-world: "<red>Tidak ada dunia termuat bernama {name}."
+season-target-world: "Dunia {name}"
+season-target-spot: "Titik {name}"
+season-key-active: "Musim aktif"
+season-key-season: "Musim"
+season-key-mode: "Siklus"
+season-key-length-days: "Hari per musim"
+season-key-offset-days: "Pergeseran kalender dalam hari"
+season-key-plants: "Tanaman sepanjang tahun"
+season-key-snow: "Salju dan es"
+season-key-snow-strength: "Kedalaman salju"
+season-key-cold: "Dingin"
+season-key-cold-strength: "Kekuatan dingin"
+season-value-true: "aktif"
+season-value-false: "mati"
+season-value-cycle: "menurut kalender"
+season-value-spring: "selalu musim semi"
+season-value-summer: "selalu musim panas"
+season-value-autumn: "selalu musim gugur"
+season-value-winter: "selalu musim dingin"
+season-value-real: "tahun asli"
+season-value-monthly: "satu musim per bulan"
+season-value-weekly: "satu musim per minggu"
+menu-world-seasons: "Musim dunia"
+menu-world-row: "{world} · {season} · {strength}% musim dingin"
+menu-world-row-lore: "<gray>Klik: pengaturan musim {world}"
+menu-season-title: "Musim: {target}"
+menu-rule-row: "{name}: {value}"
+menu-rule-own: "{value} (diatur di sini)"
+menu-rule-inherited: "{value} (diwarisi)"
+menu-rule-lore: "<gray>Kiri: berikutnya · Kanan: kembali · Shift: warisi"
+menu-zone-lore: "<gray>Kiri: lebih · Kanan: kurang · Shift: mati"
+menu-season-now: "Sekarang di sini: {season}, {strength}% musim dingin, {snow}% salju"
+menu-spot-row-edit: "{spot} · {location}"
+menu-spot-remove: "Hapus titik"
+admin-places: "Tempat"
+admin-places-text: "Pengaturan musim per dunia dan per titik, serta zona blizzard permanen."
+blizzard-added: "<green>Zona blizzard {name} diatur di sini: radius {radius}."
+blizzard-removed: "<gray>Zona blizzard {name} dihapus."
+blizzard-missing: "<red>Tidak ada zona blizzard bernama {name}."
+blizzard-none: "<gray>Belum ada zona blizzard. /winter blizzard add NAME RADIUS"
+blizzard-list: "<aqua>Zona blizzard: <white>{zones}"
+blizzard-set: "<green>{name}: {key} = {value}"
+blizzard-preset: "<green>{name}: {preset}."
+blizzard-bad-key: "<red>Pengaturan {key} tidak dikenal. Gunakan salah satu: {keys}"
+blizzard-bad-value: "<red>{value} tidak cocok untuk {key}."
+blizzard-confirm-remove: "Hapus zona blizzard {zone}?"
+blizzard-key-density: "Kepadatan salju"
+blizzard-key-wind: "Angin"
+blizzard-key-fog: "Pandangan buruk"
+blizzard-key-damage: "Kerusakan beku"
+blizzard-key-buildup: "Penumpukan salju"
+blizzard-key-sound: "Suara angin"
+menu-blizzard-zones: "Zona blizzard"
+menu-blizzard-row: "{zone} · {location}"
+menu-blizzard-title: "Zona blizzard {zone}"
+menu-add-blizzard: "Tambah zona di sini"
+menu-blizzard-remove: "Hapus zona"
+menu-preset-light: "Blizzard ringan"
+menu-preset-strong: "Blizzard kuat"
+menu-preset-extreme: "Blizzard ekstrem"

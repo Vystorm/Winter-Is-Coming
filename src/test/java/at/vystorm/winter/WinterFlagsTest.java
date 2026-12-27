@@ -46,7 +46,7 @@ class WinterFlagsTest {
             expected.add(key.id);
             expected.add(key.id + "-desc");
         }
-        for (String locale : List.of("de", "en", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String locale : List.of("de", "en", "fr", "es", "it", "pt_br", "ru", "zh_cn", "nl", "pl", "id", "ja", "ko", "tr", "vi", "el")) {
             try (var reader = new InputStreamReader(getClass().getResourceAsStream("/lang/" + locale + ".yml"), StandardCharsets.UTF_8)) {
                 var section = YamlConfiguration.loadConfiguration(reader).getConfigurationSection("area-flag");
                 assertNotNull(section, locale);

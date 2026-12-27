@@ -1,0 +1,840 @@
+status: '<aqua>Zima</aqua> {date} | {phase} {strength}% | {holiday} | {mode} | Śledzone pozycje: {blocks}'
+preview: '<aqua>Podgląd</aqua> {date}: {phase} {strength}% | {holiday}'
+denied: '<red>Potrzebujesz uprawnienia winter.admin.</red>'
+player-only: '<red>Ta komenda wymaga gracza z uprawnieniem winter.claim.</red>'
+faulted: '<red>Zima jest wstrzymana po awarii zapisu. Sprawdź log serwera przed restartem.</red>'
+invalid: '<red>Nieprawidłowe ustawienie: {reason}</red>'
+changed: '<green>Zaktualizowano tryb zimy. Załadowane obszary dostosują się stopniowo.</green>'
+reloaded: '<green>Przeładowano konfigurację zimy.</green>'
+countdown: '<gold>Nowy Rok za {seconds} sekund!</gold>'
+new-year: '<gold>Szczęśliwego Nowego Roku! Twój noworoczny prezent odbierzesz przez /winter claim.</gold>'
+no-gift: '<yellow>Nie ma tu żadnego świątecznego prezentu. Prezenty działają tylko według prawdziwego kalendarza.</yellow>'
+full: '<yellow>Zwolnij jedno miejsce w ekwipunku przed odebraniem.</yellow>'
+claimed: '<yellow>Ten prezent został już odebrany lub zarezerwowany. Skontaktuj się z administratorem, jeśli dostawa została przerwana.</yellow>'
+gift: '<green>Twój sezonowy prezent dotarł. Wesołych świąt!</green>'
+claims: 'Prezenty czekające w twojej sakiewce nagród Core: {pending}.'
+claims-console: 'Zapisy nagród: plugins/WinterIsComing/rewards/winter/. Przerwane dostawy sprawdzisz przez Core.'
+gift-busy: '<yellow>Odbierz po opuszczeniu tymczasowego świata lub ekwipunku, będąc żywym i online.</yellow>'
+gift-recovery: '<red>Core zachował przerwaną dostawę prezentu. Poproś administratora o sprawdzenie; nie usuwaj księgi nagród.</red>'
+invalid-date: '<red>{input} nie jest prawidłową datą. Użyj YYYY-MM-DD, na przykład 2026-12-24.</red>'
+next-season: '<gray>Następna zima zaczyna się {date} (za {days} dni).</gray>'
+milestone-peak: '<gray>Zima osiąga szczyt {date} (za {days} dni).</gray>'
+milestone-thaw: '<gray>Odwilż zaczyna się {date} (za {days} dni).</gray>'
+milestone-end: '<gray>Zima kończy się {date} (za {days} dni).</gray>'
+cold-warning: '<aqua>Robi ci się zimno! Ogrzej się przy ognisku, wejdź do środka, noś skórę lub trzymaj latarnię.</aqua>'
+cold-warming: '<gold>Ogień cię ogrzewa.</gold>'
+cold-status: '<aqua>Twoje zimno: {percent}%</aqua>'
+cold-food: '<gold>Gorący posiłek cię ogrzewa.</gold>'
+calendar-menu: 'Kalendarz adwentowy'
+calendar-menu-desc: 'Mały prezent za każdymi drzwiczkami od 1 do 24 grudnia'
+calendar-title: 'Kalendarz adwentowy {year}'
+calendar-disabled: '<yellow>Kalendarz adwentowy jest wyłączony na tym serwerze.</yellow>'
+calendar-denied: '<red>Potrzebujesz uprawnienia winter.calendar.</red>'
+calendar-world: '<yellow>Drzwiczki można otworzyć tylko w zimowym świecie.</yellow>'
+calendar-door-locked: '<gray>Drzwiczki {day}</gray>'
+calendar-door-locked-click: '<yellow>Drzwiczki {day} są jeszcze zamknięte. Otworzą się {date}.</yellow>'
+admin-speed: '<yellow>Szybkość śniegu</yellow>'
+admin-speed-lore: '<gray>Zmian na sekundę: {value}. Kliknij, aby dostosować</gray>'
+admin-speed-label: 'Zmian na sekundę'
+admin-speed-text: 'Ile zmian śniegu i lodu na sekundę. Więcej to szybciej; bardzo wysokie wartości zużywają więcej czasu serwera.'
+admin-speed-apply: 'Zastosuj'
+admin-speed-set: '<green>Ustawiono szybkość śniegu na {value} zmian na sekundę.</green>'
+admin-back: 'Wstecz'
+admin-next: '<yellow>Następna pora roku</yellow>'
+admin-next-lore: '<gray>Przeskocz do pierwszego dnia kolejnej pory roku</gray>'
+season-now: '<green>Jest teraz {season}.</green>'
+season-name-spring: 'wiosna'
+season-name-summer: 'lato'
+season-name-autumn: 'jesień'
+season-name-winter: 'zima'
+admin-title: 'Administracja zimą'
+admin-status: '<aqua>Dzisiaj: {date}</aqua>'
+admin-status-lore: '<gray>{phase}, siła śniegu {strength}%, tryb {mode}</gray>'
+admin-auto: "<yellow>Prawdziwy kalendarz</yellow>"
+admin-auto-lore: '<gray>Powrót do prawdziwej daty</gray>'
+admin-winter: '<yellow>Zima teraz</yellow>'
+admin-winter-lore: '<gray>Przeskocz na szczyt zimy; pozwala też przetestować kalendarz adwentowy</gray>'
+admin-date: '<yellow>Wybierz datę</yellow>'
+admin-date-lore: '<gray>Uruchom zimę tak, jakby był ten dzień</gray>'
+admin-thaw: '<yellow>Roztop wszystko</yellow>'
+admin-thaw-lore: '<gray>Cały zimowy śnieg i lód się topi</gray>'
+admin-settings: '<yellow>Wszystkie ustawienia</yellow>'
+admin-settings-lore: '<gray>Wysokość śniegu, zimno, kalendarz i więcej</gray>'
+admin-lamp: "<yellow>Oznacz lampę</yellow>"
+admin-lamp-lore: '<gray>Oznacza lub usuwa blok szkła, na który patrzysz</gray>'
+admin-date-question: 'Data jako YYYY-MM-DD'
+lamp-disabled: '<yellow>Świąteczne lampki są wyłączone w config.yml.</yellow>'
+lamp-not-glass: '<yellow>Najpierw spójrz na blok szkła.</yellow>'
+lamp-full: '<yellow>Osiągnięto limit: maksymalnie {max} lamp.</yellow>'
+lamp-added: '<green>Dodano lampę (razem {count}). Zmienia kolor, gdy jest zima.</green>'
+lamp-removed: '<gray>Usunięto lampę (zostało {count}).</gray>'
+calendar-test-note: '<gold>Tryb testowy: kalendarz używa daty {date}. Drzwiczki nic nie dają i nie liczą się.</gold>'
+calendar-test-opened: '<gold>Test: drzwiczki {day} dałyby {amount}x {item}.</gold>'
+thaw-hint: '<gray>Śnieg topnieje, dopóki nie przywrócisz zimy przez <white>/winter resume</white> lub <white>/winter setdate YYYY-MM-DD</white>.</gray>'
+resume-off-season: '<yellow>Wróciłeś do prawdziwej daty, która jest poza zimą, więc nie ma śniegu. Zima zaczyna się {date} (za {days} dni). Aby przetestować teraz: <white>/winter setdate YYYY-12-24</white>.</yellow>'
+calendar-door-locked-lore: '<dark_gray>Otworzy się {date}</dark_gray>'
+calendar-door-ready: '<gold><bold>Drzwiczki {day}</bold></gold>'
+calendar-door-ready-lore: '<yellow>Kliknij, aby otworzyć!</yellow>'
+calendar-door-opened: '<green>Drzwiczki {day}</green>'
+calendar-door-opened-lore: '<gray>Otwarto: {amount}x {item}</gray>'
+calendar-door-missed: '<dark_gray>Drzwiczki {day}</dark_gray>'
+calendar-door-missed-lore: '<dark_gray>Przegapione</dark_gray>'
+calendar-info: '<aqua>Dzisiaj: {date}</aqua>'
+calendar-info-lore: '<gray>Otwarto {opened}/{doors} drzwiczek, czeka {waiting}</gray>'
+calendar-gifts: '<gold>Prezenty do odebrania: {pending}</gold>'
+calendar-gifts-lore: '<gray>Kliknij, aby odebrać prezenty z sakiewki nagród</gray>'
+calendar-opened: '<green>Otwarto drzwiczki {day}. Czekający prezent z sakiewki nagród został dostarczony.</green>'
+calendar-kept: '<yellow>Otwarto drzwiczki {day}. Prezent czeka w sakiewce nagród: zwolnij miejsce i użyj /winter claim.</yellow>'
+calendar-reminder: '<gold>Kalendarz adwentowy: czeka na ciebie drzwiczek: {count}.</gold>'
+calendar-open-button: '<green>[Otwórz]</green>'
+calendar-open-hover: 'Otwórz kalendarz adwentowy'
+snowball-disabled: '<yellow>Bitwy na śnieżki są wyłączone na tym serwerze.</yellow>'
+snowball-denied: '<red>Potrzebujesz uprawnienia winter.snowball.</red>'
+snowball-offline: '<yellow>Ten gracz nie jest online.</yellow>'
+snowball-hit: '<aqua>Trafiony! Trafień śnieżką tej zimy: {hits}</aqua> · Następny punkt za 1s'
+snowball-stats: '<aqua>Twoja bitwa na śnieżki tej zimy: trafień {hits}, wygranych pojedynków {wins}, miejsce {rank}</aqua>'
+snowball-top-header: '<gold>Najlepsi rzucający śnieżkami zimy {season}:</gold>'
+snowball-top-line: '<gray>{rank}. <white>{name}</white> trafień {hits}, wygranych {wins}</gray>'
+snowball-top-empty: '<gray>Tej zimy nikt jeszcze nikogo nie trafił śnieżką.</gray>'
+snowball-duel-world: '<yellow>Pojedynki na śnieżki działają tylko, gdy ty i {player} jesteście w zimowym świecie.</yellow>'
+snowball-duel-self: '<yellow>Nie możesz wyzwać siebie.</yellow>'
+snowball-duel-busy: '<yellow>Jedno z was jest już w pojedynku na śnieżki.</yellow>'
+snowball-duel-pending: '<yellow>Już wyzwano gracza {player}. Poczekaj na odpowiedź.</yellow>'
+snowball-duel-sent: '<aqua>Wysłano wyzwanie na pojedynek śnieżkowy do {player}. Wygasa za {seconds} sekund.</aqua>'
+snowball-duel-invite: '<aqua>{player} wyzywa cię na pojedynek śnieżkowy (do {hits} trafień)! Opuszczenie serwera oznacza poddanie się.</aqua>'
+snowball-accept-button: '<green>[Przyjmij]</green>'
+snowball-accept-hover: 'Rozpocznij pojedynek śnieżkowy'
+snowball-accept-command: '<gray>/winter duel {player}</gray>'
+snowball-duel-start: '<gold>Pojedynek śnieżkowy z {player}! Wygrywa pierwszy do {hits} trafień, {seconds} sekund.</gold>'
+snowball-duel-score: '<aqua>Ty {you} : {them} {player}</aqua>'
+snowball-duel-point: '<aqua>Ty {you} : {them} {player}</aqua> · Następny punkt za 1s'
+snowball-duel-running: '<gray>Trwa pojedynek z {player}: {you}:{them}, zostało {seconds} sekund.</gray>'
+snowball-duel-won: '<green>Wygrałeś pojedynek śnieżkowy z {player} ({score})!</green>'
+snowball-duel-lost: '<yellow>{player} wygrał pojedynek śnieżkowy ({score}). Rewanż?</yellow>'
+snowball-duel-draw: '<yellow>Pojedynek śnieżkowy z {player} zakończył się remisem ({score}).</yellow>'
+snowball-duel-forfeit: '<yellow>Pojedynek śnieżkowy z {player} zakończył się, bo ktoś wyszedł.</yellow>'
+snowball-menu: '<aqua>Pojedynek śnieżkowy z {player}</aqua>'
+snowball-menu-accept: '<green>Przyjmij pojedynek śnieżkowy od {player}</green>'
+snowball-menu-lore: "<gray>{player}: trafień {hits}, wygranych pojedynków {wins} tej zimy</gray>\n<gray>Wygrywa pierwszy do {goal} trafień</gray>"
+
+# /winter przez Vystorm Core: opis, pomoc i uzupełnianie tabulatorem dla każdego gracza. "aliases" pod commands.winter to
+# dodatkowe komendy główne (na całym serwerze, administrator wybiera języki: config Core commands.localized-aliases); "name" i
+# "aliases" podkomendy są akceptowane w każdym języku, angielski działa zawsze.
+snowball-surrender-won: '<green>{player} poddał pojedynek śnieżkowy. Wygrywasz!</green>'
+snowball-surrender-lost: '<yellow>Poddałeś pojedynek śnieżkowy. Wygrywa {player}.</yellow>'
+snowball-no-duel: '<yellow>Nie jesteś w pojedynku śnieżkowym.</yellow>'
+commands:
+  winter:
+    description: "Zimowa pora roku: status, prezenty, kalendarz adwentowy, bitwy na śnieżki i administracja porami roku"
+    aliases: []
+    sub:
+      missions:
+        name: "missions"
+        aliases: []
+        description: "Wspólne zimowe cele i nagrody"
+      status:
+        sub:
+          damaged:
+            name: damaged
+            description: "Wypisz uszkodzone zimowe chunki"
+        name: status
+        aliases: []
+        description: "Data, faza pory roku, siła śniegu, święto i twoje zimno"
+      warmth:
+        name: warmth
+        aliases: []
+        description: "Twoje zimno, zmagazynowane ciepło i ochrona ekwipunku"
+      preview:
+        name: preview
+        aliases: []
+        description: "Pokaż fazę pory roku dla daty, niczego nie zmieniając"
+        args:
+          date: YYYY-MM-DD
+      setdate:
+        name: setdate
+        aliases: []
+        description: "Uruchom zimę tak, jakby była ta data"
+        args:
+          date: YYYY-MM-DD
+      resume:
+        name: resume
+        aliases: []
+        description: "Znów podążaj za prawdziwym kalendarzem"
+      thaw:
+        name: thaw
+        aliases: []
+        description: "Potwierdź odwilż we wszystkich zarządzanych światach"
+      admin:
+        name: admin
+        aliases: []
+        description: "Otwórz menu administracji zimą"
+      lamp:
+        sub:
+          add:
+            name: add
+            description: "Zapisano pierwszy róg. Wyceluj w przeciwległy róg i powtórz komendę."
+          remove:
+            name: remove
+            description: "Zapisano pierwszy róg. Wyceluj w przeciwległy róg i powtórz komendę."
+        name: lamp
+        aliases: []
+        description: "Zamień blok szkła, na który patrzysz, w świąteczną lampkę"
+      reload:
+        name: reload
+        aliases: []
+        description: "Przeładuj konfigurację"
+      claim:
+        name: claim
+        aliases: []
+        description: "Odbierz dzisiejszy świąteczny prezent i czekające prezenty"
+      claims:
+        name: claims
+        aliases: []
+        description: "Ile prezentów na ciebie czeka"
+      calendar:
+        name: calendar
+        aliases: []
+        description: "Otwórz kalendarz adwentowy"
+      snowball:
+        sub:
+          invites:
+            name: invites
+            description: "Przełącz zaproszenia na pojedynki"
+        name: snowball
+        aliases: []
+        description: "Twoje trafienia śnieżkami, wygrane pojedynki, miejsce i top 5"
+      storm:
+        name: storm
+        aliases: []
+        description: "Następna burza śnieżna lub zamieć w twoim świecie"
+        sub:
+          effects:
+            name: effects
+            description: "Przełącz cząsteczki burzy i ciemność"
+          pause:
+            name: pause
+            description: "Wstrzymaj sezonową kontrolę pogody"
+          snowstorm:
+            name: snowstorm
+            aliases: []
+            description: "Admin: rozpocznij teraz burzę śnieżną"
+          blizzard:
+            name: blizzard
+            aliases: []
+            description: "Admin: rozpocznij teraz zamieć"
+          stop:
+            name: stop
+            aliases: []
+            description: "Admin: zakończ burzę"
+      build:
+        name: build
+        aliases: []
+        description: 'Buduj bez śniegu wtyczki wokół siebie'
+      snowfall:
+        name: snowfall
+        aliases: []
+        description: 'Włącz lub wyłącz padający wokół ciebie śnieg'
+      spot:
+        name: spot
+        aliases: []
+        description: 'Miejsca pór roku: obszary, w których pada śnieg'
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Wypisz światy, środki i promienie miejsc"
+          add:
+            name: add
+            aliases: []
+            description: 'Dodaj tutaj miejsce pory roku'
+            args:
+              spot: 'SPOT'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: 'Usuń miejsce pory roku'
+            args:
+              spot: 'SPOT'
+      season:
+        name: season
+        aliases: []
+        description: "Ustawienia pór roku dla świata i miejsca; bez argumentów: pora roku, w której stoisz"
+        sub:
+          menu:
+            name: menu
+            aliases: []
+            description: "Otwórz ustawienia pór roku światów"
+          world:
+            name: world
+            aliases: []
+            description: "Ustaw ustawienie pory roku dla świata (VALUE inherit usuwa je)"
+            args:
+              world: 'WORLD'
+              key: 'KEY'
+              value: 'VALUE'
+          spot:
+            name: spot
+            aliases: []
+            description: "Ustaw ustawienie pory roku dla miejsca (VALUE inherit usuwa je)"
+            args:
+              spot: 'SPOT'
+              key: 'KEY'
+              value: 'VALUE'
+      blizzard:
+        name: blizzard
+        aliases: []
+        description: "Stałe strefy zamieci"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Wypisz strefy zamieci"
+          menu:
+            name: menu
+            aliases: []
+            description: "Otwórz menu stref zamieci"
+          add:
+            name: add
+            aliases: []
+            description: "Dodaj strefę zamieci tam, gdzie stoisz"
+            args:
+              zone: 'ZONE'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: "Usuń strefę zamieci"
+            args:
+              zone: 'ZONE'
+          set:
+            name: set
+            aliases: []
+            description: "Zmień jedno ustawienie siły strefy"
+            args:
+              zone: 'ZONE'
+              key: 'KEY'
+              value: 'VALUE'
+          preset:
+            name: preset
+            aliases: []
+            description: "Nadaj strefie gotową siłę: light, strong lub extreme"
+            args:
+              zone: 'ZONE'
+              preset: 'PRESET'
+      sled:
+        name: sled
+        aliases: []
+        description: "Trasy saneczkowe i najlepsze czasy"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "Przeglądaj trasy saneczkowe i najlepsze czasy"
+          top:
+            name: top
+            aliases: []
+            description: "Najlepsze czasy trasy"
+            args:
+              run: "RUN"
+          create:
+            name: create
+            aliases: []
+            description: "Ustaw tutaj start trasy"
+            args:
+              run: "RUN"
+          finish:
+            name: finish
+            aliases: []
+            description: "Ustaw tutaj metę trasy"
+            args:
+              run: "RUN"
+          delete:
+            name: delete
+            aliases: []
+            description: "Potwierdź usunięcie trasy i jej czasów"
+            args:
+              run: "RUN"
+      surrender:
+        name: surrender
+        aliases: []
+        description: "Poddaj swój pojedynek śnieżkowy; przeciwnik wygrywa"
+      duel:
+        name: duel
+        aliases: []
+        description: "Wyzwij gracza na pojedynek śnieżkowy"
+        args:
+          player: PLAYER
+warmth-ready: '<gold>Ciepło zmagazynowane! Masz {seconds} sekund ochrony przed zimowym chłodem.</gold>'
+warmth-empty: '<gray>Twoje zmagazynowane ciepło się skończyło.</gray>'
+warmth-status: '<gold>Zmagazynowane ciepło: {seconds} sekund</gold>'
+
+warmth-overview: "Zimno: {cold}% · Zmagazynowane ciepło: {seconds}s · Ochrona ekwipunku: {protection}%"
+warmth-tip: "Ogrzej się przy zapalonym źródle ciepła lub pod dachem. Skóra i ogrzewacze do rąk zmniejszają zimno otoczenia; nie chronią przed śniegiem sypkim z podstawowej gry."
+warmth-disabled: "Zimowe zimno jest wyłączone."
+
+# Darmowa wersja funkcji: misje
+missions-title: "Wspólne zimowe misje — pora roku {season}"
+missions-row: "{mission}: {objective} — {progress}/{goal}"
+missions-complete: "Wspólny cel osiągnięty: {mission}! Odbierz nagrodę przez /winter claim."
+missions-denied: "Nie możesz brać udziału w zimowych misjach."
+missions-disabled: "Wspólne misje są wyłączone."
+missions-paused: "Postęp liczy się tylko podczas prawdziwej aktywnej zimy w włączonym świecie."
+missions-claim: "Osiągnięte cele nagradzają każdego uprawnionego gracza raz na porę roku. Użyj /winter claim."
+missions-objective-snowball_hit: "Trafienia śnieżkami"
+missions-objective-hot_meal: "Zjedzone gorące posiłki"
+missions-objective-advent_door: "Otwarte drzwiczki adwentowe"
+storm:
+  warning: "<aqua>❄ Za {minutes} min nadejdzie {kind} – schowaj się pod dachem lub przy ogniu!"
+  started: "<white>❄ Zaczęła się {kind} ({minutes} min). Pozostań w schronieniu lub cieple."
+  ended: "<gray>❄ {kind} się skończyła."
+  shelter: "<white>❄ {kind}! Znajdź schronienie: dach lub ogień."
+  status-active: "<white>❄ Teraz trwa {kind}, skończy się za {minutes} min."
+  status-next: "<aqua>❄ Następna burza nadejdzie za około {minutes} min."
+  status-none: "<gray>❄ Nie planuje się tu żadnej burzy."
+  not-here: "<red>Burze zdarzają się tylko w zimowych światach, gdy burze są włączone."
+  admin-started: "<green>Rozpoczęto: {kind}."
+  admin-stopped: "<green>Burza się skończyła."
+  none-active: "<gray>Nie trwa tu żadna burza."
+  kind:
+    snowstorm: "Burza śnieżna"
+    blizzard: "Zamieć"
+sled:
+  started: "<aqua>🛷 Trasa {run} – start!"
+  finished: "<aqua>🛷 {run}: {time} (miejsce {rank})."
+  outside: "<gold>{run} · {time} · Poza pierwszą dziesiątką"
+  outside-best: "<gold>{run} · {time} · Rekord osobisty · Poza pierwszą dziesiątką"
+  finished-best: "<gold>🛷 {run}: {time} – rekord osobisty! Miejsce {rank}."
+  cancelled: "<gray>🛷 Przejazd anulowany – opuściłeś sanie."
+  timeout: "<gray>🛷 Przejazd trasy {run} trwał za długo i został anulowany."
+  none: "<gray>Nie ma jeszcze tras saneczkowych. Administratorzy: /winter sled create NAME"
+  list: "<aqua>Trasy saneczkowe: <white>{runs}</white> <gray>– /winter sled top RUN"
+  unknown: "<red>Nie ma trasy saneczkowej {run}."
+  top-empty: "<gray>Brak czasów na {run} – bądź pierwszy!"
+  top-header: "<aqua>🛷 Najlepsze czasy na {run}:"
+  top-line: "<gray>{rank}. <white>{player}</white> – {time}"
+  start-set: "<green>Ustawiono tutaj start trasy {run}. Teraz idź na metę i użyj /winter sled finish {run}."
+  finish-set: "<green>Ustawiono tutaj metę trasy {run}. Trasa jest gotowa."
+  finish-first: "<red>Najpierw utwórz {run} w tym świecie: /winter sled create {run}"
+  limit: "<red>Jest już 64 tras saneczkowych."
+  deleted: "<green>Usunięto trasę saneczkową {run}."
+  bad-name: "<red>Użyj 1-24 liter, cyfr, - lub _."
+  no-permission: "<red>Tylko administratorzy mogą zmieniać trasy saneczkowe."
+  players-only: "<red>Stań tam, gdzie ma być punkt – tylko gracze."
+  unavailable: "<red>Trasy saneczkowe są teraz niedostępne."
+  usage: "<gray>/winter sled [list|top RUN|create RUN|finish RUN|delete RUN]"
+panel-unavailable: 'Ta akcja nie jest już dostępna. Otwórz menu ponownie.'
+panel-days: 'Drzwiczki {first}–{last}'
+panel-door-locked: 'Zamknięte'
+panel-door-ready: 'Gotowe do otwarcia'
+panel-door-opened: 'Otwarte'
+panel-door-missed: 'Przegapione'
+panel-season: 'Pora roku'
+panel-phase: "Faza"
+panel-mode: 'Tryb daty'
+panel-strength: 'Siła śniegu: {value}%'
+panel-phase-off: 'Poza zimą'
+panel-phase-frost: 'Pierwszy mróz'
+panel-phase-winter: 'Zima'
+panel-phase-thaw: 'Odwilż'
+panel-mode-faulted: 'Błąd zapisu'
+panel-mode-thaw: 'Wymuszona odwilż'
+panel-mode-calendar: 'Prawdziwy kalendarz'
+panel-mode-manual: 'Data ręczna'
+build-on: "<aqua>🧱 Budowanie bez śniegu włączone: śnieg wtyczki w promieniu {radius} bloków od tego miejsca został usunięty i nie wróci, dopóki jest włączone. /winter build lub menu zimy to wyłącza."
+build-off: "<gray>Budowanie bez śniegu wyłączone: to miejsce pozostanie bez śniegu jeszcze {minutes} min, potem śnieg powoli wróci."
+build-active: '<dark_aqua>🧱 Tryb budowania jest włączony (/winter build)'
+build-disabled: '<yellow>Tryb budowania jest wyłączony w config.yml.'
+spot-added: '<green>Dodano miejsce pory roku {name}: śnieg pada w promieniu {radius} bloków stąd.'
+spot-removed: '<gray>Usunięto miejsce pory roku {name}.'
+spot-missing: '<red>Brak miejsca pory roku o nazwie {name}.'
+spot-none: '<gray>Brak miejsc pór roku: śnieg pada wszędzie w zimowych światach. /winter spot add NAME RADIUS'
+spot-list: '<aqua>Miejsca pór roku: <white>{spots}'
+status-spots: '<gray>Miejsca pór roku: śnieg pada tylko w {count} miejscach. /winter spot list je pokazuje.'
+status-tracking-limit: '<red>Zima przestała stawiać śnieg: osiągnięto limit śledzenia {limit}; zwiększ performance.max-tracked-blocks</red>'
+status-terrain: '<gray>Teren: {settled} z {loaded} załadowanych chunków ustabilizowanych{left}</gray>'
+status-terrain-left: ', jeszcze około {seconds} s'
+status-terrain-work: '<gray>Praca: {visits} odwiedzin/s, {changes} zmian/s, {millis} ms na tick (na zmianę {apply} µs na zastosowanie, {write} µs na zapis)</gray>'
+status-old-journal: '<gray>{count} pozycji ze starego dziennika (blocks.jsonl) przenosi się do ich chunków, gdy te się załadują.'
+snowfall-on: '<aqua>❄ Padający śnieg jest włączony wokół ciebie. /winter snowfall go wyłącza.'
+snowfall-off: '<gray>Padający śnieg jest dla ciebie wyłączony. /winter snowfall go przywraca.'
+snowfall-disabled: '<yellow>Padający śnieg jest wyłączony na tym serwerze (snowfall.enabled w config.yml).'
+status-snowfall-on: '<gray>Opad śniegu: włączony ({amount} płatków na sekundę, promień {radius})'
+status-snowfall-off: '<gray>Opad śniegu: wyłączony'
+status-wind-blown-on: '<gray>Śnieg nawiewany wiatrem: włączony (wiatr z {from}°, {angle}° od pionu; prześledzono {rays} promieni, {reads} odczytów bloków)'
+status-wind-blown-off: '<gray>Śnieg nawiewany wiatrem: wyłączony'
+status-snow-cover: '<gray>Pokrywa śnieżna: {mode} (głębokość z biomu, rampy i zaokrąglone stopnie przy smooth; classic = wygląd do 1.26.0)'
+admin-snowfall: '<yellow>Opad śniegu</yellow>'
+admin-snowfall-label: 'Ilość opadu śniegu (0 = wyłączony)'
+admin-snowfall-text: 'Płatki na sekundę padające wokół każdego gracza, niezależnie od pogody. 0 wyłącza efekt. To osobne od szybkości śniegu, która zmienia tylko tempo przyrostu śniegu na ziemi.'
+admin-snowfall-set: '<green>Ustawiono opad śniegu na {value} płatków na sekundę.</green>'
+admin-snowfall-unset: '<green>Wyłączono opad śniegu.</green>'
+spot-invalid: '<red>Użyj 1–32 małych liter, cyfr, podkreśleń lub myślników w nazwie.'
+feature-off: "<yellow>Ta funkcja jest wyłączona na tym serwerze."
+feature-needs: "<yellow>To wymaga funkcji „{name}” ({switch}), która jest wyłączona na tym serwerze."
+features:
+  hub-mode: "Uruchom lekkie lobby ze śniegiem, świętami i kalendarzem adwentowym. Wymaga restartu."
+  snow: "Śnieg i lód wtyczki. Wyłączone: nic nowego się nie tworzy, to co leży, zostaje do /winter thaw."
+  snow-spring-thaw: "Wiosenna odwilż od calendar.thaw. Wyłączone: śnieg zostaje do /winter thaw lub następnej zimy."
+  snow-drifts: "Zaspy śnieżne o różnej głębokości. Wyłączone: równa głębokość."
+  snow-soft-edges: "Miękkie krawędzie śniegu przy chronionych regionach i wykluczonych biomach."
+  snow-wind-blown: "Śnieg osiada też pod krawędziami dachów i koronami drzew otwartymi na wiatr. Nigdy w zamkniętych pomieszczeniach."
+  season-spots: "Miejsca pór roku: śnieg tylko wewnątrz kół ustawionych przez /winter spot."
+  holidays: "Święta: prezenty, odliczanie do Nowego Roku i fajerwerki."
+  holidays-countdown: "Odliczanie do Nowego Roku na pasku akcji."
+  cold-hot-meals: "Gulasze i zupy usuwają zimno."
+  cold-warm-hands: "Latarnia w dłoni blokuje zimno."
+  snowball-fight-duels: "Pojedynki na śnieżki (/winter duel i menu gracza)."
+  snowball-fight-hit-chill: "Trafienie śnieżką zwiększa zimno celu."
+  sledding-runs: "Czasowe trasy saneczkowe z najlepszymi czasami (/winter sled)."
+  admin-menu: "Menu administracji zimą (/winter admin)."
+  date-tools: "Narzędzia dat: /winter preview, setdate i resume."
+  world-events: "Zimowe wydarzenia i stan w katalogu wydarzeń Core."
+  tutorial: "Samouczek zimy w menu Core. Zastosuj przez /winter reload."
+  rankings: "Rankingi winter:snowball-hits i winter:snowball-wins dla tablic i symboli zastępczych (wymaga Vystorm Core 0.67.0)."
+  frost: "Przybrzeżny mróz: woda zamarza od brzegu."
+  weather: "Zimowa pogoda i zaśnieżone niebo."
+  spawns: "Sezonowe wagi mobów dla SpawnDirector."
+  cold: "Zimno: nakładka mrozu i wolniejsze chodzenie, ciepło przy ogniu."
+  cold-reserve: "Zmagazynowane ciepło na wyprawę po ognisku."
+  advent-calendar: "Kalendarz adwentowy z 24 drzwiczkami."
+  snowball-fight: "Trafienia śnieżkami i sezonowy ranking."
+  community-missions: "Wspólne misje ze wspólnymi nagrodami."
+  lamps: "Świąteczne lampki na blokach szkła."
+  seasons: "Pory roku przez cały rok: rośliny zmieniają się wiosną, latem i jesienią."
+  storms: "Burze śnieżne i zamiecie z ostrzeżeniem."
+  sledding: "Łodzie są szybsze na śniegu."
+  build-mode: "Budowanie bez śniegu: gracze usuwają śnieg wtyczki wokół siebie (/winter build lub menu zimy)."
+  build-mode-halo: "Bezśnieżna aureola wokół bloków stawianych lub niszczonych przy powierzchni."
+  build-mode-under-blocks: "Blok postawiony na śniegu wtyczki zachowuje ten śnieg pod sobą podczas odwilży, więc nigdy nie wisi."
+  snowfall: "Cząsteczki padającego śniegu wokół graczy."
+  snow-cover-leaves: "Śnieg na liściach drzew."
+  snow-cover-small-plants: "Śnieg pokrywa małe rośliny; wracają po odwilży."
+  snow-remove-tall-plants: "Wysokie rośliny znikają zimą i wracają po odwilży."
+  snow-ramps: "Rampy śniegu do stopni o wysokości jednego bloku."
+  snow-cover-stairs-and-slabs: "Śnieg na schodach i dolnych półblokach."
+  protection-protect-core-regions: "Brak śniegu w regionach Core, chyba że region ustawia flagę winter."
+  weather-packet-snow: "Widok zaśnieżonego biomu na kliencie."
+  weather-warm-biome-particles: "Cząsteczki śniegu w ciepłych biomach jako rozwiązanie zastępcze."
+  holidays-advent: "Prezent w każdym tygodniu adwentu."
+  holidays-christmas: "Prezent bożonarodzeniowy."
+  holidays-new-year: "Prezent noworoczny i odliczanie."
+  holidays-fireworks: "Cząsteczki fajerwerków w Nowy Rok."
+  cold-damage: "W pełni zamarznięci gracze otrzymują obrażenia od mrozu."
+  cold-breath: "Widoczny oddech przy zimnie."
+  cold-warnings: "Podpowiedzi na pasku akcji o zimnie i cieple."
+  advent-calendar-catch-up: "Przegapione drzwiczki można otworzyć później w grudniu."
+  advent-calendar-join-reminder: "Podpowiedź na czacie po wejściu, gdy czekają drzwiczki."
+  storms-darkness: "Zamiecie przyciemniają widok na zewnątrz."
+  blizzard-zones: "Stałe strefy zamieci: zawsze pełna zima z zamiecią o własnej sile (/winter blizzard)."
+  event-chat: "Wydarzenia (burze, wspólne misje, Nowy Rok) także jako linia czatu; inaczej widać je w świecie i na pasku akcji."
+  frost-brittle-ice: "Minecraft 26.4: stawy najpierw zamarzają w kruchy lód i twardnieją później; odwilż przebiega tak samo w odwrotnej kolejności."
+  snow-icicles: "Minecraft 26.4: sople pod krawędziami dachów ze śniegiem nawiewanym wiatrem; kapią i topnieją podczas odwilży."
+  cold-freezing-effect: "Minecraft 26.4: w pełni zamarznięci gracze dostają efekt Freezing z podstawowej gry (wymaga obrażeń od mrozu)."
+  frostbites: "Minecraft 26.4: zombie na zewnątrz w głębokiej zimie lub w strefie zamieci zmieniają się w frostbites."
+  aurora: "Zorza polarna w niektóre pogodne zimowe noce (tylko cząsteczki)."
+  crops: "Uprawy polowe pod gołym niebem rosną zimą wolniej; szklarnie jak zwykle."
+  advent-calendar-deep-freeze: "Minecraft 26.4: śnieżne cegły, cegły ubitego lodu, kryształy lodu i płyta Flurry za niektórymi drzwiczkami."
+switch-names:
+  hub-mode: "Tryb hub"
+  snow: "Śnieg i lód"
+  snow-spring-thaw: "Wiosenna odwilż"
+  snow-drifts: "Zaspy śnieżne"
+  snow-soft-edges: "Miękkie krawędzie śniegu"
+  snow-wind-blown: "Śnieg nawiewany wiatrem"
+  season-spots: "Miejsca pór roku"
+  holidays: "Święta"
+  holidays-countdown: "Odliczanie do Nowego Roku"
+  cold-hot-meals: "Gorące posiłki"
+  cold-warm-hands: "Ciepłe dłonie"
+  snowball-fight-duels: "Pojedynki na śnieżki"
+  snowball-fight-hit-chill: "Chłód po trafieniu śnieżką"
+  sledding-runs: "Czasowe trasy saneczkowe"
+  admin-menu: "Menu administratora"
+  date-tools: "Narzędzia dat"
+  world-events: "Wydarzenia świata"
+  tutorial: "Samouczek"
+  rankings: "Rankingi"
+  frost: "Przybrzeżny mróz"
+  weather: "Zimowa pogoda"
+  spawns: "Sezonowe spawny mobów"
+  cold: "Zimno"
+  cold-reserve: "Zmagazynowane ciepło"
+  advent-calendar: "Kalendarz adwentowy"
+  snowball-fight: "Bitwy na śnieżki"
+  community-missions: "Wspólne misje"
+  lamps: "Świąteczne lampki"
+  seasons: "Pory roku przez cały rok"
+  storms: "Burze śnieżne"
+  sledding: "Sanki"
+  build-mode: "Tryb budowania"
+  build-mode-halo: "Bezśnieżna aureola"
+  build-mode-under-blocks: "Śnieg pod blokami"
+  snowfall: "Padający śnieg"
+  snow-cover-leaves: "Śnieg na liściach"
+  snow-cover-small-plants: "Śnieg na małych roślinach"
+  snow-remove-tall-plants: "Wysokie rośliny ukryte zimą"
+  snow-ramps: "Rampy śniegu"
+  snow-cover-stairs-and-slabs: "Śnieg na schodach i półblokach"
+  protection-protect-core-regions: "Brak śniegu w regionach Core"
+  weather-packet-snow: "Widok zaśnieżonego biomu"
+  weather-warm-biome-particles: "Cząsteczki śniegu w ciepłych biomach"
+  holidays-advent: "Prezenty adwentowe"
+  holidays-christmas: "Prezent bożonarodzeniowy"
+  holidays-new-year: "Prezent noworoczny"
+  holidays-fireworks: "Noworoczne fajerwerki"
+  cold-damage: "Obrażenia od mrozu"
+  cold-breath: "Widoczny oddech"
+  cold-warnings: "Podpowiedzi o zimnie"
+  advent-calendar-catch-up: "Nadrabianie przegapionych drzwiczek"
+  advent-calendar-join-reminder: "Podpowiedź na czacie po wejściu (czekają drzwiczki adwentowe)"
+  storms-darkness: "Ciemniejsze zamiecie"
+  blizzard-zones: "Strefy zamieci"
+  event-chat: "Linie czatu wydarzeń"
+  frost-brittle-ice: "Kruchy lód"
+  snow-icicles: "Sople"
+  cold-freezing-effect: "Efekt Freezing"
+  frostbites: "Frostbites"
+  aurora: "Zorza polarna"
+  crops: "Zimowe uprawy"
+  advent-calendar-deep-freeze: "Prezenty Deep Freeze"
+placeholder:
+  phase: "Faza pory roku: OFF, FROST, WINTER lub THAW"
+  strength: "Siła śniegu w procentach, od 0 do 100"
+  holiday: "Dzisiejsze święto: NONE, ADVENT, CHRISTMAS lub NEW_YEAR; puste przy wyłączonych świętach"
+  season_year: "Rok, w którym zaczęła się obecna pora roku"
+  date: "Data zimy (rok-miesiąc-dzień); data testowa, gdy jest ustawiona"
+  days_to_next_milestone: "Dni do następnego szczytu, odwilży lub końca; puste, jeśli brak"
+  active: "true lub false: zima jest aktywna w świecie gracza"
+  cold: "Zimno gracza w procentach; puste przy wyłączonym zimnie"
+  warmth_seconds: "Sekundy zmagazynowanego ciepła; puste przy wyłączonym zimnie lub rezerwie ciepła"
+  cold_protection: "Ochrona przed zimnem ze skóry i ogrzewaczy do rąk w procentach"
+  snowball_hits: "Trafienia śnieżkami w tej porze roku; puste przy wyłączonych bitwach na śnieżki"
+  snowball_wins: "Wygrane pojedynki w tej porze roku"
+  snowball_rank: "Miejsce w rankingu śnieżek, 0 bez trafień"
+  calendar_opened: "Otwarte w tym roku drzwiczki adwentowe; puste przy wyłączonym kalendarzu"
+  calendar_waiting: "Drzwiczki adwentowe czekające dzisiaj"
+rankings:
+  snowball-hits:
+    label: "Trafienia śnieżkami"
+    description: "Trafienia śnieżkami w tej zimowej porze roku"
+  snowball-wins:
+    label: "Wygrane pojedynki na śnieżki"
+    description: "Wygrane pojedynki na śnieżki w tej zimowej porze roku"
+player-panel-title: "Zima"
+player-panel-subtitle: "Twoja zima: ciepło, padający śnieg, misje i pojedynki na śnieżki"
+player-panel-date: "Data"
+player-panel-status: "{phase} · {value}%"
+player-panel-status-lore: "Data: {date}"
+player-panel-snowfall: "Padający śnieg"
+player-panel-snowfall-text: "Płatki śniegu padające wokół ciebie (tylko dla ciebie)"
+player-panel-snowfall-on: "Padający śnieg: włączony"
+player-panel-snowfall-off: "Padający śnieg: wyłączony"
+player-panel-missions: "Misje"
+player-panel-claim: "Odbierz ({pending})"
+player-panel-claim-text: "Odbierz prezenty i nagrody za misje"
+player-panel-duel: "Duel śnieżkowy"
+player-panel-duel-text: "Wyzwij gracza na pojedynek na śnieżki"
+player-panel-duel-name: "Nazwa gracza"
+player-panel-duel-not-here: "Teraz nie w bitwie na śnieżki"
+build-limit: "<yellow>Wszystkie {max} obszarów bez śniegu na serwerze są w użyciu. Spróbuj później."
+build-cooldown: "<yellow>Poczekaj {seconds} s, zanim znów przesuniesz swój obszar bez śniegu."
+build-protected: "<yellow>Nie możesz tu budować, więc śnieg zostaje."
+build-started: "🧱 Usuwanie śniegu w promieniu {radius} bloków…"
+build-cleared: "🧱 Bez śniegu: usunięto {blocks} bloków w {seconds} s"
+build-ended: "❄ Twój obszar bez śniegu się skończył: śnieg powoli wraca."
+player-panel-build: "Bez śniegu"
+player-panel-build-on-text: "Wł.: brak śniegu wtyczki w promieniu {radius} bloków od miejsca włączenia"
+player-panel-build-after-text: "Wył.: bez śniegu jeszcze {minutes} min, potem śnieg wraca"
+player-panel-build-off-text: "Usuwa śnieg w promieniu {radius} bloków wokół ciebie, abyś mógł budować"
+player-panel-build-on: "Budowanie bez śniegu: włączone, promień {radius}"
+player-panel-build-off: "Budowanie bez śniegu: wyłączone"
+status-build: "<gray>Budowanie bez śniegu: obszarów {areas} (limit {max}), aureol wokół świeżych bloków {halos}, wyczyszczonych pozycji {cleared}"
+admin-build: "Budowanie"
+admin-build-text: "Budowanie bez śniegu: w użyciu {areas} z {max} obszarów, aureol wokół świeżych bloków {halos}."
+admin-build-permanent: "Dla miejsca bez śniegu na stałe użyj miejsca pory roku (/winter spot) lub regionu z flagą winter ustawioną na false (Vystorm Protect lub regiony Core)."
+
+area-flag:
+  cold: "Zimowe zimno"
+  cold-desc: "Gracze nie mogą tu zamarznąć od zimowego zimna."
+  storms: "Zimowe burze"
+  storms-desc: "Zimowe burze nie mają tu lokalnych efektów."
+  sledding: "Sanki"
+  sledding-desc: "Przyspieszenia łodzi i czasowe trasy saneczkowe są tu wyłączone."
+  snowball-fight: "Bitwy na śnieżki"
+  snowball-fight-desc: "Trafienia śnieżkami i wyzwania na pojedynki są tu wyłączone."
+  build-halo: "Bezśnieżna aureola budowania"
+  build-halo-desc: "Edycje powierzchni nie mogą tu tworzyć ani odświeżać bezśnieżnej aureoli."
+  lamps: "Zimowe lampy"
+  lamps-desc: "Zimowe lampy zachowują tu oryginalny kolor szkła."
+admin-confirm: "Potwierdź zmianę"
+admin-thaw-confirm: "Cały zimowy śnieg i lód topnieje w {worlds}. Użyj /winter resume, aby wrócić do kalendarza."
+snowball-target-permission: "{player} potrzebuje uprawnienia winter.snowball, aby się pojedynkować."
+snowball-target-mode: "{player} musi być w trybie Survival lub Adventure."
+snowball-paused: "Bitwy na śnieżki są wstrzymane."
+spot-confirm-remove: "Usunąć {spot} w {old}?"
+spot-confirm-replace: "Przenieść {spot} z {old} do {new}?"
+sled-confirm-delete: "Usunąć {run} i jej zapisane czasy ({count})?"
+sled-confirm-reset: "Zmienić {run} i wyczyścić jej zapisane czasy ({count})?"
+menu-season-spots: "Miejsca pór roku"
+menu-sled-runs: "Trasy saneczkowe"
+menu-spot-row: "{spot} · {location} · Usuń"
+menu-run-row: "Trasa {run}"
+menu-previous: "Poprzednia strona"
+menu-next: "Następna strona"
+menu-add-spot: "Dodaj miejsce tutaj"
+menu-set-start: "Ustaw start tutaj"
+menu-set-finish: "Ustaw metę tutaj"
+menu-name: "Nazwa"
+menu-radius: "Promień"
+menu-warmth: "Ciepło"
+menu-storm: "Prognoza burz"
+menu-scores: "Wyniki pory roku"
+menu-surrender: "Poddaj pojedynek"
+menu-surrender-confirm: "Poddać ten pojedynek? Przeciwnik dostaje wygraną."
+menu-hub: "Wróć do hubu"
+menu-close: "Zamknij"
+menu-activities: "Aktywności"
+player-panel-status-tab: "Przegląd"
+admin-tab-snow: "Śnieg"
+player-panel-cold: "Zimno"
+player-panel-protection: "Pancerz"
+
+duel-expired: "To zaproszenie wygasło."
+
+duel-cancelled: "Pojedynek anulowany. Nie zapisano wyniku."
+
+duel-space: "Zwolnij {slots} miejsc w ekwipunku na śnieżki do pojedynku."
+
+duel-decline: "Odrzuć"
+
+duel-mute: "Wycisz zaproszenia"
+
+duel-muted: "Zaproszenia wyciszone. Użyj /winter snowball invites, aby je włączyć."
+
+duel-unmuted: "Zaproszenia włączone."
+
+duel-unavailable: "Ten gracz jest niedostępny dla zaproszeń."
+
+recovery-complete: "Znów jest ci ciepło."
+
+seasonal-harvest: "Sezonowa pokrywa nie daje przedmiotów. Naturalny śnieg i lód nadal można normalnie zbierać."
+
+holiday-credit: "Świąteczny prezent czeka w twojej sakiewce. Użyj /winter claim."
+
+calendar-dismiss: "Wycisz do następnego adwentu"
+
+calendar-all: "Otwórz wszystkie gotowe drzwiczki"
+
+calendar-batch: "Otwarto drzwiczek: {count}. Pozostałe prezenty są w twojej sakiewce."
+
+spot-first: "Śnieg poza tym miejscem stopnieje w całym świecie {world}."
+
+spot-last: "Śnieg znów rozprzestrzeni się w całym świecie {world}."
+
+state-none: "Brak"
+
+state-advent: "Adwent"
+
+state-christmas: "Boże Narodzenie"
+
+state-new_year: "Nowy Rok"
+
+goal-warm_supper: "Ciepła kolacja"
+
+goal-advent_together: "Wspólny adwent"
+
+goal-snowball_festival: "Śnieżkowy festiwal"
+
+lamp-first: "Zapisano pierwszy róg. Wyceluj w przeciwległy róg i powtórz komendę."
+
+lamp-bounds: "Zaznacz do 256 bloków w załadowanych chunkach jednego świata."
+
+lamp-changed: "Zmieniono rejestracji lamp: {count}."
+
+weather-pause: "Sezonowa pogoda wstrzymana w {world} na {minutes} minut."
+
+weather-resumed: "Wznowiono sezonową kontrolę pogody w {world}."
+
+storm-effects-full: "Włączono pełne efekty burzy."
+
+storm-effects-reduced: "Włączono ograniczone efekty burzy."
+
+damaged-list: "Zapisy uszkodzonych chunków: {chunks}"
+
+
+status-hub-mode: "Tryb hub: włączony - tylko śnieg, święta i kalendarz adwentowy"
+status-hub-mode-keep: "Tryb hub: włączony - śnieg, święta i kalendarz adwentowy, plus {features}"
+hub-snowfall-required: "Tryb hub włącza padający śnieg. Gracze mogą ukryć swoje płatki przez /winter snowfall."
+
+# 1.32.0: ustawienia pór roku dla świata i miejsca, stałe strefy zamieci
+season-here: "<aqua>Pora roku tutaj: <white>{season}</white>, siła zimy {strength}%, głębokość śniegu {snow}% <gray>({source})"
+season-source-global: "ustawienia globalne"
+season-source-world: "świat {name}"
+season-source-spot: "miejsce {name}"
+season-source-blizzard: "strefa zamieci {name}"
+season-set: "<green>{target}: {key} = {value}"
+season-unset: "<gray>{target}: {key} znów jest dziedziczone ({value})."
+season-bad-key: "<red>Nieznane ustawienie {key}. Użyj jednego z: {keys}"
+season-bad-value: "<red>{value} nie pasuje do {key}."
+season-no-world: "<red>Brak załadowanego świata o nazwie {name}."
+season-target-world: "Świat {name}"
+season-target-spot: "Miejsce {name}"
+season-key-active: "Pora roku aktywna"
+season-key-season: "Pora roku"
+season-key-mode: "Cykl"
+season-key-length-days: "Dni na porę roku"
+season-key-offset-days: "Przesunięcie kalendarza w dniach"
+season-key-plants: "Rośliny przez cały rok"
+season-key-snow: "Śnieg i lód"
+season-key-snow-strength: "Głębokość śniegu"
+season-key-cold: "Zimno"
+season-key-cold-strength: "Siła zimna"
+season-value-true: "wł."
+season-value-false: "wył."
+season-value-cycle: "według kalendarza"
+season-value-spring: "zawsze wiosna"
+season-value-summer: "zawsze lato"
+season-value-autumn: "zawsze jesień"
+season-value-winter: "zawsze zima"
+season-value-real: "prawdziwy rok"
+season-value-monthly: "jedna pora roku na miesiąc"
+season-value-weekly: "jedna pora roku na tydzień"
+menu-world-seasons: "Pory roku światów"
+menu-world-row: "{world} · {season} · {strength}% zimy"
+menu-world-row-lore: "<gray>Kliknij: ustawienia pór roku świata {world}"
+menu-season-title: "Pory roku: {target}"
+menu-rule-row: "{name}: {value}"
+menu-rule-own: "{value} (ustawione tutaj)"
+menu-rule-inherited: "{value} (odziedziczone)"
+menu-rule-lore: "<gray>Lewy: dalej · Prawy: wstecz · Shift: dziedzicz"
+menu-zone-lore: "<gray>Lewy: więcej · Prawy: mniej · Shift: wył."
+menu-season-now: "Teraz tutaj: {season}, {strength}% zimy, {snow}% śniegu"
+menu-spot-row-edit: "{spot} · {location}"
+menu-spot-remove: "Usuń miejsce"
+admin-places: "Miejsca"
+admin-places-text: "Ustawienia pór roku dla świata i miejsca oraz stałe strefy zamieci."
+blizzard-added: "<green>Ustawiono tutaj strefę zamieci {name}: promień {radius}."
+blizzard-removed: "<gray>Usunięto strefę zamieci {name}."
+blizzard-missing: "<red>Brak strefy zamieci o nazwie {name}."
+blizzard-none: "<gray>Nie ma jeszcze stref zamieci. /winter blizzard add NAME RADIUS"
+blizzard-list: "<aqua>Strefy zamieci: <white>{zones}"
+blizzard-set: "<green>{name}: {key} = {value}"
+blizzard-preset: "<green>{name}: {preset}."
+blizzard-bad-key: "<red>Nieznane ustawienie {key}. Użyj jednego z: {keys}"
+blizzard-bad-value: "<red>{value} nie pasuje do {key}."
+blizzard-confirm-remove: "Usunąć strefę zamieci {zone}?"
+blizzard-key-density: "Gęstość śniegu"
+blizzard-key-wind: "Wiatr"
+blizzard-key-fog: "Słaba widoczność"
+blizzard-key-damage: "Obrażenia od mrozu"
+blizzard-key-buildup: "Narastanie śniegu"
+blizzard-key-sound: "Dźwięk wiatru"
+menu-blizzard-zones: "Strefy zamieci"
+menu-blizzard-row: "{zone} · {location}"
+menu-blizzard-title: "Strefa zamieci {zone}"
+menu-add-blizzard: "Dodaj strefę tutaj"
+menu-blizzard-remove: "Usuń strefę"
+menu-preset-light: "Lekka zamieć"
+menu-preset-strong: "Silna zamieć"
+menu-preset-extreme: "Ekstremalna zamieć"

@@ -1,0 +1,840 @@
+status: '<aqua>冬</aqua> {date} | {phase} {strength}% | {holiday} | {mode} | 追跡位置: {blocks}'
+preview: '<aqua>プレビュー</aqua> {date}: {phase} {strength}% | {holiday}'
+denied: '<red>winter.admin が必要です。</red>'
+player-only: '<red>winter.claim を持つプレイヤーが必要です。</red>'
+faulted: '<red>保存エラーのため冬を停止しました。再起動前にログを確認してください。</red>'
+invalid: '<red>無効な設定: {reason}</red>'
+changed: '<green>冬モードを更新しました。読み込み済みの区域は徐々に反映されます。</green>'
+reloaded: '<green>冬の設定を再読み込みしました。</green>'
+countdown: '<gold>新年まであと {seconds} 秒！</gold>'
+new-year: '<gold>あけましておめでとう！新年のギフトは /winter claim で受け取れます。</gold>'
+no-gift: '<yellow>ここでは祝日のギフトはありません。ギフトは実際のカレンダーのみ対象です。</yellow>'
+full: '<yellow>受け取る前にインベントリを 1 マス空けてください。</yellow>'
+claimed: '<yellow>このギフトは受け取り済みか予約済みです。配送が中断された場合は管理者へ。</yellow>'
+gift: '<green>季節のギフトが届きました。楽しい休日を！</green>'
+claims: 'Core の報酬ポーチの未受け取りギフト: {pending}。'
+claims-console: '報酬記録: plugins/WinterIsComing/rewards/winter/。中断された配送は Core で確認できます。'
+gift-busy: '<yellow>一時ワールドやインベントリを離れ、生存中かつオンラインで受け取ってください。</yellow>'
+gift-recovery: '<red>Core が中断されたギフト配送を保持しています。管理者に確認を依頼してください。報酬台帳は削除しないでください。</red>'
+invalid-date: '<red>{input} は有効な日付ではありません。YYYY-MM-DD で指定してください (例: 2026-12-24)。</red>'
+next-season: '<gray>次の冬は {date} 開始 ({days} 日後)。</gray>'
+milestone-peak: '<gray>冬のピークは {date} ({days} 日後)。</gray>'
+milestone-thaw: '<gray>雪解けは {date} から ({days} 日後)。</gray>'
+milestone-end: '<gray>冬は {date} に終わります ({days} 日後)。</gray>'
+cold-warning: '<aqua>体が冷えています！焚き火で温まる、屋内に入る、革装備やランタンを持つと良いでしょう。</aqua>'
+cold-warming: '<gold>火で温まりました。</gold>'
+cold-status: '<aqua>寒さ: {percent}%</aqua>'
+cold-food: '<gold>温かい食事で温まりました。</gold>'
+calendar-menu: 'アドベントカレンダー'
+calendar-menu-desc: '12 月 1 日から 24 日まで、扉ごとに小さなギフト'
+calendar-title: 'アドベントカレンダー {year}'
+calendar-disabled: '<yellow>このサーバーではアドベントカレンダーが無効です。</yellow>'
+calendar-denied: '<red>winter.calendar が必要です。</red>'
+calendar-world: '<yellow>扉は冬のワールドでのみ開けられます。</yellow>'
+calendar-door-locked: '<gray>扉 {day}</gray>'
+calendar-door-locked-click: '<yellow>扉 {day} はまだ閉まっています。{date} に開きます。</yellow>'
+admin-speed: '<yellow>雪の速度</yellow>'
+admin-speed-lore: '<gray>毎秒の変化数: {value}。クリックで調整</gray>'
+admin-speed-label: '毎秒の変化数'
+admin-speed-text: '毎秒の雪と氷の変化数。大きいほど速く、非常に大きいとサーバー負荷が増えます。'
+admin-speed-apply: '適用'
+admin-speed-set: '<green>雪の速度を毎秒 {value} 変化に設定しました。</green>'
+admin-back: '戻る'
+admin-next: '<yellow>次の季節</yellow>'
+admin-next-lore: '<gray>次の季節の初日へ進む</gray>'
+season-now: '<green>現在は {season} です。</green>'
+season-name-spring: '春'
+season-name-summer: '夏'
+season-name-autumn: '秋'
+season-name-winter: '冬'
+admin-title: '冬の管理'
+admin-status: '<aqua>今日: {date}</aqua>'
+admin-status-lore: '<gray>{phase}、雪の強さ {strength}%、モード {mode}</gray>'
+admin-auto: "<yellow>実際のカレンダー</yellow>"
+admin-auto-lore: '<gray>実際の日付に戻す</gray>'
+admin-winter: '<yellow>今すぐ冬</yellow>'
+admin-winter-lore: '<gray>冬のピークへ進む。アドベントカレンダーのテストにも使えます</gray>'
+admin-date: '<yellow>日付を選ぶ</yellow>'
+admin-date-lore: '<gray>その日として冬を動かす</gray>'
+admin-thaw: '<yellow>すべて溶かす</yellow>'
+admin-thaw-lore: '<gray>冬の雪と氷がすべて溶けます</gray>'
+admin-settings: '<yellow>全設定</yellow>'
+admin-settings-lore: '<gray>雪の高さ、寒さ、カレンダーなど</gray>'
+admin-lamp: "<yellow>ランプ指定</yellow>"
+admin-lamp-lore: '<gray>見ているガラスブロックを指定または解除</gray>'
+admin-date-question: 'YYYY-MM-DD 形式の日付'
+lamp-disabled: '<yellow>クリスマスの灯りは config.yml で無効です。</yellow>'
+lamp-not-glass: '<yellow>先にガラスブロックを見てください。</yellow>'
+lamp-full: '<yellow>上限に達しました: ランプは最大 {max} 個。</yellow>'
+lamp-added: '<green>ランプを追加しました (計 {count})。冬の間は色が変わります。</green>'
+lamp-removed: '<gray>ランプを削除しました (残り {count})。</gray>'
+calendar-test-note: '<gold>テストモード: カレンダーは {date} を使用。扉は何も与えず、集計もされません。</gold>'
+calendar-test-opened: '<gold>テスト: 扉 {day} は {item} を {amount} 個与えます。</gold>'
+thaw-hint: '<gray>雪は <white>/winter resume</white> か <white>/winter setdate YYYY-MM-DD</white> で冬に戻すまで溶けます。</gray>'
+resume-off-season: '<yellow>冬ではない実際の日付に戻したので雪はありません。冬は {date} 開始 ({days} 日後)。今すぐ試すなら <white>/winter setdate YYYY-12-24</white>。</yellow>'
+calendar-door-locked-lore: '<dark_gray>{date} に開きます</dark_gray>'
+calendar-door-ready: '<gold><bold>扉 {day}</bold></gold>'
+calendar-door-ready-lore: '<yellow>クリックで開く！</yellow>'
+calendar-door-opened: '<green>扉 {day}</green>'
+calendar-door-opened-lore: '<gray>開封: {item} x{amount}</gray>'
+calendar-door-missed: '<dark_gray>扉 {day}</dark_gray>'
+calendar-door-missed-lore: '<dark_gray>逃しました</dark_gray>'
+calendar-info: '<aqua>今日: {date}</aqua>'
+calendar-info-lore: '<gray>{opened}/{doors} 枚開封、{waiting} 枚待機</gray>'
+calendar-gifts: '<gold>未受け取りギフト: {pending}</gold>'
+calendar-gifts-lore: '<gray>クリックで報酬ポーチのギフトを受け取る</gray>'
+calendar-opened: '<green>扉 {day} を開きました。報酬ポーチの未受け取りギフトを届けました。</green>'
+calendar-kept: '<yellow>扉 {day} を開きました。ギフトは報酬ポーチにあります。マスを空けて /winter claim を使ってください。</yellow>'
+calendar-reminder: '<gold>アドベントカレンダー: 扉が {count} 枚待っています。</gold>'
+calendar-open-button: '<green>[開く]</green>'
+calendar-open-hover: 'アドベントカレンダーを開く'
+snowball-disabled: '<yellow>このサーバーでは雪合戦が無効です。</yellow>'
+snowball-denied: '<red>winter.snowball が必要です。</red>'
+snowball-offline: '<yellow>そのプレイヤーはオンラインではありません。</yellow>'
+snowball-hit: '<aqua>命中！今冬の雪玉ヒット {hits}</aqua> · 次のポイントまで 1s'
+snowball-stats: '<aqua>今冬の雪合戦: ヒット {hits}、決闘勝利 {wins}、順位 {rank}</aqua>'
+snowball-top-header: '<gold>今冬 {season} の雪玉名人:</gold>'
+snowball-top-line: '<gray>{rank}. <white>{name}</white> ヒット {hits}、勝利 {wins}</gray>'
+snowball-top-empty: '<gray>今冬はまだ誰も雪玉を当てていません。</gray>'
+snowball-duel-world: '<yellow>雪玉決闘は、あなたと {player} が冬のワールドにいる間のみ可能です。</yellow>'
+snowball-duel-self: '<yellow>自分とは決闘できません。</yellow>'
+snowball-duel-busy: '<yellow>どちらかがすでに雪玉決闘中です。</yellow>'
+snowball-duel-pending: '<yellow>すでに {player} に挑戦済みです。返事を待ってください。</yellow>'
+snowball-duel-sent: '<aqua>{player} に雪玉決闘を申し込みました。{seconds} 秒で期限切れです。</aqua>'
+snowball-duel-invite: '<aqua>{player} から雪玉決闘の申し込み ({hits} ヒット先取)！サーバーを出ると棄権になります。</aqua>'
+snowball-accept-button: '<green>[受ける]</green>'
+snowball-accept-hover: '雪玉決闘を始める'
+snowball-accept-command: '<gray>/winter duel {player}</gray>'
+snowball-duel-start: '<gold>{player} との雪玉決闘！{hits} ヒット先取、{seconds} 秒。</gold>'
+snowball-duel-score: '<aqua>あなた {you} : {them} {player}</aqua>'
+snowball-duel-point: '<aqua>あなた {you} : {them} {player}</aqua> · 次のポイントまで 1s'
+snowball-duel-running: '<gray>{player} と決闘中: {you}:{them}、残り {seconds} 秒。</gray>'
+snowball-duel-won: '<green>{player} との雪玉決闘に勝利！({score})</green>'
+snowball-duel-lost: '<yellow>{player} が雪玉決闘に勝ちました ({score})。再戦しますか？</yellow>'
+snowball-duel-draw: '<yellow>{player} との雪玉決闘は引き分けです ({score})。</yellow>'
+snowball-duel-forfeit: '<yellow>プレイヤーが退出したため {player} との雪玉決闘は終了しました。</yellow>'
+snowball-menu: '<aqua>{player} との雪玉決闘</aqua>'
+snowball-menu-accept: '<green>{player} の雪玉決闘を受ける</green>'
+snowball-menu-lore: "<gray>{player}: 今冬 ヒット {hits}、決闘勝利 {wins}</gray>\n<gray>{goal} ヒット先取</gray>"
+
+# Vystorm Core 経由の /winter: 説明、ヘルプ、タブ補完をプレイヤーごとに表示。commands.winter 直下の "aliases" は
+# 追加のルートコマンド (サーバー全体。管理者が Core 設定 commands.localized-aliases で言語を選択)。サブコマンドの "name" と
+# "aliases" は全言語で有効、英語は常に有効。
+snowball-surrender-won: '<green>{player} が雪玉決闘を棄権しました。あなたの勝ちです！</green>'
+snowball-surrender-lost: '<yellow>雪玉決闘を棄権しました。{player} の勝ちです。</yellow>'
+snowball-no-duel: '<yellow>雪玉決闘中ではありません。</yellow>'
+commands:
+  winter:
+    description: "冬の季節: 状態、ギフト、アドベントカレンダー、雪合戦、季節管理"
+    aliases: []
+    sub:
+      missions:
+        name: "missions"
+        aliases: []
+        description: "共同の冬の目標と報酬"
+      status:
+        sub:
+          damaged:
+            name: damaged
+            description: "損傷した冬のチャンク一覧"
+        name: status
+        aliases: []
+        description: "日付、季節の段階、雪の強さ、祝日、あなたの寒さ"
+      warmth:
+        name: warmth
+        aliases: []
+        description: "あなたの寒さ、蓄えた温もり、装備の防寒"
+      preview:
+        name: preview
+        aliases: []
+        description: "何も変えずに日付の季節段階を表示"
+        args:
+          date: YYYY-MM-DD
+      setdate:
+        name: setdate
+        aliases: []
+        description: "この日付として冬を動かす"
+        args:
+          date: YYYY-MM-DD
+      resume:
+        name: resume
+        aliases: []
+        description: "再び実際のカレンダーに従う"
+      thaw:
+        name: thaw
+        aliases: []
+        description: "管理対象の全ワールドの雪解けを確定"
+      admin:
+        name: admin
+        aliases: []
+        description: "冬の管理メニューを開く"
+      lamp:
+        sub:
+          add:
+            name: add
+            description: "1 つ目の角を保存しました。反対側の角を狙って再度実行してください。"
+          remove:
+            name: remove
+            description: "1 つ目の角を保存しました。反対側の角を狙って再度実行してください。"
+        name: lamp
+        aliases: []
+        description: "見ているガラスブロックをクリスマスの灯りにする"
+      reload:
+        name: reload
+        aliases: []
+        description: "設定を再読み込み"
+      claim:
+        name: claim
+        aliases: []
+        description: "今日の祝日ギフトと未受け取りギフトを受け取る"
+      claims:
+        name: claims
+        aliases: []
+        description: "待っているギフトの数"
+      calendar:
+        name: calendar
+        aliases: []
+        description: "アドベントカレンダーを開く"
+      snowball:
+        sub:
+          invites:
+            name: invites
+            description: "決闘の招待を切り替え"
+        name: snowball
+        aliases: []
+        description: "雪玉ヒット、決闘勝利、順位、上位 5 人"
+      storm:
+        name: storm
+        aliases: []
+        description: "あなたのワールドの次の吹雪または猛吹雪"
+        sub:
+          effects:
+            name: effects
+            description: "嵐のパーティクルと暗さを切替"
+          pause:
+            name: pause
+            description: "季節の天候制御を一時停止"
+          snowstorm:
+            name: snowstorm
+            aliases: []
+            description: "管理者: 今すぐ吹雪を開始"
+          blizzard:
+            name: blizzard
+            aliases: []
+            description: "管理者: 今すぐ猛吹雪を開始"
+          stop:
+            name: stop
+            aliases: []
+            description: "管理者: 嵐を終了"
+      build:
+        name: build
+        aliases: []
+        description: 'プラグインの雪なしで建築する'
+      snowfall:
+        name: snowfall
+        aliases: []
+        description: '周囲に降る雪をオン/オフ'
+      spot:
+        name: spot
+        aliases: []
+        description: '季節スポット: 雪が降る区域'
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "スポットのワールド、中心、半径を一覧表示"
+          add:
+            name: add
+            aliases: []
+            description: 'ここに季節スポットを追加'
+            args:
+              spot: 'SPOT'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: '季節スポットを削除'
+            args:
+              spot: 'SPOT'
+      season:
+        name: season
+        aliases: []
+        description: "ワールドとスポットごとの季節設定。引数なしで今いる場所の季節"
+        sub:
+          menu:
+            name: menu
+            aliases: []
+            description: "ワールドの季節設定を開く"
+          world:
+            name: world
+            aliases: []
+            description: "ワールドの季節設定を変更 (VALUE inherit で解除)"
+            args:
+              world: 'WORLD'
+              key: 'KEY'
+              value: 'VALUE'
+          spot:
+            name: spot
+            aliases: []
+            description: "スポットの季節設定を変更 (VALUE inherit で解除)"
+            args:
+              spot: 'SPOT'
+              key: 'KEY'
+              value: 'VALUE'
+      blizzard:
+        name: blizzard
+        aliases: []
+        description: "常設の猛吹雪ゾーン"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "猛吹雪ゾーンを一覧表示"
+          menu:
+            name: menu
+            aliases: []
+            description: "猛吹雪ゾーンのメニューを開く"
+          add:
+            name: add
+            aliases: []
+            description: "今いる場所に猛吹雪ゾーンを追加"
+            args:
+              zone: 'ZONE'
+              radius: 'RADIUS'
+          remove:
+            name: remove
+            aliases: []
+            description: "猛吹雪ゾーンを削除"
+            args:
+              zone: 'ZONE'
+          set:
+            name: set
+            aliases: []
+            description: "ゾーンの強さ設定を 1 つ変更"
+            args:
+              zone: 'ZONE'
+              key: 'KEY'
+              value: 'VALUE'
+          preset:
+            name: preset
+            aliases: []
+            description: "ゾーンにプリセットの強さを設定: light、strong、extreme"
+            args:
+              zone: 'ZONE'
+              preset: 'PRESET'
+      sled:
+        name: sled
+        aliases: []
+        description: "そりコースとベストタイム"
+        sub:
+          list:
+            name: list
+            aliases: []
+            description: "そりコースとベストタイムを見る"
+          top:
+            name: top
+            aliases: []
+            description: "コースのベストタイム"
+            args:
+              run: "RUN"
+          create:
+            name: create
+            aliases: []
+            description: "ここをコースのスタートに設定"
+            args:
+              run: "RUN"
+          finish:
+            name: finish
+            aliases: []
+            description: "ここをコースのゴールに設定"
+            args:
+              run: "RUN"
+          delete:
+            name: delete
+            aliases: []
+            description: "コースとタイムの削除を確定"
+            args:
+              run: "RUN"
+      surrender:
+        name: surrender
+        aliases: []
+        description: "雪玉決闘を棄権する (相手の勝ち)"
+      duel:
+        name: duel
+        aliases: []
+        description: "プレイヤーに雪玉決闘を挑む"
+        args:
+          player: PLAYER
+warmth-ready: '<gold>温もりを蓄えました！冬の寒さから {seconds} 秒守られます。</gold>'
+warmth-empty: '<gray>蓄えた温もりが尽きました。</gray>'
+warmth-status: '<gold>蓄えた温もり: {seconds} 秒</gold>'
+
+warmth-overview: "寒さ: {cold}% · 蓄えた温もり: {seconds}s · 装備の防寒: {protection}%"
+warmth-tip: "火のついた熱源の近くか屋根の下で温まりましょう。革装備とカイロは周囲の寒さを和らげますが、バニラの粉雪は防げません。"
+warmth-disabled: "冬の寒さは無効です。"
+
+# 無料機能: ミッション
+missions-title: "共同の冬ミッション — 季節 {season}"
+missions-row: "{mission}: {objective} — {progress}/{goal}"
+missions-complete: "共同目標を達成: {mission}！/winter claim で報酬を受け取ってください。"
+missions-denied: "冬のミッションに参加できません。"
+missions-disabled: "共同ミッションは無効です。"
+missions-paused: "進行は、有効なワールドで実際の冬が有効な間のみ数えられます。"
+missions-claim: "達成した目標は、対象の全プレイヤーに季節ごとに 1 回報酬を与えます。/winter claim を使用。"
+missions-objective-snowball_hit: "雪玉ヒット"
+missions-objective-hot_meal: "温かい食事"
+missions-objective-advent_door: "開けたアドベントの扉"
+storm:
+  warning: "<aqua>❄ {minutes} 分後に {kind} が来ます – 屋根の下か火の近くへ！"
+  started: "<white>❄ {kind} が始まりました ({minutes} 分)。屋内か暖かい場所に。"
+  ended: "<gray>❄ {kind} は終わりました。"
+  shelter: "<white>❄ {kind}！屋根か火のそばへ避難を。"
+  status-active: "<white>❄ 今 {kind}、あと {minutes} 分で終了。"
+  status-next: "<aqua>❄ 次の嵐は約 {minutes} 分後です。"
+  status-none: "<gray>❄ ここでは嵐の予定はありません。"
+  not-here: "<red>嵐は嵐が有効な冬のワールドでのみ発生します。"
+  admin-started: "<green>{kind} を開始しました。"
+  admin-stopped: "<green>嵐を終了しました。"
+  none-active: "<gray>ここでは嵐は発生していません。"
+  kind:
+    snowstorm: "吹雪"
+    blizzard: "猛吹雪"
+sled:
+  started: "<aqua>🛷 コース {run} – スタート！"
+  finished: "<aqua>🛷 {run}: {time} ({rank} 位)。"
+  outside: "<gold>{run} · {time} · 10 位圏外"
+  outside-best: "<gold>{run} · {time} · 自己ベスト · 10 位圏外"
+  finished-best: "<gold>🛷 {run}: {time} – 自己ベスト！{rank} 位。"
+  cancelled: "<gray>🛷 そりを降りたためキャンセルしました。"
+  timeout: "<gray>🛷 コース {run} は時間切れでキャンセルされました。"
+  none: "<gray>そりコースはまだありません。管理者: /winter sled create NAME"
+  list: "<aqua>そりコース: <white>{runs}</white> <gray>– /winter sled top RUN"
+  unknown: "<red>そりコース {run} はありません。"
+  top-empty: "<gray>{run} にはまだタイムがありません。一番乗りを！"
+  top-header: "<aqua>🛷 {run} のベストタイム:"
+  top-line: "<gray>{rank}. <white>{player}</white> – {time}"
+  start-set: "<green>{run} のスタートをここに設定しました。ゴールへ行き /winter sled finish {run} を実行。"
+  finish-set: "<green>{run} のゴールをここに設定しました。コース完成です。"
+  finish-first: "<red>先にこのワールドで {run} を作成: /winter sled create {run}"
+  limit: "<red>そりコースはすでに 64 件あります。"
+  deleted: "<green>そりコース {run} を削除しました。"
+  bad-name: "<red>1～24 文字の英数字、- または _ を使ってください。"
+  no-permission: "<red>そりコースは管理者のみ変更できます。"
+  players-only: "<red>地点にしたい場所に立ってください – プレイヤーのみ。"
+  unavailable: "<red>そりコースは現在利用できません。"
+  usage: "<gray>/winter sled [list|top RUN|create RUN|finish RUN|delete RUN]"
+panel-unavailable: 'この操作は利用できなくなりました。メニューを開き直してください。'
+panel-days: '扉 {first}–{last}'
+panel-door-locked: '施錠'
+panel-door-ready: '開封可能'
+panel-door-opened: '開封済み'
+panel-door-missed: '逃した'
+panel-season: '季節'
+panel-phase: "段階"
+panel-mode: '日付モード'
+panel-strength: '雪の強さ: {value}%'
+panel-phase-off: '冬季外'
+panel-phase-frost: '初霜'
+panel-phase-winter: '冬'
+panel-phase-thaw: '雪解け'
+panel-mode-faulted: '保存エラー'
+panel-mode-thaw: '強制雪解け'
+panel-mode-calendar: '実際のカレンダー'
+panel-mode-manual: '手動日付'
+build-on: "<aqua>🧱 雪なし建築オン: この地点から {radius} ブロック内のプラグインの雪を消し、オンの間は戻りません。/winter build か冬メニューでオフ。"
+build-off: "<gray>雪なし建築オフ: この地点はあと {minutes} 分雪なしで、その後ゆっくり雪が戻ります。"
+build-active: '<dark_aqua>🧱 建築モード オン (/winter build)'
+build-disabled: '<yellow>建築モードは config.yml で無効です。'
+spot-added: '<green>季節スポット {name} を追加: ここから {radius} ブロック内で雪が降ります。'
+spot-removed: '<gray>季節スポット {name} を削除しました。'
+spot-missing: '<red>{name} という季節スポットはありません。'
+spot-none: '<gray>季節スポットなし: 冬のワールド全体で雪が降ります。/winter spot add NAME RADIUS'
+spot-list: '<aqua>季節スポット: <white>{spots}'
+status-spots: '<gray>季節スポット: 雪は {count} 箇所の内側のみ。/winter spot list で表示。'
+status-tracking-limit: '<red>冬が雪の設置を停止: 追跡上限 {limit} に到達。performance.max-tracked-blocks を上げてください</red>'
+status-terrain: '<gray>地形: 読み込み済み {loaded} チャンク中 {settled} が安定{left}</gray>'
+status-terrain-left: '、残り約 {seconds} 秒'
+status-terrain-work: '<gray>処理: {visits} 訪問/s、{changes} 変更/s、1 tick あたり {millis} ms (変更ごとに適用 {apply} µs、記録 {write} µs)</gray>'
+status-old-journal: '<gray>古いジャーナル (blocks.jsonl) の {count} 件の位置は、該当チャンクの読み込み時に移行されます。'
+snowfall-on: '<aqua>❄ 周囲の降雪はオンです。/winter snowfall でオフ。'
+snowfall-off: '<gray>あなたの降雪はオフです。/winter snowfall で戻せます。'
+snowfall-disabled: '<yellow>このサーバーでは降雪が無効です (config.yml の snowfall.enabled)。'
+status-snowfall-on: '<gray>降雪: オン (毎秒 {amount} 片、半径 {radius})'
+status-snowfall-off: '<gray>降雪: オフ'
+status-wind-blown-on: '<gray>風で運ばれる雪: オン (風向 {from}°、鉛直から {angle}°、追跡光線 {rays}、ブロック読取 {reads})'
+status-wind-blown-off: '<gray>風で運ばれる雪: オフ'
+status-snow-cover: '<gray>積雪: {mode} (smooth ではバイオムの深さ、傾斜、丸い段差。classic = 1.26.0 までの見た目)'
+admin-snowfall: '<yellow>降雪</yellow>'
+admin-snowfall-label: '降雪量 (0 = オフ)'
+admin-snowfall-text: '天候に関係なく各プレイヤーの周囲に毎秒降る雪片の数。0 で無効。地面の雪が積もる速さを変える雪の速度とは別です。'
+admin-snowfall-set: '<green>降雪を毎秒 {value} 片に設定しました。</green>'
+admin-snowfall-unset: '<green>降雪をオフにしました。</green>'
+spot-invalid: '<red>名前には 1～32 文字の小文字、数字、アンダースコア、ハイフンを使ってください。'
+feature-off: "<yellow>この機能はこのサーバーでは無効です。"
+feature-needs: "<yellow>これには「{name}」({switch}) が必要ですが、このサーバーでは無効です。"
+features:
+  hub-mode: "雪、祝日、アドベントカレンダーだけの軽量ロビーを動かします。再起動が必要です。"
+  snow: "プラグインの雪と氷。オフ: 新しく生成されず、既存は /winter thaw まで残ります。"
+  snow-spring-thaw: "calendar.thaw からの春の雪解け。オフ: 雪は /winter thaw か次の冬まで残ります。"
+  snow-drifts: "深さが異なる吹きだまり。オフ: 均一な深さ。"
+  snow-soft-edges: "保護リージョンや除外バイオムで雪の縁をやわらげます。"
+  snow-wind-blown: "風に開いた軒先や樹冠の下にも雪が積もります。閉じた部屋の中には積もりません。"
+  season-spots: "季節スポット: /winter spot で設定した円の内側のみ雪が降ります。"
+  holidays: "祝日: ギフト、新年カウントダウン、花火。"
+  holidays-countdown: "アクションバーに新年カウントダウン。"
+  cold-hot-meals: "シチューとスープが寒さを消します。"
+  cold-warm-hands: "手にランタンを持つと寒さを防ぎます。"
+  snowball-fight-duels: "雪玉決闘 (/winter duel とプレイヤーメニュー)。"
+  snowball-fight-hit-chill: "雪玉が当たると相手がより寒くなります。"
+  sledding-runs: "ベストタイム付きの計測そりコース (/winter sled)。"
+  admin-menu: "冬の管理メニュー (/winter admin)。"
+  date-tools: "日付ツール: /winter preview、setdate、resume。"
+  world-events: "Core のイベント一覧に冬のイベントと状態を表示。"
+  tutorial: "Core メニューの冬のチュートリアル。/winter reload で適用。"
+  rankings: "ボードとプレースホルダー用のランキング winter:snowball-hits と winter:snowball-wins (Vystorm Core 0.67.0 が必要)。"
+  frost: "沿岸の霜: 水が岸から凍ります。"
+  weather: "冬の天候と雪空。"
+  spawns: "SpawnDirector 用の季節ごとのモブ比率。"
+  cold: "寒さ: 霜のオーバーレイと歩行低下、火で温まる。"
+  cold-reserve: "火のそばの後の外出用に蓄える温もり。"
+  advent-calendar: "24 枚の扉のアドベントカレンダー。"
+  snowball-fight: "雪玉ヒットと季節のランキング。"
+  community-missions: "共有報酬つきの共同ミッション。"
+  lamps: "ガラスブロックのクリスマスの灯り。"
+  seasons: "通年の季節: 春・夏・秋に植物が変化。"
+  storms: "警告つきの吹雪と猛吹雪。"
+  sledding: "ボートが雪の上で速くなります。"
+  build-mode: "雪なし建築: プレイヤーが周囲のプラグインの雪を消します (/winter build か冬メニュー)。"
+  build-mode-halo: "地表付近で置いたり壊したりしたブロックの周囲を雪なしにします。"
+  build-mode-under-blocks: "プラグインの雪の上に置いたブロックは雪解け中もその下の雪を保ち、浮きません。"
+  snowfall: "プレイヤー周囲の降雪パーティクル。"
+  snow-cover-leaves: "木の葉に雪。"
+  snow-cover-small-plants: "雪が小さな植物を覆い、雪解けで戻ります。"
+  snow-remove-tall-plants: "背の高い植物は冬に消え、雪解けで戻ります。"
+  snow-ramps: "1 ブロック段差へ向かう雪の傾斜。"
+  snow-cover-stairs-and-slabs: "階段と下ハーフブロックに雪。"
+  protection-protect-core-regions: "リージョンが winter フラグを設定しない限り、Core リージョンに雪なし。"
+  weather-packet-snow: "クライアントで雪のバイオム表示。"
+  weather-warm-biome-particles: "代替として暖かいバイオムにも雪パーティクル。"
+  holidays-advent: "アドベント各週にギフト 1 つ。"
+  holidays-christmas: "クリスマスのギフト。"
+  holidays-new-year: "新年のギフトとカウントダウン。"
+  holidays-fireworks: "新年の花火パーティクル。"
+  cold-damage: "完全に凍ったプレイヤーは凍結ダメージを受けます。"
+  cold-breath: "寒いと白い息が見えます。"
+  cold-warnings: "寒さと温もりのアクションバーのヒント。"
+  advent-calendar-catch-up: "逃した扉は 12 月中あとで開けられます。"
+  advent-calendar-join-reminder: "扉が待っている間、参加時にチャットでヒント。"
+  storms-darkness: "猛吹雪で屋外の視界が暗くなります。"
+  blizzard-zones: "常設の猛吹雪ゾーン: 常に真冬で、独自の強さの猛吹雪 (/winter blizzard)。"
+  event-chat: "イベント (嵐、共同ミッション、新年) をチャット行でも表示。オフならワールドとアクションバーに表示。"
+  frost-brittle-ice: "Minecraft 26.4: 池はまずもろい氷になり、あとで固まります。雪解けも同じ順序で戻ります。"
+  snow-icicles: "Minecraft 26.4: 風で運ばれる雪のある軒先の下につらら。雪解けで滴り溶けます。"
+  cold-freezing-effect: "Minecraft 26.4: 完全に凍ったプレイヤーにバニラの凍結効果 (凍結ダメージが必要)。"
+  frostbites: "Minecraft 26.4: 深い冬や猛吹雪ゾーンの屋外のゾンビがフロストバイトになります。"
+  aurora: "晴れた冬の夜に時々オーロラ (パーティクルのみ)。"
+  crops: "露天の畑の作物は冬に成長が遅くなります。温室は通常どおり。"
+  advent-calendar-deep-freeze: "Minecraft 26.4: 一部の扉の奥に雪レンガ、氷レンガ、氷の結晶、ディスク Flurry。"
+switch-names:
+  hub-mode: "ハブモード"
+  snow: "雪と氷"
+  snow-spring-thaw: "春の雪解け"
+  snow-drifts: "吹きだまり"
+  snow-soft-edges: "やわらかい雪の縁"
+  snow-wind-blown: "風で運ばれる雪"
+  season-spots: "季節スポット"
+  holidays: "祝日"
+  holidays-countdown: "新年カウントダウン"
+  cold-hot-meals: "温かい食事"
+  cold-warm-hands: "温かい手"
+  snowball-fight-duels: "雪玉決闘"
+  snowball-fight-hit-chill: "雪玉ヒットで冷える"
+  sledding-runs: "計測そりコース"
+  admin-menu: "管理メニュー"
+  date-tools: "日付ツール"
+  world-events: "ワールドイベント"
+  tutorial: "チュートリアル"
+  rankings: "ランキング"
+  frost: "沿岸の霜"
+  weather: "冬の天候"
+  spawns: "季節のモブスポーン"
+  cold: "寒さ"
+  cold-reserve: "蓄えた温もり"
+  advent-calendar: "アドベントカレンダー"
+  snowball-fight: "雪合戦"
+  community-missions: "共同ミッション"
+  lamps: "クリスマスの灯り"
+  seasons: "通年の季節"
+  storms: "吹雪"
+  sledding: "そり"
+  build-mode: "建築モード"
+  build-mode-halo: "雪なしの縁"
+  build-mode-under-blocks: "ブロック下の雪"
+  snowfall: "降雪"
+  snow-cover-leaves: "葉の雪"
+  snow-cover-small-plants: "小さな植物の雪"
+  snow-remove-tall-plants: "冬に隠れる背の高い植物"
+  snow-ramps: "雪の傾斜"
+  snow-cover-stairs-and-slabs: "階段とハーフの雪"
+  protection-protect-core-regions: "Core リージョンは雪なし"
+  weather-packet-snow: "雪のバイオム表示"
+  weather-warm-biome-particles: "暖かいバイオムの雪片"
+  holidays-advent: "アドベントのギフト"
+  holidays-christmas: "クリスマスのギフト"
+  holidays-new-year: "新年のギフト"
+  holidays-fireworks: "新年の花火"
+  cold-damage: "凍結ダメージ"
+  cold-breath: "白い息"
+  cold-warnings: "寒さのヒント"
+  advent-calendar-catch-up: "逃した扉の追い開封"
+  advent-calendar-join-reminder: "参加時のチャットヒント (扉待ち)"
+  storms-darkness: "暗い猛吹雪"
+  blizzard-zones: "猛吹雪ゾーン"
+  event-chat: "イベントのチャット行"
+  frost-brittle-ice: "もろい氷"
+  snow-icicles: "つらら"
+  cold-freezing-effect: "凍結効果"
+  frostbites: "フロストバイト"
+  aurora: "オーロラ"
+  crops: "冬の作物"
+  advent-calendar-deep-freeze: "ディープフリーズのギフト"
+placeholder:
+  phase: "季節の段階: OFF、FROST、WINTER または THAW"
+  strength: "雪の強さ (パーセント、0～100)"
+  holiday: "今日の祝日: NONE、ADVENT、CHRISTMAS または NEW_YEAR。祝日オフなら空"
+  season_year: "現在の季節が始まった年"
+  date: "冬の日付 (年-月-日)。設定中はテスト日付"
+  days_to_next_milestone: "次のピーク、雪解け、終了までの日数。なければ空"
+  active: "true か false: プレイヤーのワールドで冬が有効"
+  cold: "プレイヤーの寒さ (パーセント)。寒さオフなら空"
+  warmth_seconds: "蓄えた温もりの秒数。寒さか温もり蓄えがオフなら空"
+  cold_protection: "革装備とカイロによる防寒 (パーセント)"
+  snowball_hits: "今季の雪玉ヒット数。雪合戦オフなら空"
+  snowball_wins: "今季の決闘勝利数"
+  snowball_rank: "雪玉ランキングの順位。ヒットなしは 0"
+  calendar_opened: "今年開けたアドベントの扉。カレンダーオフなら空"
+  calendar_waiting: "今日待っているアドベントの扉"
+rankings:
+  snowball-hits:
+    label: "雪玉ヒット"
+    description: "今冬の雪玉ヒット数"
+  snowball-wins:
+    label: "雪玉決闘の勝利"
+    description: "今冬の雪玉決闘の勝利数"
+player-panel-title: "冬"
+player-panel-subtitle: "あなたの冬: 温もり、降雪、ミッション、雪玉決闘"
+player-panel-date: "日付"
+player-panel-status: "{phase} · {value}%"
+player-panel-status-lore: "日付: {date}"
+player-panel-snowfall: "降雪"
+player-panel-snowfall-text: "周囲に降る雪片 (あなただけに表示)"
+player-panel-snowfall-on: "降雪: オン"
+player-panel-snowfall-off: "降雪: オフ"
+player-panel-missions: "ミッション"
+player-panel-claim: "受取 ({pending})"
+player-panel-claim-text: "ギフトとミッション報酬を受け取る"
+player-panel-duel: "雪玉決闘"
+player-panel-duel-text: "プレイヤーに雪玉決闘を挑む"
+player-panel-duel-name: "プレイヤー名"
+player-panel-duel-not-here: "今は雪合戦中ではありません"
+build-limit: "<yellow>サーバーの雪なし区域 {max} 件がすべて使用中です。後でもう一度どうぞ。"
+build-cooldown: "<yellow>雪なし区域を動かすには {seconds} 秒待ってください。"
+build-protected: "<yellow>ここでは建築できないため、雪は残ります。"
+build-started: "🧱 {radius} ブロック内の雪を除去中…"
+build-cleared: "🧱 雪なし: {seconds} 秒で {blocks} ブロック除去"
+build-ended: "❄ 雪なし区域が終了しました。雪がゆっくり戻ります。"
+player-panel-build: "雪なし"
+player-panel-build-on-text: "オン: 起動地点から {radius} ブロック内にプラグインの雪なし"
+player-panel-build-after-text: "オフ: あと {minutes} 分雪なし、その後雪が戻る"
+player-panel-build-off-text: "建築できるよう周囲 {radius} ブロックの雪を消します"
+player-panel-build-on: "雪なし建築: オン、半径 {radius}"
+player-panel-build-off: "雪なし建築: オフ"
+status-build: "<gray>雪なし建築: {areas} 区域 (上限 {max})、新ブロック周囲 {halos} 件、除去位置 {cleared}"
+admin-build: "建築"
+admin-build-text: "雪なし建築: {max} 区域中 {areas} 使用、新ブロック周囲 {halos} 件。"
+admin-build-permanent: "恒久的に雪なしにするなら、季節スポット (/winter spot) か、winter フラグが false のリージョン (Vystorm Protect か Core リージョン) を使います。"
+
+area-flag:
+  cold: "冬の寒さ"
+  cold-desc: "ここでは冬の寒さで凍ることはありません。"
+  storms: "冬の嵐"
+  storms-desc: "ここでは冬の嵐に局所効果はありません。"
+  sledding: "そり"
+  sledding-desc: "ここではボートの加速と計測そりコースは無効です。"
+  snowball-fight: "雪合戦"
+  snowball-fight-desc: "ここでは雪玉ヒットと決闘の申し込みは無効です。"
+  build-halo: "雪なし建築の縁"
+  build-halo-desc: "ここでは地表の編集で雪なしの縁を作成・更新できません。"
+  lamps: "冬のランプ"
+  lamps-desc: "ここでは冬のランプは元のガラスの色のままです。"
+admin-confirm: "変更を確定"
+admin-thaw-confirm: "{worlds} の冬の雪と氷がすべて溶けます。/winter resume でカレンダーに戻ります。"
+snowball-target-permission: "{player} は決闘に winter.snowball が必要です。"
+snowball-target-mode: "{player} はサバイバルかアドベンチャーモードである必要があります。"
+snowball-paused: "雪合戦は一時停止中です。"
+spot-confirm-remove: "{old} の {spot} を削除しますか？"
+spot-confirm-replace: "{spot} を {old} から {new} へ移動しますか？"
+sled-confirm-delete: "{run} と保存済みタイム {count} 件を削除しますか？"
+sled-confirm-reset: "{run} を変更し、保存済みタイム {count} 件を消去しますか？"
+menu-season-spots: "季節スポット"
+menu-sled-runs: "そりコース"
+menu-spot-row: "{spot} · {location} · 削除"
+menu-run-row: "コース {run}"
+menu-previous: "前のページ"
+menu-next: "次のページ"
+menu-add-spot: "ここにスポット追加"
+menu-set-start: "ここをスタートに"
+menu-set-finish: "ここをゴールに"
+menu-name: "名前"
+menu-radius: "半径"
+menu-warmth: "温もり"
+menu-storm: "嵐の見通し"
+menu-scores: "季節スコア"
+menu-surrender: "決闘を棄権"
+menu-surrender-confirm: "この決闘を棄権しますか？相手の勝ちになります。"
+menu-hub: "ハブへ戻る"
+menu-close: "閉じる"
+menu-activities: "アクティビティ"
+player-panel-status-tab: "概要"
+admin-tab-snow: "雪"
+player-panel-cold: "寒さ"
+player-panel-protection: "防具"
+
+duel-expired: "その招待は期限切れです。"
+
+duel-cancelled: "決闘をキャンセルしました。結果は記録されません。"
+
+duel-space: "決闘用の雪玉のためインベントリを {slots} マス空けてください。"
+
+duel-decline: "断る"
+
+duel-mute: "招待をミュート"
+
+duel-muted: "招待をミュートしました。/winter snowball invites で有効に戻せます。"
+
+duel-unmuted: "招待を有効にしました。"
+
+duel-unavailable: "このプレイヤーは招待を受けられません。"
+
+recovery-complete: "また温まりました。"
+
+seasonal-harvest: "季節の覆いはドロップしません。自然の雪と氷は通常どおり採取できます。"
+
+holiday-credit: "祝日のギフトがポーチで待っています。/winter claim を使ってください。"
+
+calendar-dismiss: "次のアドベントまでミュート"
+
+calendar-all: "開封可能な扉をすべて開く"
+
+calendar-batch: "扉を {count} 枚開けました。残りのギフトはポーチにあります。"
+
+spot-first: "このスポットの外の雪は {world} 全体で溶けます。"
+
+spot-last: "雪は {world} 全体にまた広がります。"
+
+state-none: "なし"
+
+state-advent: "アドベント"
+
+state-christmas: "クリスマス"
+
+state-new_year: "新年"
+
+goal-warm_supper: "温かい夕食"
+
+goal-advent_together: "みんなでアドベント"
+
+goal-snowball_festival: "雪玉フェス"
+
+lamp-first: "1 つ目の角を保存しました。反対側の角を狙って再度実行してください。"
+
+lamp-bounds: "1 つのワールドの読み込み済みチャンクで最大 256 ブロックを選択します。"
+
+lamp-changed: "ランプ登録を {count} 件変更しました。"
+
+weather-pause: "{world} の季節の天候を {minutes} 分間停止しました。"
+
+weather-resumed: "{world} の季節の天候制御を再開しました。"
+
+storm-effects-full: "嵐の演出を全て有効にしました。"
+
+storm-effects-reduced: "嵐の演出を軽減しました。"
+
+damaged-list: "損傷チャンク記録: {chunks}"
+
+
+status-hub-mode: "ハブモード: オン - 雪、祝日、アドベントカレンダーのみ"
+status-hub-mode-keep: "ハブモード: オン - 雪、祝日、アドベントカレンダーに加え {features}"
+hub-snowfall-required: "ハブモードは降雪を有効にします。/winter snowfall で自分の雪片を隠せます。"
+
+# 1.32.0: ワールドとスポットごとの季節設定、常設の猛吹雪ゾーン
+season-here: "<aqua>ここの季節: <white>{season}</white>、冬の強さ {strength}%、雪の深さ {snow}% <gray>({source})"
+season-source-global: "全体設定"
+season-source-world: "ワールド {name}"
+season-source-spot: "スポット {name}"
+season-source-blizzard: "猛吹雪ゾーン {name}"
+season-set: "<green>{target}: {key} = {value}"
+season-unset: "<gray>{target}: {key} は再び継承されます ({value})。"
+season-bad-key: "<red>不明な設定 {key}。次のいずれかを使用: {keys}"
+season-bad-value: "<red>{value} は {key} に合いません。"
+season-no-world: "<red>{name} という読み込み済みワールドはありません。"
+season-target-world: "ワールド {name}"
+season-target-spot: "スポット {name}"
+season-key-active: "季節の有効"
+season-key-season: "季節"
+season-key-mode: "周期"
+season-key-length-days: "季節ごとの日数"
+season-key-offset-days: "カレンダーのずれ (日)"
+season-key-plants: "通年の植物"
+season-key-snow: "雪と氷"
+season-key-snow-strength: "雪の深さ"
+season-key-cold: "寒さ"
+season-key-cold-strength: "寒さの強さ"
+season-value-true: "オン"
+season-value-false: "オフ"
+season-value-cycle: "カレンダーどおり"
+season-value-spring: "常に春"
+season-value-summer: "常に夏"
+season-value-autumn: "常に秋"
+season-value-winter: "常に冬"
+season-value-real: "実際の年"
+season-value-monthly: "月ごとに 1 季節"
+season-value-weekly: "週ごとに 1 季節"
+menu-world-seasons: "ワールドの季節"
+menu-world-row: "{world} · {season} · 冬 {strength}%"
+menu-world-row-lore: "<gray>クリック: {world} の季節設定"
+menu-season-title: "季節: {target}"
+menu-rule-row: "{name}: {value}"
+menu-rule-own: "{value} (ここで設定)"
+menu-rule-inherited: "{value} (継承)"
+menu-rule-lore: "<gray>左: 次へ · 右: 戻る · Shift: 継承"
+menu-zone-lore: "<gray>左: 強く · 右: 弱く · Shift: オフ"
+menu-season-now: "現在ここ: {season}、冬 {strength}%、雪 {snow}%"
+menu-spot-row-edit: "{spot} · {location}"
+menu-spot-remove: "スポット削除"
+admin-places: "場所"
+admin-places-text: "ワールドごと・スポットごとの季節設定と常設の猛吹雪ゾーン。"
+blizzard-added: "<green>猛吹雪ゾーン {name} をここに設定: 半径 {radius}。"
+blizzard-removed: "<gray>猛吹雪ゾーン {name} を削除しました。"
+blizzard-missing: "<red>{name} という猛吹雪ゾーンはありません。"
+blizzard-none: "<gray>猛吹雪ゾーンはまだありません。/winter blizzard add NAME RADIUS"
+blizzard-list: "<aqua>猛吹雪ゾーン: <white>{zones}"
+blizzard-set: "<green>{name}: {key} = {value}"
+blizzard-preset: "<green>{name}: {preset}。"
+blizzard-bad-key: "<red>不明な設定 {key}。次のいずれかを使用: {keys}"
+blizzard-bad-value: "<red>{value} は {key} に合いません。"
+blizzard-confirm-remove: "猛吹雪ゾーン {zone} を削除しますか？"
+blizzard-key-density: "雪の密度"
+blizzard-key-wind: "風"
+blizzard-key-fog: "視界不良"
+blizzard-key-damage: "凍結ダメージ"
+blizzard-key-buildup: "雪の堆積"
+blizzard-key-sound: "風の音"
+menu-blizzard-zones: "猛吹雪ゾーン"
+menu-blizzard-row: "{zone} · {location}"
+menu-blizzard-title: "猛吹雪ゾーン {zone}"
+menu-add-blizzard: "ここにゾーン追加"
+menu-blizzard-remove: "ゾーン削除"
+menu-preset-light: "弱い猛吹雪"
+menu-preset-strong: "強い猛吹雪"
+menu-preset-extreme: "極端な猛吹雪"
